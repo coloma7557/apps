@@ -9,6 +9,10 @@
   let shoppingQuery = "";
   let toastTimeout = null;
 
+  // Screen Wake Lock (evita que se apague la pantalla al cocinar)
+  let wakeLockSentinel = null;
+  let wakeLockDesired = false;
+
   const MEAL_META = {
     Desayuno: { cls: "meal-desayuno" },
     Comida: { cls: "meal-comida" },
@@ -17,6 +21,7 @@
   };
 
   const SHOP_CAT_ICONS = {
+    extra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
     lacteos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg>`,
     proteinas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C5.7 8.89 3.6 7.4 2 7c.5 2 1 3.3 1 5s-.5 3-1 5c1.6-.4 3.7-1.89 5-3.67"/></svg>`,
     frutas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.44-5 1.44S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`,
@@ -36,6 +41,8 @@
     menuView: document.getElementById("menuView"),
     dayBadges: document.getElementById("dayBadges"),
     dayTitle: document.getElementById("dayTitle"),
+    wakeLockBtn: document.getElementById("wakeLockBtn"),
+    wakeLockLabel: document.getElementById("wakeLockLabel"),
     mealsList: document.getElementById("mealsList"),
 
     // Vista compra
@@ -46,7 +53,22 @@
     shoppingProgressTrack: document.getElementById("shoppingProgressTrack"),
     shoppingProgressFill: document.getElementById("shoppingProgressFill"),
     shoppingSearchInput: document.getElementById("shoppingSearchInput"),
+    addExtraForm: document.getElementById("addExtraForm"),
+    extraItemNameInput: document.getElementById("extraItemNameInput"),
+    extraItemAmountInput: document.getElementById("extraItemAmountInput"),
     shoppingCategories: document.getElementById("shoppingCategories"),
+
+    // Modal editor de comida
+    mealEditorBackdrop: document.getElementById("mealEditorBackdrop"),
+    mealEditorTitle: document.getElementById("mealEditorTitle"),
+    closeMealEditorBtn: document.getElementById("closeMealEditorBtn"),
+    cancelMealEditorBtn: document.getElementById("cancelMealEditorBtn"),
+    restoreMealDefaultBtn: document.getElementById("restoreMealDefaultBtn"),
+    mealEditorForm: document.getElementById("mealEditorForm"),
+    editMealId: document.getElementById("editMealId"),
+    editMealSummary: document.getElementById("editMealSummary"),
+    editMealPersonalNote: document.getElementById("editMealPersonalNote"),
+    editorDishesContainer: document.getElementById("editorDishesContainer"),
 
     // Navegación inferior
     tabMenuBtn: document.getElementById("tabMenuBtn"),
@@ -74,10 +96,16 @@
           checkedShopping:
             parsed.checkedShopping && typeof parsed.checkedShopping === "object"
               ? parsed.checkedShopping
+              : {},
+          customShoppingItems: Array.isArray(parsed.customShoppingItems)
+            ? parsed.customShoppingItems
+            : [],
+          mealOverrides:
+            parsed.mealOverrides && typeof parsed.mealOverrides === "object"
+              ? parsed.mealOverrides
               : {}
         };
       }
-      // Conserva los productos marcados de la compra si había versión anterior
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
       if (legacyRaw) {
         const legacy = JSON.parse(legacyRaw);
@@ -86,12 +114,24 @@
           checkedShopping:
             legacy.checkedShopping && typeof legacy.checkedShopping === "object"
               ? legacy.checkedShopping
-              : {}
+              : {},
+          customShoppingItems: [],
+          mealOverrides: {}
         };
       }
-      return { theme: "light", checkedShopping: {} };
+      return {
+        theme: "light",
+        checkedShopping: {},
+        customShoppingItems: [],
+        mealOverrides: {}
+      };
     } catch {
-      return { theme: "light", checkedShopping: {} };
+      return {
+        theme: "light",
+        checkedShopping: {},
+        customShoppingItems: [],
+        mealOverrides: {}
+      };
     }
   }
 
@@ -111,6 +151,25 @@
 
   function getSelectedDay() {
     return DIET_DATA.days.find((d) => d.id === selectedDayId) || DIET_DATA.days[0];
+  }
+
+  function getEffectiveMeal(baseMeal) {
+    const ov = state.mealOverrides[baseMeal.id];
+    if (!ov) return baseMeal;
+    return {
+      ...baseMeal,
+      summary: ov.summary || baseMeal.summary,
+      personalNote: ov.personalNote || "",
+      dishes: Array.isArray(ov.dishes) && ov.dishes.length > 0 ? ov.dishes : baseMeal.dishes
+    };
+  }
+
+  function findBaseMealById(mealId) {
+    for (const day of DIET_DATA.days) {
+      const found = day.meals.find((m) => m.id === mealId);
+      if (found) return found;
+    }
+    return null;
   }
 
   function renderGreeting() {
@@ -192,7 +251,8 @@
     els.dayTitle.textContent = isToday ? `${day.name} — Menú de hoy` : `Menú del ${day.name}`;
 
     els.mealsList.innerHTML = "";
-    day.meals.forEach((meal) => {
+    day.meals.forEach((baseMeal) => {
+      const meal = getEffectiveMeal(baseMeal);
       const meta = MEAL_META[meal.type] || MEAL_META.Comida;
       const isExpanded = expandedMealIds.has(meal.id);
 
@@ -268,6 +328,10 @@
         `
         : "";
 
+      const personalNoteHtml = meal.personalNote
+        ? `<div class="personal-note-banner">Nota de ${escapeHtml(DIET_DATA.userName)}: ${escapeHtml(meal.personalNote)}</div>`
+        : "";
+
       card.innerHTML = `
         <button type="button" class="meal-toggle-btn" aria-expanded="${isExpanded}">
           ${thumbHtml}
@@ -287,7 +351,17 @@
 
         <div class="meal-body" ${isExpanded ? "" : "hidden"}>
           ${heroMediaHtml}
+          ${personalNoteHtml}
           ${dishesHtml}
+          <div class="meal-body-footer">
+            <button type="button" class="btn-edit-meal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              Editar plato / nota
+            </button>
+          </div>
         </div>
       `;
 
@@ -300,13 +374,200 @@
         renderMenuView();
       });
 
+      card.querySelector(".btn-edit-meal").addEventListener("click", () => {
+        openMealEditor(baseMeal);
+      });
+
       els.mealsList.appendChild(card);
     });
   }
 
-  // --- Lista de la compra ---
+  // --- Editor de comidas / notas personales ---
+  function openMealEditor(baseMeal) {
+    const meal = getEffectiveMeal(baseMeal);
+    const hasOverride = Boolean(state.mealOverrides[baseMeal.id]);
+
+    els.mealEditorTitle.textContent = `Editar ${meal.type} (${meal.time})`;
+    els.editMealId.value = baseMeal.id;
+    els.editMealSummary.value = meal.summary || "";
+    els.editMealPersonalNote.value = meal.personalNote || "";
+    els.restoreMealDefaultBtn.hidden = !hasOverride;
+
+    els.editorDishesContainer.innerHTML = "";
+    meal.dishes.forEach((dish, idx) => {
+      const ingLines = (dish.ingredients || [])
+        .map((ing) => (ing.amount ? `${ing.name}: ${ing.amount}` : ing.name))
+        .join("\n");
+      const stepLines = (dish.steps || []).join("\n");
+
+      const box = document.createElement("div");
+      box.className = "editor-dish-card";
+      box.dataset.dishIndex = String(idx);
+      box.innerHTML = `
+        <div class="form-field">
+          <label>Plato ${idx + 1}</label>
+          <input type="text" class="ed-dish-name" value="${escapeAttr(dish.name)}" required />
+        </div>
+        <div class="form-field">
+          <label>Ingredientes <span class="editor-dish-hint">(uno por línea: Nombre: cantidad)</span></label>
+          <textarea class="ed-dish-ings" rows="${Math.max(2, Math.min(6, (dish.ingredients || []).length))}">${escapeHtml(ingLines)}</textarea>
+        </div>
+        <div class="form-field">
+          <label>Pasos de preparación <span class="editor-dish-hint">(un paso por línea)</span></label>
+          <textarea class="ed-dish-steps" rows="${Math.max(2, Math.min(5, (dish.steps || []).length || 2))}">${escapeHtml(stepLines)}</textarea>
+        </div>
+      `;
+      els.editorDishesContainer.appendChild(box);
+    });
+
+    els.mealEditorBackdrop.hidden = false;
+  }
+
+  function closeMealEditor() {
+    els.mealEditorBackdrop.hidden = true;
+  }
+
+  function handleSaveMealEdit(e) {
+    e.preventDefault();
+    const mealId = els.editMealId.value;
+    const baseMeal = findBaseMealById(mealId);
+    if (!baseMeal) return;
+
+    const dishCards = Array.from(els.editorDishesContainer.querySelectorAll(".editor-dish-card"));
+    const updatedDishes = dishCards.map((card, idx) => {
+      const origDish = baseMeal.dishes[idx] || {};
+      const name = card.querySelector(".ed-dish-name").value.trim() || origDish.name || `Plato ${idx + 1}`;
+      const ingText = card.querySelector(".ed-dish-ings").value;
+      const stepsText = card.querySelector(".ed-dish-steps").value;
+
+      const ingredients = ingText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const sep = line.indexOf(":");
+          if (sep === -1) return { name: line, amount: "" };
+          return {
+            name: line.slice(0, sep).trim(),
+            amount: line.slice(sep + 1).trim()
+          };
+        });
+
+      const steps = stepsText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      return {
+        name,
+        ingredients,
+        steps,
+        ...(origDish.note ? { note: origDish.note } : {})
+      };
+    });
+
+    state.mealOverrides[mealId] = {
+      summary: els.editMealSummary.value.trim() || baseMeal.summary,
+      personalNote: els.editMealPersonalNote.value.trim(),
+      dishes: updatedDishes
+    };
+
+    saveState();
+    closeMealEditor();
+    renderMenuView();
+    showToast("Comida actualizada en tu dispositivo");
+  }
+
+  function handleRestoreMealDefault() {
+    const mealId = els.editMealId.value;
+    if (!mealId || !state.mealOverrides[mealId]) return;
+    if (!window.confirm("¿Volver a la receta original del plan para esta comida?")) return;
+    delete state.mealOverrides[mealId];
+    saveState();
+    closeMealEditor();
+    renderMenuView();
+    showToast("Comida original restaurada");
+  }
+
+  // --- Screen Wake Lock (Modo Cocinando) ---
+  async function toggleWakeLock() {
+    if (wakeLockDesired) {
+      wakeLockDesired = false;
+      await releaseWakeLock();
+      updateWakeLockUI();
+      showToast("Modo pantalla activa desactivado");
+      return;
+    }
+
+    if (!("wakeLock" in navigator)) {
+      showToast("Tu navegador no permite bloquear el apagado de pantalla");
+      return;
+    }
+
+    wakeLockDesired = true;
+    const ok = await acquireWakeLock();
+    if (!ok) {
+      wakeLockDesired = false;
+      showToast("No se pudo activar la pantalla fija");
+    } else {
+      showToast("Pantalla activa mientras cocinas");
+    }
+    updateWakeLockUI();
+  }
+
+  async function acquireWakeLock() {
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", () => {
+        wakeLockSentinel = null;
+        if (!wakeLockDesired) updateWakeLockUI();
+      });
+      return true;
+    } catch {
+      wakeLockSentinel = null;
+      return false;
+    }
+  }
+
+  async function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+      }
+    } catch {
+      // ignore
+    } finally {
+      wakeLockSentinel = null;
+    }
+  }
+
+  function updateWakeLockUI() {
+    const active = Boolean(wakeLockDesired);
+    els.wakeLockBtn.classList.toggle("active", active);
+    els.wakeLockBtn.setAttribute("aria-pressed", String(active));
+    els.wakeLockLabel.textContent = active ? "Pantalla fija" : "Cocinando";
+  }
+
+  // --- Lista de la compra (con productos extra) ---
+  function getAllShoppingCategoriesWithExtras() {
+    const categories = [];
+    if (state.customShoppingItems.length > 0) {
+      categories.push({
+        id: "extra",
+        name: "Mis extras",
+        color: "extra",
+        isExtra: true,
+        items: state.customShoppingItems
+      });
+    }
+    return [...categories, ...DIET_DATA.shoppingCategories];
+  }
+
   function getAllShoppingItems() {
-    return DIET_DATA.shoppingCategories.flatMap((cat) => cat.items);
+    return [
+      ...state.customShoppingItems,
+      ...DIET_DATA.shoppingCategories.flatMap((cat) => cat.items)
+    ];
   }
 
   function renderShoppingBadge() {
@@ -332,7 +593,7 @@
     els.shoppingCategories.innerHTML = "";
     let visibleCategories = 0;
 
-    DIET_DATA.shoppingCategories.forEach((category) => {
+    getAllShoppingCategoriesWithExtras().forEach((category) => {
       const matching = category.items.filter((item) => {
         if (!normQuery) return true;
         return (
@@ -381,7 +642,7 @@
             </span>
             <span class="shop-item-name">${escapeHtml(item.name)}</span>
           </span>
-          <span class="shop-item-amount">${escapeHtml(item.amount)}</span>
+          <span class="shop-item-amount">${escapeHtml(item.amount || "")}</span>
         `;
 
         btn.addEventListener("click", () => {
@@ -395,7 +656,29 @@
           renderShoppingBadge();
         });
 
-        listEl.appendChild(btn);
+        if (category.isExtra) {
+          const wrap = document.createElement("div");
+          wrap.className = "shop-item-row-extra";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del-extra";
+          delBtn.setAttribute("aria-label", `Eliminar ${item.name}`);
+          delBtn.title = "Eliminar producto extra";
+          delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+          delBtn.addEventListener("click", () => {
+            state.customShoppingItems = state.customShoppingItems.filter((x) => x.id !== item.id);
+            delete state.checkedShopping[item.id];
+            saveState();
+            renderShoppingView();
+            renderShoppingBadge();
+            showToast("Producto extra eliminado");
+          });
+          wrap.appendChild(btn);
+          wrap.appendChild(delBtn);
+          listEl.appendChild(wrap);
+        } else {
+          listEl.appendChild(btn);
+        }
       });
 
       els.shoppingCategories.appendChild(catCard);
@@ -408,6 +691,25 @@
         </div>
       `;
     }
+  }
+
+  function handleAddExtraItem(e) {
+    e.preventDefault();
+    const name = els.extraItemNameInput.value.trim();
+    if (!name) return;
+    const amount = els.extraItemAmountInput.value.trim() || "1 ud";
+
+    state.customShoppingItems.unshift({
+      id: `extra-${Date.now()}`,
+      name,
+      amount
+    });
+    saveState();
+    els.extraItemNameInput.value = "";
+    els.extraItemAmountInput.value = "";
+    renderShoppingView();
+    renderShoppingBadge();
+    showToast(`"${name}" añadido a tu compra`);
   }
 
   // --- Eventos ---
@@ -425,12 +727,20 @@
       saveState();
     });
 
+    els.wakeLockBtn.addEventListener("click", toggleWakeLock);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && wakeLockDesired && !wakeLockSentinel) {
+        acquireWakeLock();
+      }
+    });
+
     els.resetShoppingBtn.addEventListener("click", () => {
       if (Object.keys(state.checkedShopping).length === 0) {
         showToast("La lista ya está limpia");
         return;
       }
-      if (!window.confirm("¿Reiniciar toda la lista de la compra para una semana nueva?")) return;
+      if (!window.confirm("¿Desmarcar todos los productos de la lista para empezar semana nueva?")) return;
       state.checkedShopping = {};
       saveState();
       renderShoppingView();
@@ -441,6 +751,23 @@
     els.shoppingSearchInput.addEventListener("input", (e) => {
       shoppingQuery = e.target.value;
       renderShoppingView();
+    });
+
+    els.addExtraForm.addEventListener("submit", handleAddExtraItem);
+
+    // Modal editor
+    els.mealEditorForm.addEventListener("submit", handleSaveMealEdit);
+    els.closeMealEditorBtn.addEventListener("click", closeMealEditor);
+    els.cancelMealEditorBtn.addEventListener("click", closeMealEditor);
+    els.restoreMealDefaultBtn.addEventListener("click", handleRestoreMealDefault);
+    els.mealEditorBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.mealEditorBackdrop) closeMealEditor();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !els.mealEditorBackdrop.hidden) {
+        closeMealEditor();
+      }
     });
 
     [els.tabMenuBtn, els.tabShoppingBtn].forEach((tabBtn) => {

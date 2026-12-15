@@ -15,14 +15,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Cabecera vibrante -->
     <header class="top-header">
       <div class="header-inner">
-        <div class="brand">
+        <a class="brand brand-link" href="../" title="Volver al menú principal">
           <div class="brand-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
@@ -33,9 +33,12 @@
             <h1 class="brand-title">Dieta de Euge</h1>
             <p class="brand-greeting" id="greetingDateLabel">Hola, Euge</p>
           </div>
-        </div>
+        </a>
 
         <div class="header-actions">
+          <a class="btn-switch-app" href="../app_rutina/" title="Ir a Mi Rutina Semanal">
+            Rutina
+          </a>
           <button type="button" class="btn-today" id="goTodayBtn" title="Ir al día de hoy">
             Hoy
           </button>
@@ -62,8 +65,20 @@
       <!-- VISTA 1: MENÚ DEL DÍA -->
       <section id="menuView" class="view-section">
         <div class="day-banner" id="dayBanner">
-          <div class="day-banner-badges" id="dayBadges"></div>
-          <h2 class="day-banner-title" id="dayTitle">Menú de hoy</h2>
+          <div class="day-banner-top">
+            <div>
+              <div class="day-banner-badges" id="dayBadges"></div>
+              <h2 class="day-banner-title" id="dayTitle">Menú de hoy</h2>
+            </div>
+            <button type="button" class="btn-wakelock" id="wakeLockBtn" aria-pressed="false" title="Evitar que se apague la pantalla mientras cocinas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>
+                <path d="M9 18h6"/>
+                <path d="M10 22h4"/>
+              </svg>
+              <span id="wakeLockLabel">Cocinando</span>
+            </button>
+          </div>
           <p class="day-banner-sub">Toca cualquier comida para ver los gramos exactos y la receta paso a paso</p>
         </div>
 
@@ -106,6 +121,12 @@
           <input type="search" id="shoppingSearchInput" placeholder="Buscar producto (pollo, nueces, manzana...)" autocomplete="off" />
         </label>
 
+        <form class="add-extra-form" id="addExtraForm">
+          <input type="text" id="extraItemNameInput" class="extra-name-input" placeholder="Añadir producto extra (café, sal, papel...)" autocomplete="off" required />
+          <input type="text" id="extraItemAmountInput" class="extra-amount-input" placeholder="Cant." autocomplete="off" />
+          <button type="submit" class="btn-add-extra">+ Añadir</button>
+        </form>
+
         <div class="shopping-categories" id="shoppingCategories"></div>
       </section>
     </main>
@@ -137,10 +158,48 @@
     </div>
   </nav>
 
+  <!-- Modal: Editar comida / nota personal -->
+  <div class="modal-backdrop" id="mealEditorBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="mealEditorTitle">
+      <div class="modal-header">
+        <h3 id="mealEditorTitle">Editar comida</h3>
+        <button type="button" class="icon-btn" id="closeMealEditorBtn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="mealEditorForm" class="modal-form">
+        <input type="hidden" id="editMealId" />
+
+        <div class="form-field">
+          <label for="editMealSummary">Resumen de la comida</label>
+          <input type="text" id="editMealSummary" required placeholder="Ej: Salmón a la plancha con espinacas y 1 manzana" />
+        </div>
+
+        <div class="form-field">
+          <label for="editMealPersonalNote">Nota personal de Euge (opcional)</label>
+          <input type="text" id="editMealPersonalNote" placeholder="Ej: Cambiar merluza por salmón esta semana..." />
+        </div>
+
+        <div class="editor-dishes-container" id="editorDishesContainer"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-reset" id="restoreMealDefaultBtn" hidden>Restaurar original</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn-modal-cancel" id="cancelMealEditorBtn">Cancelar</button>
+            <button type="submit" class="btn-modal-save">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast de avisos -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./dietData.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./dietData.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

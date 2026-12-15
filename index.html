@@ -3,107 +3,340 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Mis Apps de Gimnasio</title>
+  <title>Apps de Euge — Rutina y Dieta</title>
+  <meta name="description" content="Panel personal de Euge para acceder a su rutina semanal de entrenamiento y su plan dietético." />
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apps Euge" />
+  <link rel="icon" type="image/svg+xml" href="./app_rutina/icon.svg" />
+  <link rel="apple-touch-icon" href="./app_rutina/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172236 0%, #0b0f17 65%);
-      color: #f1f5f9;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b0f17;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.18), transparent 44%),
+        radial-gradient(circle at 80% 18%, rgba(236, 72, 153, 0.14), transparent 36%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
     }
     .hub {
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
+    .hub-header {
+      text-align: left;
+      padding: 0 4px 4px;
+    }
+    .hub-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: capitalize;
+      margin-bottom: 10px;
+    }
+    .hub-date-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #34d399;
+    }
     h1 {
       margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-      text-align: center;
+      font-size: 1.72rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
     }
-    p.sub {
-      margin: -8px 0 6px;
+    .hub-sub {
+      margin: 6px 0 0;
       font-size: 0.92rem;
       color: #94a3b8;
-      text-align: center;
+      font-weight: 500;
     }
-    .card {
+    .app-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 24px;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+    }
+    .app-card:active {
+      transform: scale(0.985);
+    }
+    .card-rutina {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.24) 0%, rgba(30, 41, 59, 0.94) 52%, rgba(15, 23, 42, 0.98) 100%);
+    }
+    .card-rutina:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .card-dieta {
+      background: linear-gradient(145deg, rgba(249, 115, 22, 0.28) 0%, rgba(236, 72, 153, 0.2) 48%, rgba(24, 24, 38, 0.96) 100%);
+    }
+    .card-dieta:hover {
+      border-color: rgba(249, 115, 22, 0.6);
+    }
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px;
-      border-radius: 18px;
-      background: rgba(21, 28, 44, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: inherit;
-      text-decoration: none;
-      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+      gap: 12px;
     }
-    .card:hover {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: #1a2336;
-      transform: translateY(-1px);
+    .card-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
     }
-    .card.soon {
-      opacity: 0.58;
-      pointer-events: none;
-    }
-    .card h2 {
-      margin: 0 0 4px;
-      font-size: 1.1rem;
-    }
-    .card span {
-      font-size: 0.85rem;
-      color: #94a3b8;
-    }
-    .pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
       flex-shrink: 0;
     }
-    .pill.muted {
-      background: rgba(148, 163, 184, 0.14);
+    .card-rutina .card-icon {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.32);
+    }
+    .card-dieta .card-icon {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.34);
+    }
+    .card-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .card-tagline {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .open-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .card-rutina .open-pill {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+    .card-dieta .open-pill {
+      background: rgba(249, 115, 22, 0.24);
+      color: #fdba74;
+    }
+    .today-preview {
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: rgba(11, 15, 23, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .preview-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .card-rutina .preview-label { color: #38bdf8; }
+    .card-dieta .preview-label { color: #fb923c; }
+    .preview-main {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.32;
+    }
+    .preview-sub {
+      font-size: 0.79rem;
       color: #94a3b8;
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
   <main class="hub">
-    <h1>Mis Apps de Gimnasio</h1>
-    <p class="sub">Elige la aplicación que quieres abrir</p>
-
-    <a class="card" href="./app_rutina/">
-      <div>
-        <h2>Mi Rutina Semanal</h2>
-        <span>Entrenamiento, movilidad, core y temporizador</span>
+    <header class="hub-header">
+      <div class="hub-date">
+        <span class="hub-date-dot" aria-hidden="true"></span>
+        <span id="hubDateLabel">Hoy</span>
       </div>
-      <span class="pill">Abrir →</span>
+      <h1 id="hubGreeting">Hola, Euge</h1>
+      <p class="hub-sub">Tu resumen diario de entrenamiento y nutrición</p>
+    </header>
+
+    <a class="app-card card-rutina" href="./app_rutina/">
+      <div class="card-top">
+        <div class="card-brand">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">Mi Rutina</h2>
+            <p class="card-tagline">Fuerza, movilidad, core y temporizador</p>
+          </div>
+        </div>
+        <span class="open-pill">Abrir →</span>
+      </div>
+      <div class="today-preview">
+        <span class="preview-label" id="rutinaPreviewLabel">Entreno de hoy</span>
+        <span class="preview-main" id="rutinaPreviewMain">Cargando rutina...</span>
+        <span class="preview-sub" id="rutinaPreviewSub"></span>
+      </div>
     </a>
 
-    <a class="card" href="./app_dieta/">
-      <div>
-        <h2>Dieta de Euge</h2>
-        <span>Menú diario, recetas paso a paso y lista de la compra</span>
+    <a class="app-card card-dieta" href="./app_dieta/">
+      <div class="card-top">
+        <div class="card-brand">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">Dieta de Euge</h2>
+            <p class="card-tagline">Menú diario, recetas y lista de la compra</p>
+          </div>
+        </div>
+        <span class="open-pill">Abrir →</span>
       </div>
-      <span class="pill">Abrir →</span>
+      <div class="today-preview">
+        <span class="preview-label" id="dietaPreviewLabel">Próxima comida</span>
+        <span class="preview-main" id="dietaPreviewMain">Cargando menú...</span>
+        <span class="preview-sub" id="dietaPreviewSub"></span>
+      </div>
     </a>
   </main>
+
+  <script src="./app_rutina/data.js?v=2"></script>
+  <script src="./app_dieta/dietData.js?v=4"></script>
+  <script>
+    (() => {
+      const now = new Date();
+      const hour = now.getHours();
+      const minutesNow = hour * 60 + now.getMinutes();
+      const jsDay = now.getDay();
+
+      let greeting = "Buenas noches, Euge";
+      if (hour >= 6 && hour < 13) greeting = "Buenos días, Euge";
+      else if (hour >= 13 && hour < 20) greeting = "Buenas tardes, Euge";
+
+      document.getElementById("hubGreeting").textContent = greeting;
+      document.getElementById("hubDateLabel").textContent = new Intl.DateTimeFormat("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      }).format(now);
+
+      // Resumen automático de Rutina de hoy
+      try {
+        let routineDays = typeof DEFAULT_ROUTINE !== "undefined" ? DEFAULT_ROUTINE.days : [];
+        const savedRutina = localStorage.getItem("rutina_semanal_state_v1");
+        if (savedRutina) {
+          const parsed = JSON.parse(savedRutina);
+          if (parsed && Array.isArray(parsed.days) && parsed.days.length === 7) {
+            routineDays = parsed.days;
+          }
+        }
+        const todayRoutine = routineDays.find((d) => d.dayIndex === jsDay) || routineDays[0];
+        if (todayRoutine) {
+          document.getElementById("rutinaPreviewLabel").textContent = `Hoy · ${todayRoutine.name}`;
+          document.getElementById("rutinaPreviewMain").textContent = todayRoutine.title;
+          const count = Array.isArray(todayRoutine.exercises) ? todayRoutine.exercises.length : 0;
+          document.getElementById("rutinaPreviewSub").textContent =
+            count > 0
+              ? `${count} ejercicios preparados · ${todayRoutine.subtitle || ""}`
+              : todayRoutine.subtitle || "Recuperación o actividad ligera opcional";
+        }
+      } catch {
+        document.getElementById("rutinaPreviewMain").textContent = "Ver rutina semanal";
+      }
+
+      // Resumen automático de Dieta (próxima comida + compra pendiente)
+      try {
+        const dietDays = typeof DIET_DATA !== "undefined" ? DIET_DATA.days : [];
+        const todayDiet = dietDays.find((d) => d.dayIndex === jsDay) || dietDays[0];
+        let overrides = {};
+        let checkedShopping = {};
+        let customExtras = [];
+        const savedDiet = localStorage.getItem("dieta_euge_state_v2");
+        if (savedDiet) {
+          const parsed = JSON.parse(savedDiet);
+          overrides = parsed.mealOverrides || {};
+          checkedShopping = parsed.checkedShopping || {};
+          customExtras = Array.isArray(parsed.customShoppingItems) ? parsed.customShoppingItems : [];
+        }
+
+        if (todayDiet && Array.isArray(todayDiet.meals)) {
+          const parseMins = (t) => {
+            const [h, m] = String(t || "00:00").split(":").map(Number);
+            return (h || 0) * 60 + (m || 0);
+          };
+          const nextMeal =
+            todayDiet.meals.find((m) => parseMins(m.time) + 45 >= minutesNow) ||
+            todayDiet.meals[todayDiet.meals.length - 1];
+          const summary = (overrides[nextMeal.id] && overrides[nextMeal.id].summary) || nextMeal.summary;
+
+          document.getElementById("dietaPreviewLabel").textContent = `${nextMeal.type} · ${nextMeal.time}`;
+          document.getElementById("dietaPreviewMain").textContent = summary;
+
+          const baseItems = DIET_DATA.shoppingCategories.flatMap((c) => c.items);
+          const allItems = [...customExtras, ...baseItems];
+          const remaining = allItems.filter((it) => !checkedShopping[it.id]).length;
+          document.getElementById("dietaPreviewSub").textContent =
+            remaining > 0
+              ? `Lista de la compra: ${remaining} productos pendientes`
+              : "Lista de la compra completada";
+        }
+      } catch {
+        document.getElementById("dietaPreviewMain").textContent = "Ver menú y lista de la compra";
+      }
+    })();
+  </script>
 </body>
 </html>

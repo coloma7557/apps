@@ -474,6 +474,8 @@
     card.className = "exercise-card";
     card.dataset.exerciseId = exercise.id;
 
+    const historyHtml = renderWeightHistoryHtml(exercise);
+
     card.innerHTML = `
       <div class="exercise-card-top">
         <div class="exercise-heading">
@@ -528,6 +530,8 @@
         </label>
       </div>
 
+      <div class="weight-history-slot">${historyHtml}</div>
+
       ${
         exercise.notes
           ? `
@@ -561,10 +565,28 @@
       showToast(`Temporizador iniciado: ${formatTime(restSec)}`);
     });
 
-    // Edición rápida de peso y nota (sin perder foco en móvil)
-    card.querySelector(".weight-input").addEventListener("input", (e) => {
+    // Edición rápida de peso y nota (con historial automático al confirmar cambio)
+    const weightInput = card.querySelector(".weight-input");
+    const historySlot = card.querySelector(".weight-history-slot");
+    let weightBeforeFocus = (exercise.weight || "").trim();
+
+    weightInput.addEventListener("focus", () => {
+      weightBeforeFocus = (exercise.weight || "").trim();
+    });
+
+    weightInput.addEventListener("input", (e) => {
       exercise.weight = e.target.value;
       saveState();
+    });
+
+    weightInput.addEventListener("change", () => {
+      const changed = recordWeightChange(exercise, weightBeforeFocus, exercise.weight);
+      if (changed) {
+        saveState();
+        historySlot.innerHTML = renderWeightHistoryHtml(exercise);
+        weightBeforeFocus = (exercise.weight || "").trim();
+        showToast("Peso guardado en tu historial");
+      }
     });
 
     card.querySelector(".session-note-input").addEventListener("input", (e) => {
@@ -821,7 +843,9 @@
     if (id) {
       const existing = day.exercises.find((ex) => ex.id === id);
       if (existing) {
+        const prevWeight = (existing.weight || "").trim();
         Object.assign(existing, payload);
+        recordWeightChange(existing, prevWeight, payload.weight);
         delete existing.image;
       }
       showToast("Ejercicio actualizado");
@@ -1264,6 +1288,59 @@
   }
 
   // --- Utilidades ---
+  function formatShortDate(dateObj = new Date()) {
+    return new Intl.DateTimeFormat("es-ES", {
+      day: "numeric",
+      month: "short"
+    }).format(dateObj);
+  }
+
+  function recordWeightChange(exercise, previousValue, nextValue) {
+    const prev = (previousValue || "").trim();
+    const next = (nextValue || "").trim();
+    if (!next || prev === next) return false;
+
+    if (!Array.isArray(exercise.weightHistory)) {
+      exercise.weightHistory = [];
+    }
+
+    if (exercise.weightHistory.length === 0 && prev) {
+      exercise.weightHistory.push({ value: prev, date: "base" });
+    }
+
+    const last = exercise.weightHistory[exercise.weightHistory.length - 1];
+    const todayLabel = formatShortDate();
+    if (last && last.value === next && last.date === todayLabel) {
+      return false;
+    }
+
+    exercise.weightHistory.push({ value: next, date: todayLabel });
+    if (exercise.weightHistory.length > 5) {
+      exercise.weightHistory = exercise.weightHistory.slice(-5);
+    }
+    return true;
+  }
+
+  function renderWeightHistoryHtml(exercise) {
+    const hist = Array.isArray(exercise.weightHistory) ? exercise.weightHistory : [];
+    if (hist.length === 0) return "";
+    return `
+      <div class="weight-history-bar">
+        <span class="weight-history-label">Progreso:</span>
+        ${hist
+          .map(
+            (entry, i) => `
+          <span class="weight-history-chip${i === hist.length - 1 ? " latest" : ""}">
+            ${escapeHtml(entry.value)}
+            <span class="wh-date">(${escapeHtml(entry.date)})</span>
+          </span>
+        `
+          )
+          .join("<span>→</span>")}
+      </div>
+    `;
+  }
+
   function compressImageFileToDataUrl(file, maxWidth = 640, quality = 0.8) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
