@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="404" rx="230" ry="15" fill="#0b111c" opacity="0.72"/>
+
+  <!-- Downward dotted arrow showing descent -->
+  <path d="M 484 246 L 484 334" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 473 322 L 484 338 L 495 322" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plyo box / elevated bench -->
+  <rect x="86" y="254" width="128" height="142" rx="10" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <rect x="86" y="254" width="128" height="18" rx="6" fill="#4f607a" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Feet elevated on box + straight plank legs -->
+  <path d="M 164 252 L 194 218 L 210 232 L 188 254 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 196 220 L 326 238 L 322 266 L 188 242 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shorts -->
+  <path d="M 272 222 L 348 234 L 344 274 L 266 262 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Straight plank torso -->
+  <path d="M 338 232 L 460 250 L 454 294 L 332 276 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Upper chest & shoulders highlight -->
+  <ellipse cx="436" cy="272" rx="28" ry="16" transform="rotate(8 436 272)" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Head in neutral alignment -->
+  <ellipse cx="486" cy="274" rx="22" ry="21" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 468 260 C 482 248 504 256 508 272 C 496 264 480 264 468 260 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2"/>
+
+  <!-- Arms fully extended supporting top decline plank -->
+  <path d="M 432 272 L 442 392 L 464 392 L 456 276 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 440 388 L 480 390 L 480 400 L 440 400 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+</svg>

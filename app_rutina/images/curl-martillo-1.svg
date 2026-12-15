@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="422" rx="125" ry="15" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Upward hammer curl arrows -->
+  <path d="M 240 286 Q 214 240 236 184" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 224 191 L 238 180 L 244 197" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 400 286 Q 426 240 404 184" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 396 197 L 402 180 L 416 191" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Legs -->
+  <path d="M 284 266 L 274 402 L 298 402 L 312 296 L 328 296 L 342 402 L 366 402 L 356 266 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 268 400 L 300 400 L 304 418 C 292 422 264 422 256 415 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 340 400 L 372 400 L 384 415 C 376 422 348 422 336 418 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 278 256 L 362 256 L 368 330 L 328 330 L 320 296 L 312 330 L 272 330 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Torso & Head -->
+  <path d="M 282 146 L 358 146 L 364 186 L 354 260 L 286 260 L 276 186 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="307" y="120" width="26" height="28" rx="8" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="96" rx="23" ry="27" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 297 93 C 296 70 314 64 326 65 C 339 67 344 77 343 92 C 334 81 309 80 297 93 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Arms straight at sides with neutral hammer grip -->
+  <path d="M 276 156 L 260 288 L 282 288 L 294 174 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 364 156 L 380 288 L 358 288 L 346 174 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Neutral vertical dumbbells at start -->
+  <g stroke="#0d1522" stroke-width="2.6">
+    <rect x="252" y="274" width="38" height="12" rx="4" fill="#52627a"/>
+    <rect x="265" y="286" width="12" height="18" rx="3" fill="#6d7f99"/>
+    <rect x="252" y="304" width="38" height="12" rx="4" fill="#52627a"/>
+
+    <rect x="350" y="274" width="38" height="12" rx="4" fill="#52627a"/>
+    <rect x="363" y="286" width="12" height="18" rx="3" fill="#6d7f99"/>
+    <rect x="350" y="304" width="38" height="12" rx="4" fill="#52627a"/>
+  </g>
+
+  <!-- Biceps/forearm highlights -->
+  <ellipse cx="276" cy="212" rx="12" ry="26" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+  <ellipse cx="364" cy="212" rx="12" ry="26" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+</svg>

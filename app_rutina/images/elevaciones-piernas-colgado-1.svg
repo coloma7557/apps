@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+
+  <!-- Pull-up bar -->
+  <rect x="130" y="54" width="380" height="14" rx="7" fill="#52627a" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Upward leg raise arc preview -->
+  <path d="M 366 404 Q 456 364 468 256" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 456 266 L 469 250 L 478 269" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Arms hanging straight from bar -->
+  <path d="M 294 66 L 298 158 L 320 158 L 316 66 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Torso hanging vertical and stable -->
+  <path d="M 288 152 L 340 152 L 344 268 L 284 268 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Lower abs amber highlight -->
+  <ellipse cx="322" cy="242" rx="18" ry="26" fill="url(#glow)" stroke="#fbbf24" stroke-width="2"/>
+
+  <!-- Head -->
+  <ellipse cx="332" cy="128" rx="20" ry="23" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 312 128 C 312 106 332 100 348 110 C 338 116 324 118 321 134 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2"/>
+
+  <!-- Shorts & straight hanging legs -->
+  <path d="M 284 262 L 346 262 L 348 330 L 286 330 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 294 328 L 296 426 L 322 426 L 324 328 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 316 328 L 320 422 L 340 422 L 340 328 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 294 422 L 342 422 L 344 438 L 292 438 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+</svg>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mi Rutina Semanal — Entrenamiento, Movilidad y Core</title>
+  <meta name="description" content="Aplicación web personal para gestionar mi rutina semanal de entrenamiento, movilidad/elasticidad y trabajo de core." />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mi Rutina" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabecera superior -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Mi Rutina</h1>
+            <p class="brand-date" id="todayDateLabel">Cargando fecha...</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-pill btn-today" id="goTodayBtn" title="Ir al día de hoy">
+            <span class="dot-live" aria-hidden="true"></span>
+            Hoy
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Ajustes y copia de seguridad" title="Ajustes y copia de seguridad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de días de la semana -->
+      <nav class="day-nav" aria-label="Días de la semana">
+        <div class="day-tabs" id="dayTabs" role="tablist"></div>
+      </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <!-- Encabezado limpio del día -->
+      <section class="day-hero" id="dayHero" aria-live="polite">
+        <div class="day-hero-top">
+          <div>
+            <div class="day-badges" id="dayBadges"></div>
+            <h2 class="day-title" id="dayTitle">Lunes — Torso + Abdomen bajo</h2>
+            <p class="day-subtitle" id="daySubtitle">Pecho, Espalda, Hombros, Brazos y Core</p>
+          </div>
+          <div class="day-hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="addExerciseBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              Ejercicio
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos del día -->
+        <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar ejercicios del día"></div>
+      </section>
+
+      <!-- Recordatorio de Core y Definición -->
+      <aside class="core-reminder" id="coreReminder" hidden>
+        <div class="core-reminder-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+        </div>
+        <div class="core-reminder-body">
+          <strong>Core y definición:</strong>
+          <span id="coreReminderText"></span>
+        </div>
+      </aside>
+
+      <!-- Lista de ejercicios -->
+      <section class="exercise-list" id="exerciseList" aria-label="Lista de ejercicios del día"></section>
+    </main>
+  </div>
+
+  <!-- Barra flotante del temporizador de descanso -->
+  <section class="timer-dock" id="timerDock" aria-label="Temporizador de descanso">
+    <div class="timer-progress-bar">
+      <div class="timer-progress-fill" id="timerProgressFill"></div>
+    </div>
+    <div class="timer-dock-inner">
+      <div class="timer-left">
+        <button type="button" class="timer-presets-toggle" id="timerPresetsToggle" aria-expanded="false" title="Elegir tiempo rápido">
+          <span class="timer-label" id="timerContextLabel">Descanso</span>
+          <span class="timer-display" id="timerDisplay">01:30</span>
+        </button>
+      </div>
+
+      <div class="timer-controls">
+        <button type="button" class="timer-step-btn" id="timerMinusBtn" aria-label="Restar 15 segundos">-15s</button>
+        <button type="button" class="timer-main-btn" id="timerPlayPauseBtn" aria-label="Iniciar o pausar temporizador">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        </button>
+        <button type="button" class="timer-step-btn" id="timerPlusBtn" aria-label="Sumar 15 segundos">+15s</button>
+        <button type="button" class="timer-icon-btn" id="timerResetBtn" aria-label="Reiniciar temporizador" title="Reiniciar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button type="button" class="timer-icon-btn" id="timerSoundBtn" aria-label="Activar o silenciar sonido" title="Sonido al finalizar">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Presets desplegables del temporizador -->
+    <div class="timer-presets-drawer" id="timerPresetsDrawer" hidden>
+      <span class="drawer-caption">Tiempo rápido:</span>
+      <div class="preset-chips">
+        <button type="button" class="preset-chip" data-seconds="45">45s</button>
+        <button type="button" class="preset-chip" data-seconds="60">60s</button>
+        <button type="button" class="preset-chip" data-seconds="75">75s</button>
+        <button type="button" class="preset-chip" data-seconds="90">90s</button>
+        <button type="button" class="preset-chip" data-seconds="105">105s</button>
+        <button type="button" class="preset-chip" data-seconds="120">120s</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Crear / Editar ejercicio -->
+  <div class="modal-backdrop" id="exerciseModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="exerciseModalTitle">
+      <div class="modal-header">
+        <h3 id="exerciseModalTitle">Editar ejercicio</h3>
+        <button type="button" class="icon-btn" id="closeExerciseModalBtn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="exerciseForm" class="modal-form">
+        <input type="hidden" id="exId" />
+
+        <div class="form-field">
+          <label for="exName">Nombre del ejercicio</label>
+          <input type="text" id="exName" required placeholder="Ej: Press banca con barra" autocomplete="off" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="exMuscleGroup">Grupo muscular</label>
+            <select id="exMuscleGroup" required></select>
+          </div>
+          <div class="form-field">
+            <label for="exWeight">Peso / carga</label>
+            <input type="text" id="exWeight" placeholder="Ej: 52 kg, Peso corporal..." />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="exSetsReps">Series y reps / tiempo</label>
+          <input type="text" id="exSetsReps" required placeholder="Ej: 3 series × 10-12 reps" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="exRestLabel">Descanso (texto)</label>
+            <input type="text" id="exRestLabel" placeholder="Ej: 90-120s" />
+          </div>
+          <div class="form-field">
+            <label for="exRestSeconds">Temporizador (seg.)</label>
+            <input type="number" id="exRestSeconds" min="10" max="600" step="5" value="60" required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="exNotes">Nota técnica / alternativa</label>
+          <textarea id="exNotes" rows="3" placeholder="Indicaciones de técnica, precauciones o ejercicio alternativo..."></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="exSessionNote">Nota rápida de sesión</label>
+          <input type="text" id="exSessionNote" placeholder="Ej: Subir 2 kg la semana que viene..." />
+        </div>
+
+        <!-- Gestor de múltiples imágenes por ejercicio -->
+        <div class="form-field">
+          <label>Imágenes del movimiento (fases)</label>
+          <div class="modal-images-list" id="modalImagesList"></div>
+          <div class="image-add-panel">
+            <select id="addImagePresetSelect"></select>
+            <div class="image-picker-row">
+              <input type="text" id="addImageUrlInput" placeholder="O pega una URL de imagen..." autocomplete="off" />
+              <button type="button" class="btn btn-secondary btn-sm" id="addImageUrlBtn">Añadir</button>
+              <label class="btn btn-secondary btn-sm file-upload-btn" title="Subir foto desde tu dispositivo">
+                Foto
+                <input type="file" id="addImageFileInput" accept="image/*" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-ghost" id="deleteExerciseBtn" hidden>Eliminar</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" id="cancelExerciseModalBtn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ajustes y copia de seguridad -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Ajustes y copia de seguridad</h3>
+        <button type="button" class="icon-btn" id="closeSettingsModalBtn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-body">
+        <div class="settings-card">
+          <h4>Guardado local automático</h4>
+          <p>Todos tus pesos, notas, imágenes y ejercicios editados se guardan automáticamente en este dispositivo (<code>localStorage</code>).</p>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-secondary" id="exportBackupBtn">Descargar copia (JSON)</button>
+            <button type="button" class="btn btn-secondary" id="copyBackupBtn">Copiar datos</button>
+            <label class="btn btn-secondary file-upload-btn">
+              Importar archivo
+              <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h4>Restaurar rutina</h4>
+          <p>Vuelve a cargar la rutina semanal original con todos sus ejercicios e imágenes por defecto.</p>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-danger-ghost" id="restoreDefaultsBtn">Restaurar rutina original</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Visor interactivo de movimiento (multi-imagen + animación) -->
+  <div class="modal-backdrop lightbox-backdrop" id="imageLightboxBackdrop" hidden>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="lightbox-media">
+        <img id="lightboxImg" src="" alt="" />
+        <button type="button" class="lightbox-close-btn" id="closeLightboxBtn" aria-label="Cerrar visor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <button type="button" class="lightbox-nav-btn prev" id="lightboxPrevBtn" aria-label="Fase anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+        <button type="button" class="lightbox-nav-btn next" id="lightboxNextBtn" aria-label="Siguiente fase">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+        <div class="lightbox-caption-bar">
+          <span id="lightboxStepCounter" class="lightbox-step-badge">1 / 2</span>
+          <span id="lightboxCaptionText" class="lightbox-caption-text"></span>
+        </div>
+      </div>
+
+      <div class="lightbox-info">
+        <div class="lightbox-controls-row" id="lightboxControlsRow">
+          <div class="lightbox-dots" id="lightboxDots"></div>
+          <button type="button" class="btn btn-pill btn-today" id="lightboxPlayBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            Animar movimiento
+          </button>
+        </div>
+
+        <div class="lightbox-heading-row">
+          <h3 id="lightboxTitle"></h3>
+          <span class="muscle-badge" id="lightboxBadge"></span>
+        </div>
+        <p class="lightbox-meta" id="lightboxMeta"></p>
+        <p class="lightbox-note" id="lightboxNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de avisos breves -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

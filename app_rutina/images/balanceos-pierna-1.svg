@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="422" rx="165" ry="14" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Support pole on left -->
+  <rect x="210" y="96" width="12" height="320" rx="4" fill="#485973" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Back-to-front swing arc arrow -->
+  <path d="M 206 374 Q 320 410 444 334" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 430 330 L 448 331 L 440 348" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Standing leg -->
+  <path d="M 306 266 L 304 404 L 330 404 L 338 266 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 302 402 L 346 402 C 354 406 354 415 344 419 L 300 419 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Leg swung smoothly backward to load swing -->
+  <path d="M 302 260 L 184 352 L 198 374 L 326 286 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 184 350 L 160 364 L 172 384 L 200 374 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Shorts -->
+  <path d="M 294 242 L 356 242 L 358 302 L 296 302 L 274 274 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Hip flexor stretch highlight -->
+  <ellipse cx="294" cy="272" rx="22" ry="26" transform="rotate(28 294 272)" fill="url(#glow)" stroke="#22d3ee" stroke-width="2"/>
+
+  <!-- Torso -->
+  <path d="M 296 144 L 350 144 L 356 246 L 294 246 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Arm holding support bar -->
+  <path d="M 302 162 L 222 196 L 226 214 L 312 184 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Head -->
+  <rect x="312" y="118" width="22" height="28" rx="7" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="332" cy="98" rx="22" ry="25" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 310 100 C 308 78 330 70 346 80 C 336 86 322 88 319 106 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

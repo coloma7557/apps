@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="416" rx="160" ry="15" fill="#0b111c" opacity="0.72"/>
+
+  <!-- Upward pulling arrow from extended bottom position -->
+  <path d="M 432 346 L 432 258" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 421 270 L 432 253 L 443 270" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Far leg -->
+  <path d="M 248 250 L 274 330 L 266 402 L 288 402 L 300 326 L 278 248 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 262 400 L 302 400 C 310 404 310 413 300 416 L 260 416 Z" fill="#1e293b" stroke="#0d1522" stroke-width="3"/>
+  <!-- Near leg -->
+  <path d="M 220 254 L 252 336 L 236 406 L 262 406 L 284 330 L 260 246 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 232 404 L 278 404 C 286 408 286 418 276 420 L 230 420 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <!-- Shorts -->
+  <path d="M 206 236 L 278 220 L 298 304 L 242 318 L 208 268 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Neutral flat hinged back (~45 deg) -->
+  <path d="M 230 228 L 368 148 L 404 188 L 280 258 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Back & lats highlight -->
+  <ellipse cx="322" cy="196" rx="46" ry="20" transform="rotate(-30 322 196)" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Head in neutral line -->
+  <path d="M 384 150 L 414 134 L 426 154 L 398 170 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="430" cy="134" rx="22" ry="25" transform="rotate(35 430 134)" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 414 118 C 426 102 450 110 454 130 C 442 122 426 122 414 118 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Arms fully extended downward holding barbell at knee/shin height -->
+  <path d="M 372 178 L 382 324 L 360 326 L 350 186 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Barbell hanging at start -->
+  <circle cx="372" cy="336" r="46" fill="#475569" stroke="#0d1522" stroke-width="3"/>
+  <circle cx="372" cy="336" r="14" fill="#94a3b8" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

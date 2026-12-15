@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+
+  <!-- Mat -->
+  <path d="M 110 382 L 530 382 L 560 416 L 80 416 Z" fill="#324057" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Gentle downward dotted arrows at knees -->
+  <path d="M 184 300 Q 178 338 192 366" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 180 358 L 194 370 L 200 352" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 456 300 Q 462 338 448 366" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 440 352 L 446 370 L 460 358" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Butterfly legs (soles together, knees wide) -->
+  <path d="M 284 318 L 210 338 C 194 344 196 364 212 370 L 304 394 L 314 374 L 244 352 L 296 342 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 356 318 L 430 338 C 446 344 444 364 428 370 L 336 394 L 326 374 L 396 352 L 344 342 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Soles pressed together at center -->
+  <ellipse cx="320" cy="384" rx="22" ry="15" fill="#d99a74" stroke="#0d1522" stroke-width="3"/>
+  <line x1="320" y1="369" x2="320" y2="399" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Shorts -->
+  <path d="M 284 294 L 356 294 L 382 344 L 336 356 L 320 342 L 304 356 L 258 344 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Inner thigh / adductor cyan highlight -->
+  <ellipse cx="268" cy="346" rx="28" ry="12" transform="rotate(-14 268 346)" fill="url(#glow)" stroke="#22d3ee" stroke-width="2"/>
+  <ellipse cx="372" cy="346" rx="28" ry="12" transform="rotate(14 372 346)" fill="url(#glow)" stroke="#22d3ee" stroke-width="2"/>
+
+  <!-- Upright tall torso -->
+  <path d="M 284 184 L 356 184 L 356 298 L 284 298 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Arms reaching down holding feet -->
+  <path d="M 286 196 L 266 286 L 304 374 L 318 368 L 288 286 L 298 214 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 354 196 L 374 286 L 336 374 L 322 368 L 352 286 L 342 214 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Neck & Head -->
+  <rect x="307" y="158" width="26" height="28" rx="8" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="134" rx="23" ry="27" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 297 130 C 296 106 314 100 326 101 C 340 103 344 114 343 129 C 334 118 310 116 297 130 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+
+  <!-- Exercise mat -->
+  <path d="M 88 378 L 552 378 L 576 416 L 64 416 Z" fill="#324057" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Two dumbbells standing on left and right sides as obstacles -->
+  <g stroke="#0d1522" stroke-width="2.6">
+    <!-- Left obstacle dumbbell -->
+    <rect x="176" y="340" width="44" height="14" rx="5" fill="#52627a"/>
+    <rect x="191" y="354" width="14" height="28" rx="3" fill="#6d7f99"/>
+    <rect x="176" y="382" width="44" height="14" rx="5" fill="#52627a"/>
+    <!-- Right obstacle dumbbell -->
+    <rect x="420" y="340" width="44" height="14" rx="5" fill="#52627a"/>
+    <rect x="435" y="354" width="14" height="28" rx="3" fill="#6d7f99"/>
+    <rect x="420" y="382" width="44" height="14" rx="5" fill="#52627a"/>
+  </g>
+
+  <!-- Double arc arrows: left <-> center <-> right over dumbbells -->
+  <path d="M 148 364 Q 198 282 292 324" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 142 350 L 146 368 L 163 360" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 348 324 Q 442 282 492 364" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 477 360 L 494 368 L 498 350" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Seated leaning-back arms braced behind hips -->
+  <path d="M 284 234 L 246 322 L 244 374 L 264 374 L 270 326 L 298 254 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 356 234 L 394 322 L 396 374 L 376 374 L 370 326 L 342 254 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Torso leaning slightly back (front-angled view) -->
+  <path d="M 286 218 L 354 218 L 362 326 L 278 326 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Amber-gold abdominal core highlight -->
+  <rect x="296" y="246" width="48" height="62" rx="14" fill="url(#glow)" stroke="#fbbf24" stroke-width="2"/>
+  <line x1="320" y1="252" x2="320" y2="302" stroke="#fbbf24" stroke-width="1.6" opacity="0.7"/>
+  <line x1="302" y1="272" x2="338" y2="272" stroke="#fbbf24" stroke-width="1.6" opacity="0.7"/>
+  <line x1="302" y1="290" x2="338" y2="290" stroke="#fbbf24" stroke-width="1.6" opacity="0.7"/>
+
+  <!-- Shorts -->
+  <path d="M 278 318 L 362 318 L 368 370 L 272 370 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Both legs lifted together toward right-of-center -->
+  <path d="M 294 334 L 368 318 L 434 324 L 432 346 L 362 350 L 296 364 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 308 348 L 378 332 L 444 338 L 442 360 L 372 364 L 308 374 Z" fill="#d99a74" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shoes together -->
+  <path d="M 432 320 L 456 308 L 466 320 L 444 358 L 430 356 Z" fill="#283448" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Neck & Head -->
+  <rect x="307" y="192" width="26" height="28" rx="8" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="170" rx="23" ry="26" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 297 166 C 296 144 314 138 326 139 C 340 141 344 152 343 166 C 334 155 310 154 297 166 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="418" rx="200" ry="15" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Vertical lunge dotted arrow -->
+  <path d="M 484 210 L 484 306" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 473 295 L 484 311 L 495 295" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 473 221 L 484 205 L 495 221" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Flat bench behind athlete -->
+  <g stroke="#0d1522" stroke-width="3">
+    <rect x="116" y="302" width="128" height="22" rx="6" fill="#3a4a63"/>
+    <rect x="132" y="324" width="14" height="88" rx="3" fill="#4f607a"/>
+    <rect x="214" y="324" width="14" height="88" rx="3" fill="#4f607a"/>
+    <rect x="120" y="404" width="38" height="10" rx="3" fill="#364459"/>
+    <rect x="202" y="404" width="38" height="10" rx="3" fill="#364459"/>
+  </g>
+
+  <!-- Rear elevated leg -->
+  <path d="M 310 272 L 266 346 L 204 294 L 194 312 L 264 374 L 332 292 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 190 296 L 216 286 L 222 302 L 192 310 Z" fill="#1e293b" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Front working leg (90 deg bend) -->
+  <path d="M 326 266 L 424 282 L 426 402 L 398 402 L 394 310 L 314 298 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 396 400 L 444 400 C 454 404 454 414 442 418 L 394 418 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Shorts -->
+  <path d="M 296 248 L 360 250 L 392 276 L 376 312 L 318 302 L 288 318 L 274 286 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Quad and glute emerald-cyan highlights -->
+  <ellipse cx="366" cy="282" rx="36" ry="15" transform="rotate(10 366 282)" fill="url(#glow)" stroke="#34d399" stroke-width="2"/>
+  <ellipse cx="308" cy="270" rx="22" ry="18" fill="url(#glow)" stroke="#34d399" stroke-width="2"/>
+
+  <!-- Torso slight forward lean -->
+  <path d="M 316 146 L 368 154 L 358 256 L 302 252 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Arms at sides for balance -->
+  <path d="M 336 164 L 348 252 L 368 250 L 358 164 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Head -->
+  <rect x="336" y="122" width="22" height="26" rx="7" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="354" cy="102" rx="21" ry="24" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 332 102 C 332 80 354 74 370 84 C 358 90 344 92 341 110 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

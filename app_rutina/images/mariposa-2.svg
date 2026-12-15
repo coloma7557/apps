@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+
+  <!-- Mat -->
+  <path d="M 106 382 L 534 382 L 560 414 L 80 414 Z" fill="#324057" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Forward hinge stretch arrow (side view showing chest leaning gently forward) -->
+  <path d="M 278 148 Q 338 148 378 194" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 364 192 L 381 198 L 379 179" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Seated butterfly legs in side view -->
+  <path d="M 232 346 L 352 348 L 412 378 L 404 396 L 336 382 L 228 386 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 212 326 L 310 330 L 324 386 L 214 386 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Inner thigh / hip highlight -->
+  <ellipse cx="322" cy="364" rx="42" ry="15" fill="url(#glow)" stroke="#22d3ee" stroke-width="2"/>
+
+  <!-- Torso leaning gently forward with flat tall spine -->
+  <path d="M 222 332 L 312 224 L 358 256 L 278 352 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Arms reaching forward holding feet -->
+  <path d="M 326 250 L 374 328 L 408 374 L 392 384 L 352 336 L 308 268 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Head aligned with straight back -->
+  <path d="M 324 218 L 348 198 L 364 214 L 342 234 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="364" cy="196" rx="22" ry="24" transform="rotate(34 364 196)" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 346 180 C 358 166 380 172 386 192 C 374 184 358 184 346 180 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

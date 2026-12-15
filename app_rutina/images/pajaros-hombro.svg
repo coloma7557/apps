@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="315" cy="416" rx="145" ry="16" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Rear delt fly outward/upward dotted arrows -->
+  <path d="M 380 315 Q 436 286 456 226" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 445 234 L 457 221 L 465 237" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 300 284 Q 252 252 240 202" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 231 213 L 239 197 L 251 209" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Far leg -->
+  <path d="M 250 245 L 274 326 L 266 398 L 288 398 L 302 324 L 282 245 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 262 396 L 298 396 C 306 400 308 408 302 413 L 260 413 Z" fill="#1e293b" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Far arm raised out -->
+  <path d="M 360 165 L 300 176 L 254 186 L 258 206 L 308 198 L 368 188 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#0d1522" stroke-width="2.5">
+    <rect x="234" y="176" width="12" height="36" rx="4" fill="#52627a"/>
+    <rect x="246" y="188" width="14" height="10" rx="2" fill="#6d7f99"/>
+    <rect x="260" y="180" width="10" height="28" rx="4" fill="#52627a"/>
+  </g>
+
+  <!-- Near leg -->
+  <path d="M 224 248 L 254 330 L 236 402 L 262 402 L 286 326 L 264 242 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 232 400 L 272 400 C 282 403 284 412 276 418 L 230 418 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <!-- Shorts -->
+  <path d="M 206 232 L 278 218 L 298 302 L 244 316 L 208 264 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Hinged flat-back torso (~45 deg) -->
+  <path d="M 230 226 L 364 146 L 402 186 L 282 256 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Head looking forward-down (neutral spine) -->
+  <path d="M 382 148 L 412 132 L 424 152 L 396 168 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="428" cy="130" rx="22" ry="25" transform="rotate(35 428 130)" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 412 114 C 425 99 448 106 452 126 C 440 118 424 118 412 114 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Rear delt / upper back highlight -->
+  <ellipse cx="352" cy="166" rx="34" ry="18" transform="rotate(-26 352 166)" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Near arm flying outward -->
+  <path d="M 372 174 L 418 202 L 460 208 L 456 230 L 406 226 L 358 196 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Near light dumbbell -->
+  <g stroke="#0d1522" stroke-width="2.5">
+    <rect x="454" y="200" width="11" height="38" rx="4" fill="#52627a"/>
+    <rect x="465" y="213" width="15" height="12" rx="3" fill="#6d7f99"/>
+    <rect x="480" y="202" width="11" height="34" rx="4" fill="#52627a"/>
+  </g>
+</svg>

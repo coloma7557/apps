@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="426" rx="145" ry="14" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Upward calf raise dotted arrow -->
+  <path d="M 244 388 L 244 300" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 233 312 L 244 295 L 255 312" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step / block -->
+  <rect x="278" y="390" width="136" height="32" rx="6" fill="#485973" stroke="#0d1522" stroke-width="3"/>
+  <rect x="278" y="390" width="136" height="9" rx="4" fill="#5c708e" stroke="#0d1522" stroke-width="2"/>
+
+  <!-- Far leg raised on toes -->
+  <path d="M 326 248 L 322 362 L 344 362 L 352 248 Z" fill="#c98b63" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 320 356 L 348 378 L 368 388 L 348 392 L 312 372 Z" fill="#1e293b" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Near leg raised on balls of feet -->
+  <path d="M 296 248 L 296 364 L 324 364 L 328 248 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 294 358 L 326 380 L 350 390 L 326 394 L 288 374 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+
+  <!-- Calf muscle emerald-cyan highlight -->
+  <ellipse cx="304" cy="322" rx="14" ry="32" fill="url(#glow)" stroke="#34d399" stroke-width="2"/>
+
+  <!-- Shorts -->
+  <path d="M 290 228 L 352 228 L 356 296 L 292 296 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Upright torso -->
+  <path d="M 294 128 L 348 128 L 354 232 L 288 232 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Arm at side -->
+  <path d="M 308 144 L 306 234 L 326 234 L 330 144 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Head facing right -->
+  <rect x="314" y="102" width="22" height="28" rx="7" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="334" cy="84" rx="22" ry="25" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 312 86 C 310 64 332 56 348 66 C 338 72 324 74 321 92 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+</svg>

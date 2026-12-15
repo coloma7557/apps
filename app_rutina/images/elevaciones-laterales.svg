@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b273c"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="420" rx="135" ry="16" fill="#0b111c" opacity="0.7"/>
+
+  <!-- Dotted motion arcs -->
+  <path d="M 162 292 Q 134 252 132 198" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 122 208 L 132 193 L 143 207" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 478 292 Q 506 252 508 198" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M 497 207 L 508 193 L 518 208" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Legs -->
+  <path d="M 284 268 L 274 398 L 298 398 L 310 296 L 330 296 L 342 398 L 366 398 L 356 268 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shoes -->
+  <path d="M 272 396 L 299 396 L 302 414 C 292 418 265 418 258 412 C 256 406 264 398 272 396 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 341 396 L 368 396 C 376 398 384 406 382 412 C 375 418 348 418 338 414 Z" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <!-- Shorts -->
+  <path d="M 278 254 L 362 254 L 368 326 L 328 326 L 320 294 L 312 326 L 272 326 Z" fill="#253147" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Arms raised laterally (~30 deg slight bend) -->
+  <path d="M 276 154 L 210 172 L 154 176 L 156 198 L 214 196 L 278 182 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 364 154 L 430 172 L 486 176 L 484 198 L 426 196 L 362 182 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Dumbbells -->
+  <g stroke="#0d1522" stroke-width="2.6">
+    <rect x="134" y="164" width="12" height="44" rx="4" fill="#52627a"/>
+    <rect x="146" y="180" width="16" height="12" rx="3" fill="#6d7f99"/>
+    <rect x="162" y="168" width="10" height="36" rx="4" fill="#52627a"/>
+
+    <rect x="494" y="164" width="12" height="44" rx="4" fill="#52627a"/>
+    <rect x="478" y="180" width="16" height="12" rx="3" fill="#6d7f99"/>
+    <rect x="468" y="168" width="10" height="36" rx="4" fill="#52627a"/>
+  </g>
+
+  <!-- Torso tank top -->
+  <path d="M 284 146 L 356 146 L 364 178 L 354 258 L 286 258 L 276 178 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Neck & Head -->
+  <rect x="307" y="120" width="26" height="28" rx="8" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="98" rx="23" ry="27" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 297 95 C 296 72 312 66 324 67 C 338 68 344 78 343 94 C 335 83 310 81 297 95 Z" fill="#1b2434" stroke="#0d1522" stroke-width="2.5"/>
+
+  <!-- Lateral deltoid muscle highlights -->
+  <ellipse cx="268" cy="166" rx="22" ry="15" transform="rotate(-14 268 166)" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+  <ellipse cx="372" cy="166" rx="22" ry="15" transform="rotate(14 372 166)" fill="url(#glow)" stroke="#38bdf8" stroke-width="2"/>
+</svg>
