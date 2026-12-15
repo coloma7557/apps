@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+    <linearGradient id="sauce" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="96" cy="76" r="88" fill="#14b8a6" opacity="0.18"/>
+
+  <!-- Pasta bowl -->
+  <ellipse cx="272" cy="248" rx="184" ry="122" fill="#065f46" opacity="0.14"/>
+  <ellipse cx="272" cy="236" rx="182" ry="120" fill="#ffffff" stroke="#0d9488" stroke-width="5"/>
+  <ellipse cx="272" cy="236" rx="150" ry="96" fill="#fef3c7"/>
+
+  <!-- Macaroni tubes -->
+  <g fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round">
+    <path d="M 164 218 Q 186 184 218 198"/>
+    <path d="M 224 182 Q 260 162 288 186"/>
+    <path d="M 306 188 Q 344 182 362 214"/>
+    <path d="M 156 258 Q 184 282 216 266"/>
+    <path d="M 232 284 Q 268 306 306 286"/>
+    <path d="M 328 274 Q 368 272 380 240"/>
+    <path d="M 192 238 Q 222 218 250 238"/>
+    <path d="M 284 242 Q 316 220 342 246"/>
+  </g>
+  <g fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round" opacity="0.75">
+    <path d="M 168 214 Q 188 186 214 198"/>
+    <path d="M 228 180 Q 260 164 284 184"/>
+    <path d="M 310 188 Q 342 184 358 212"/>
+    <path d="M 236 282 Q 268 302 302 284"/>
+  </g>
+
+  <!-- Rich tomato & tuna bolognese sauce center -->
+  <path d="M 182 234 C 194 188 264 176 322 194 C 368 208 372 256 328 278 C 276 298 184 280 182 234 Z" fill="url(#sauce)" opacity="0.92"/>
+  <!-- Tuna chunks in sauce -->
+  <g fill="#fca5a5" opacity="0.85">
+    <ellipse cx="236" cy="222" rx="18" ry="10" transform="rotate(-12 236 222)"/>
+    <ellipse cx="294" cy="218" rx="20" ry="11" transform="rotate(15 294 218)"/>
+    <ellipse cx="268" cy="252" rx="22" ry="10" transform="rotate(-6 268 252)"/>
+    <ellipse cx="318" cy="248" rx="16" ry="9" transform="rotate(10 318 248)"/>
+  </g>
+  <!-- Fresh basil leaves -->
+  <ellipse cx="268" cy="214" rx="18" ry="9" transform="rotate(-24 268 214)" fill="#16a34a"/>
+  <ellipse cx="288" cy="226" rx="16" ry="8" transform="rotate(28 288 226)" fill="#22c55e"/>
+
+  <!-- Protein Yogurt cup -->
+  <ellipse cx="526" cy="316" rx="56" ry="14" fill="#065f46" opacity="0.15"/>
+  <path d="M 476 178 L 576 178 L 562 306 C 560 316 492 316 490 306 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="3"/>
+  <ellipse cx="526" cy="178" rx="50" ry="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  <rect x="494" y="222" width="64" height="34" rx="10" fill="#ffffff" opacity="0.92"/>
+  <path d="M 510 239 L 542 239" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/>
+</svg>

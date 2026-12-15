@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#c7d2fe"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Dinner plate -->
+  <ellipse cx="268" cy="248" rx="188" ry="122" fill="#4338ca" opacity="0.14"/>
+  <ellipse cx="268" cy="236" rx="184" ry="120" fill="#ffffff" stroke="#8b5cf6" stroke-width="5"/>
+
+  <!-- Spinach & Feta salad side (left) -->
+  <g fill="#16a34a">
+    <ellipse cx="166" cy="212" rx="34" ry="20" transform="rotate(-24 166 212)"/>
+    <ellipse cx="212" cy="186" rx="32" ry="18" transform="rotate(14 212 186)"/>
+    <ellipse cx="152" cy="252" rx="36" ry="20" transform="rotate(12 152 252)"/>
+    <ellipse cx="204" cy="264" rx="34" ry="18" transform="rotate(-14 204 264)"/>
+  </g>
+  <!-- White feta cheese cubes -->
+  <g fill="#ffffff" stroke="#cbd5e1" stroke-width="2">
+    <rect x="164" y="204" width="22" height="22" rx="4" transform="rotate(12 175 215)"/>
+    <rect x="196" y="226" width="20" height="20" rx="4" transform="rotate(-15 206 236)"/>
+    <rect x="150" y="242" width="20" height="20" rx="4" transform="rotate(8 160 252)"/>
+  </g>
+
+  <!-- Two seared white hake fillets (Filetes de merluza) -->
+  <g>
+    <path d="M 244 198 C 288 172 372 178 408 212 C 398 242 308 248 248 228 Z" fill="#fef9c3" stroke="#d97706" stroke-width="3"/>
+    <path d="M 244 260 C 288 238 368 244 402 274 C 390 302 304 306 248 286 Z" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+    <g stroke="#b45309" stroke-width="3" stroke-linecap="round" opacity="0.55">
+      <line x1="286" y1="194" x2="296" y2="224"/><line x1="322" y1="194" x2="332" y2="226"/><line x1="358" y1="198" x2="366" y2="224"/>
+      <line x1="284" y1="256" x2="294" y2="284"/><line x1="320" y1="256" x2="330" y2="286"/><line x1="354" y1="260" x2="362" y2="284"/>
+    </g>
+  </g>
+  <!-- Lemon slice -->
+  <circle cx="386" cy="242" r="24" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+  <circle cx="386" cy="242" r="16" fill="#fef9c3"/>
+
+  <!-- Crisp Red Apple (1 manzana) -->
+  <ellipse cx="532" cy="316" rx="54" ry="15" fill="#4338ca" opacity="0.16"/>
+  <path d="M 532 214 C 556 202 586 226 582 268 C 578 302 554 322 532 314 C 510 322 486 302 482 268 C 478 226 508 202 532 214 Z" fill="url(#apple)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M 532 212 C 534 196 540 188 546 184" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="552" cy="196" rx="16" ry="8" transform="rotate(-24 552 196)" fill="#22c55e"/>
+  <ellipse cx="508" cy="246" rx="9" ry="18" transform="rotate(14 508 246)" fill="#ffffff" opacity="0.35"/>
+</svg>

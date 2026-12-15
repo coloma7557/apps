@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="curry" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Curry dish bowl -->
+  <ellipse cx="268" cy="248" rx="188" ry="122" fill="#92400e" opacity="0.14"/>
+  <ellipse cx="268" cy="236" rx="184" ry="120" fill="#ffffff" stroke="#8b5cf6" stroke-width="5"/>
+  <ellipse cx="268" cy="236" rx="154" ry="98" fill="url(#curry)"/>
+
+  <!-- Tender diced potatoes -->
+  <g fill="#fef08a" stroke="#ca8a04" stroke-width="2.5">
+    <rect x="172" y="198" width="40" height="34" rx="10" transform="rotate(-12 192 215)"/>
+    <rect x="312" y="192" width="42" height="34" rx="10" transform="rotate(15 333 209)"/>
+    <rect x="206" y="260" width="42" height="32" rx="10" transform="rotate(8 227 276)"/>
+    <rect x="308" y="254" width="40" height="34" rx="10" transform="rotate(-10 328 271)"/>
+  </g>
+  <!-- Curry chicken chunks -->
+  <g fill="#ea580c" stroke="#9a3412" stroke-width="2.5">
+    <rect x="234" y="184" width="52" height="36" rx="14" transform="rotate(6 260 202)"/>
+    <rect x="164" y="244" width="48" height="34" rx="14" transform="rotate(-8 188 261)"/>
+    <rect x="252" y="236" width="54" height="38" rx="14" transform="rotate(-6 279 255)"/>
+    <rect x="342" y="228" width="44" height="34" rx="14" transform="rotate(14 364 245)"/>
+  </g>
+  <!-- Fresh coriander leaves -->
+  <g fill="#16a34a">
+    <ellipse cx="262" cy="222" rx="16" ry="8" transform="rotate(-24 262 222)"/>
+    <ellipse cx="284" cy="226" rx="15" ry="7" transform="rotate(26 284 226)"/>
+    <ellipse cx="222" cy="242" rx="13" ry="6" transform="rotate(18 222 242)"/>
+  </g>
+
+  <!-- Red Apple (1 manzana) -->
+  <ellipse cx="532" cy="316" rx="54" ry="15" fill="#4c1d95" opacity="0.16"/>
+  <path d="M 532 214 C 556 202 586 226 582 268 C 578 302 554 322 532 314 C 510 322 486 302 482 268 C 478 226 508 202 532 214 Z" fill="url(#apple)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M 532 212 C 534 196 540 188 546 184" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="552" cy="196" rx="16" ry="8" transform="rotate(-24 552 196)" fill="#22c55e"/>
+  <ellipse cx="508" cy="246" rx="9" ry="18" transform="rotate(14 508 246)" fill="#ffffff" opacity="0.35"/>
+</svg>

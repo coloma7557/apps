@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#fecdd3"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Homemade Pizza on round board -->
+  <ellipse cx="264" cy="238" rx="168" ry="152" fill="#4c1d95" opacity="0.14"/>
+  <!-- Golden crust -->
+  <circle cx="264" cy="222" r="154" fill="#d97706" stroke="#b45309" stroke-width="5"/>
+  <!-- Tomato sauce -->
+  <circle cx="264" cy="222" r="134" fill="#ef4444"/>
+  <!-- Melted mozzarella -->
+  <circle cx="264" cy="222" r="126" fill="#fef08a"/>
+
+  <!-- Slice divider lines -->
+  <g stroke="#d97706" stroke-width="2" opacity="0.45">
+    <line x1="264" y1="74" x2="264" y2="370"/>
+    <line x1="116" y1="222" x2="412" y2="222"/>
+    <line x1="158" y1="116" x2="370" y2="328"/>
+    <line x1="370" y1="116" x2="158" y2="328"/>
+  </g>
+
+  <!-- Red pepper strips -->
+  <g fill="#dc2626" stroke="#991b1b" stroke-width="2">
+    <rect x="192" y="142" width="44" height="12" rx="6" transform="rotate(-24 214 148)"/>
+    <rect x="292" y="138" width="46" height="12" rx="6" transform="rotate(28 315 144)"/>
+    <rect x="166" y="236" width="46" height="12" rx="6" transform="rotate(18 189 242)"/>
+    <rect x="306" y="254" width="44" height="12" rx="6" transform="rotate(-22 328 260)"/>
+    <rect x="234" y="294" width="46" height="12" rx="6" transform="rotate(8 257 300)"/>
+  </g>
+  <!-- Onion rings -->
+  <g fill="none" stroke="#a855f7" stroke-width="6">
+    <circle cx="256" cy="176" r="18"/>
+    <circle cx="212" cy="218" r="17"/>
+    <circle cx="318" cy="210" r="18"/>
+    <circle cx="276" cy="264" r="17"/>
+  </g>
+  <!-- Flaked tuna -->
+  <g fill="#f4846d" stroke="#d95d46" stroke-width="2">
+    <ellipse cx="222" cy="178" rx="18" ry="11" transform="rotate(14 222 178)"/>
+    <ellipse cx="294" cy="182" rx="18" ry="11" transform="rotate(-16 294 182)"/>
+    <ellipse cx="258" cy="224" rx="20" ry="12"/>
+    <ellipse cx="218" cy="268" rx="18" ry="11" transform="rotate(-12 218 268)"/>
+    <ellipse cx="322" cy="284" rx="18" ry="11" transform="rotate(16 322 284)"/>
+  </g>
+  <!-- Oregano flecks -->
+  <g fill="#15803d">
+    <circle cx="242" cy="154" r="3.5"/><circle cx="288" cy="204" r="3.5"/>
+    <circle cx="198" cy="254" r="3.5"/><circle cx="298" cy="244" r="3.5"/>
+    <circle cx="256" cy="282" r="3.5"/><circle cx="342" cy="184" r="3.5"/>
+  </g>
+
+  <!-- Red Apple (1 manzana) -->
+  <ellipse cx="532" cy="316" rx="54" ry="15" fill="#4c1d95" opacity="0.16"/>
+  <path d="M 532 214 C 556 202 586 226 582 268 C 578 302 554 322 532 314 C 510 322 486 302 482 268 C 478 226 508 202 532 214 Z" fill="url(#apple)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M 532 212 C 534 196 540 188 546 184" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="552" cy="196" rx="16" ry="8" transform="rotate(-24 552 196)" fill="#22c55e"/>
+  <ellipse cx="508" cy="246" rx="9" ry="18" transform="rotate(14 508 246)" fill="#ffffff" opacity="0.35"/>
+</svg>

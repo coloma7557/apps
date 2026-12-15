@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cffafe"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Plate -->
+  <ellipse cx="272" cy="248" rx="186" ry="122" fill="#0e7490" opacity="0.14"/>
+  <ellipse cx="272" cy="236" rx="182" ry="120" fill="#ffffff" stroke="#06b6d4" stroke-width="5"/>
+  <ellipse cx="272" cy="236" rx="152" ry="96" fill="#fffbeb"/>
+
+  <!-- Twirled Golden Spaghetti -->
+  <g fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round">
+    <path d="M 156 244 C 176 178 368 178 386 242"/>
+    <path d="M 164 260 C 198 192 348 194 378 260"/>
+    <path d="M 182 276 C 228 214 324 214 360 278"/>
+    <path d="M 176 218 C 234 268 318 268 368 218"/>
+    <path d="M 200 198 C 254 256 306 256 346 200"/>
+    <path d="M 192 288 C 242 298 308 298 348 286"/>
+  </g>
+  <g fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round">
+    <path d="M 168 238 C 204 188 338 188 372 238"/>
+    <path d="M 188 266 C 234 212 316 212 354 266"/>
+  </g>
+
+  <!-- Pink Sautéed Prawns / Gambas -->
+  <g stroke="#e11d48" stroke-width="2.5">
+    <path d="M 206 216 C 188 188 228 172 250 194 C 260 206 248 222 234 218 C 226 214 232 204 222 202 C 214 202 214 212 206 216 Z" fill="#fb7185"/>
+    <path d="M 314 202 C 336 176 372 198 356 226 C 346 240 326 232 328 218 C 330 210 340 212 338 204 C 334 198 322 206 314 202 Z" fill="#fb7185"/>
+    <path d="M 252 268 C 234 242 276 226 298 248 C 308 260 294 276 280 272 C 272 268 278 258 268 256 C 260 256 260 266 252 268 Z" fill="#fb7185"/>
+    <path d="M 308 276 C 328 252 362 270 348 294 C 338 306 320 298 322 286 Z" fill="#fb7185"/>
+  </g>
+  <!-- Garlic & parsley -->
+  <circle cx="268" cy="212" r="5" fill="#16a34a"/>
+  <circle cx="298" cy="236" r="4.5" fill="#16a34a"/>
+  <circle cx="222" cy="252" r="5" fill="#16a34a"/>
+
+  <!-- Protein Yogurt cup -->
+  <ellipse cx="526" cy="316" rx="56" ry="14" fill="#0e7490" opacity="0.15"/>
+  <path d="M 476 178 L 576 178 L 562 306 C 560 316 492 316 490 306 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="3"/>
+  <ellipse cx="526" cy="178" rx="50" ry="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  <rect x="494" y="222" width="64" height="34" rx="10" fill="#ffffff" opacity="0.92"/>
+  <path d="M 510 239 L 542 239" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/>
+</svg>

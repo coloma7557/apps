@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="140" cy="90" r="95" fill="#f43f5e" opacity="0.16"/>
+
+  <!-- Plate -->
+  <ellipse cx="320" cy="336" rx="204" ry="28" fill="#9d174d" opacity="0.14"/>
+  <ellipse cx="320" cy="272" rx="196" ry="96" fill="#ffffff" stroke="#ec4899" stroke-width="5"/>
+
+  <!-- Large vibrant banana -->
+  <path d="M 164 282 C 254 316 376 266 430 148 C 436 132 422 122 410 132 C 362 218 268 256 168 244 C 150 244 146 274 164 282 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 184 268 C 264 286 356 244 412 152" fill="none" stroke="#fef08a" stroke-width="8" stroke-linecap="round" opacity="0.72"/>
+  <rect x="414" y="112" width="14" height="26" rx="5" transform="rotate(24 421 125)" fill="#78350f"/>
+
+  <!-- Small dish / cluster of almonds -->
+  <g fill="#b45309" stroke="#78350f" stroke-width="2.5">
+    <ellipse cx="332" cy="296" rx="26" ry="13" transform="rotate(-18 332 296)"/>
+    <ellipse cx="386" cy="284" rx="26" ry="13" transform="rotate(14 386 284)"/>
+    <ellipse cx="436" cy="296" rx="26" ry="13" transform="rotate(-8 436 296)"/>
+    <ellipse cx="364" cy="318" rx="25" ry="12" transform="rotate(6 364 318)"/>
+    <ellipse cx="416" cy="320" rx="25" ry="12" transform="rotate(-14 416 320)"/>
+    <ellipse cx="464" cy="312" rx="23" ry="11" transform="rotate(22 464 312)"/>
+  </g>
+</svg>

@@ -18,6 +18,7 @@ const DIET_DATA = {
           id: "lun-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
             {
@@ -39,6 +40,7 @@ const DIET_DATA = {
           id: "lun-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-tortilla-espinacas.svg",
           summary: "Arroz basmati, tortilla de espinacas y mozzarella, yogur proteico",
           dishes: [
             {
@@ -77,6 +79,7 @@ const DIET_DATA = {
           id: "lun-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
             {
@@ -97,6 +100,7 @@ const DIET_DATA = {
           id: "lun-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-merluza-ensalada.svg",
           summary: "Ensalada de espinacas y queso feta, filete de merluza y 1 manzana",
           dishes: [
             {
@@ -143,6 +147,7 @@ const DIET_DATA = {
           id: "mar-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
             {
@@ -168,6 +173,7 @@ const DIET_DATA = {
           id: "mar-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-macarrones-atun.svg",
           summary: "Macarrones con boloñesa de atún y yogur proteico",
           dishes: [
             {
@@ -199,6 +205,7 @@ const DIET_DATA = {
           id: "mar-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-tostada-aguacate.svg",
           summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
           dishes: [
             {
@@ -220,6 +227,7 @@ const DIET_DATA = {
           id: "mar-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-brocheta-solomillo.svg",
           summary: "Brocheta de solomillo de buey, champiñón y calabacín con arroz basmati y 1 manzana",
           dishes: [
             {
@@ -266,6 +274,7 @@ const DIET_DATA = {
           id: "mie-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
             {
@@ -287,6 +296,7 @@ const DIET_DATA = {
           id: "mie-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-pollo-carbonara.svg",
           summary: "Arroz basmati, pollo cremoso a la carbonara y yogur proteico",
           dishes: [
             {
@@ -329,6 +339,7 @@ const DIET_DATA = {
           id: "mie-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
             {
@@ -349,6 +360,7 @@ const DIET_DATA = {
           id: "mie-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-salteado-gambas.svg",
           summary: "Salteado de gambas con champiñón y guisantes sobre arroz basmati y 1 manzana",
           dishes: [
             {
@@ -390,6 +402,7 @@ const DIET_DATA = {
           id: "jue-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
             {
@@ -415,6 +428,7 @@ const DIET_DATA = {
           id: "jue-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-macarrones-atun.svg",
           summary: "Macarrones con boloñesa de atún y yogur proteico",
           dishes: [
             {
@@ -446,6 +460,7 @@ const DIET_DATA = {
           id: "jue-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-tostada-aguacate.svg",
           summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
           dishes: [
             {
@@ -467,6 +482,7 @@ const DIET_DATA = {
           id: "jue-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-pollo-curry.svg",
           summary: "Pollo al curry con patatas y 1 manzana",
           dishes: [
             {
@@ -508,6 +524,7 @@ const DIET_DATA = {
           id: "vie-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
             {
@@ -529,6 +546,7 @@ const DIET_DATA = {
           id: "vie-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-tortilla-espinacas.svg",
           summary: "Arroz basmati, tortilla de espinacas y mozzarella, yogur proteico",
           dishes: [
             {
@@ -567,6 +585,7 @@ const DIET_DATA = {
           id: "vie-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
             {
@@ -587,6 +606,7 @@ const DIET_DATA = {
           id: "vie-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-ensalada-pollo.svg",
           summary: "Ensalada de pollo y espinacas baby con arroz basmati y 1 manzana",
           dishes: [
             {
@@ -629,6 +649,7 @@ const DIET_DATA = {
           id: "sab-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
             {
@@ -654,6 +675,7 @@ const DIET_DATA = {
           id: "sab-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-espaguetis-gambas.svg",
           summary: "Espaguetis con gambas y yogur proteico",
           dishes: [
             {
@@ -684,6 +706,7 @@ const DIET_DATA = {
           id: "sab-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-platano-almendras.svg",
           summary: "Plátano grande y almendras",
           dishes: [
             {
@@ -700,6 +723,7 @@ const DIET_DATA = {
           id: "sab-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-hamburguesa-pollo.svg",
           summary: "Bocadillo completo de hamburguesa de pollo y 1 manzana",
           dishes: [
             {
@@ -743,6 +767,7 @@ const DIET_DATA = {
           id: "dom-desayuno",
           type: "Desayuno",
           time: "07:30",
+          image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
             {
@@ -764,6 +789,7 @@ const DIET_DATA = {
           id: "dom-comida",
           type: "Comida",
           time: "14:30",
+          image: "./images/comida-salmorejo-ensalada.svg",
           summary: "Ensalada de lechuga, tomate y aguacate, salmorejo con jamón y huevo, yogur proteico",
           dishes: [
             {
@@ -811,6 +837,7 @@ const DIET_DATA = {
           id: "dom-merienda",
           type: "Merienda",
           time: "18:30",
+          image: "./images/merienda-platano-almendras.svg",
           summary: "Plátano grande y almendras",
           dishes: [
             {
@@ -827,6 +854,7 @@ const DIET_DATA = {
           id: "dom-cena",
           type: "Cena",
           time: "21:30",
+          image: "./images/cena-pizza-casera.svg",
           summary: "Pizza casera con pimiento, cebolla y atún y 1 manzana",
           dishes: [
             {

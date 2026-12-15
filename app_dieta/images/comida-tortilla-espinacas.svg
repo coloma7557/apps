@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+    <linearGradient id="omelet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="540" cy="80" r="95" fill="#10b981" opacity="0.18"/>
+
+  <!-- Main Plate -->
+  <ellipse cx="272" cy="244" rx="188" ry="126" fill="#065f46" opacity="0.12"/>
+  <ellipse cx="272" cy="232" rx="184" ry="122" fill="#ffffff" stroke="#10b981" stroke-width="5"/>
+  <ellipse cx="272" cy="232" rx="154" ry="98" fill="#f0fdf4"/>
+
+  <!-- Basmati Rice mound (top-left of plate) -->
+  <path d="M 142 222 C 146 156 238 148 264 198 C 270 228 214 252 152 242 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5"/>
+  <g stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round">
+    <line x1="172" y1="194" x2="182" y2="188"/>
+    <line x1="202" y1="184" x2="212" y2="188"/>
+    <line x1="226" y1="202" x2="236" y2="196"/>
+    <line x1="188" y1="214" x2="200" y2="212"/>
+    <line x1="216" y1="220" x2="226" y2="224"/>
+  </g>
+
+  <!-- Folded Spinach & Mozzarella Omelet -->
+  <path d="M 186 254 C 216 172 364 152 414 218 C 430 256 382 308 292 316 C 228 320 176 292 186 254 Z" fill="url(#omelet)" stroke="#d97706" stroke-width="3"/>
+  <!-- Melted mozzarella oozing along fold -->
+  <path d="M 204 268 C 254 274 344 262 406 232 C 402 258 344 294 274 296 C 232 296 206 284 204 268 Z" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
+  <!-- Spinach leaves peeking inside & on top -->
+  <g fill="#15803d">
+    <ellipse cx="256" cy="234" rx="22" ry="11" transform="rotate(-18 256 234)"/>
+    <ellipse cx="320" cy="222" rx="24" ry="11" transform="rotate(14 320 222)"/>
+    <ellipse cx="358" cy="242" rx="18" ry="9" transform="rotate(-12 358 242)"/>
+    <ellipse cx="288" cy="264" rx="20" ry="9" transform="rotate(6 288 264)"/>
+  </g>
+
+  <!-- Protein Yogurt cup on right -->
+  <ellipse cx="526" cy="316" rx="58" ry="15" fill="#065f46" opacity="0.15"/>
+  <path d="M 474 176 L 578 176 L 564 306 C 562 316 490 316 488 306 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="3"/>
+  <ellipse cx="526" cy="176" rx="52" ry="15" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  <ellipse cx="526" cy="176" rx="40" ry="10" fill="#f8fafc"/>
+  <rect x="492" y="220" width="68" height="36" rx="10" fill="#ffffff" opacity="0.92"/>
+  <path d="M 508 238 L 544 238" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/>
+</svg>

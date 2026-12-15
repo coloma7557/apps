@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="520" cy="78" r="95" fill="#ec4899" opacity="0.16"/>
+
+  <!-- Tall glass of liquid yogurt -->
+  <ellipse cx="212" cy="340" rx="76" ry="18" fill="#9d174d" opacity="0.15"/>
+  <path d="M 148 96 L 276 96 L 260 328 C 258 340 166 340 164 328 Z" fill="#ffffff" opacity="0.78" stroke="#ec4899" stroke-width="4.5"/>
+  <path d="M 158 144 L 266 144 L 252 320 C 250 330 174 330 172 320 Z" fill="#fff1f2"/>
+  <ellipse cx="212" cy="144" rx="54" ry="14" fill="#ffffff"/>
+  <!-- Cute pink straw -->
+  <path d="M 228 140 L 258 56 L 292 48" fill="none" stroke="#ec4899" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Fresh golden pineapple rings -->
+  <ellipse cx="446" cy="316" rx="136" ry="22" fill="#9a3412" opacity="0.14"/>
+  <g transform="translate(396,246)">
+    <circle cx="0" cy="0" r="78" fill="#facc15" stroke="#eab308" stroke-width="4"/>
+    <circle cx="0" cy="0" r="24" fill="#fce7f3" stroke="#eab308" stroke-width="3"/>
+    <g stroke="#fde047" stroke-width="4" stroke-linecap="round">
+      <line x1="0" y1="-64" x2="0" y2="-32"/><line x1="0" y1="32" x2="0" y2="64"/>
+      <line x1="-64" y1="0" x2="-32" y2="0"/><line x1="32" y1="0" x2="64" y2="0"/>
+      <line x1="-45" y1="-45" x2="-24" y2="-24"/><line x1="24" y1="24" x2="45" y2="45"/>
+      <line x1="45" y1="-45" x2="24" y2="-24"/><line x1="-24" y1="24" x2="-45" y2="45"/>
+    </g>
+  </g>
+  <g transform="translate(494,264)">
+    <circle cx="0" cy="0" r="64" fill="#fde047" stroke="#eab308" stroke-width="4"/>
+    <circle cx="0" cy="0" r="19" fill="#fef3c7" stroke="#eab308" stroke-width="3"/>
+  </g>
+
+  <!-- Scattered raw almonds -->
+  <g fill="#b45309" stroke="#78350f" stroke-width="2">
+    <ellipse cx="326" cy="322" rx="22" ry="11" transform="rotate(-24 326 322)"/>
+    <ellipse cx="370" cy="336" rx="22" ry="11" transform="rotate(14 370 336)"/>
+    <ellipse cx="422" cy="332" rx="22" ry="11" transform="rotate(-10 422 332)"/>
+    <ellipse cx="472" cy="336" rx="21" ry="10" transform="rotate(22 472 336)"/>
+  </g>
+</svg>

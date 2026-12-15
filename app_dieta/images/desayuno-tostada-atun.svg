@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1dc"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="crust" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="95" fill="#fb923c" opacity="0.22"/>
+  <circle cx="95" cy="360" r="80" fill="#f59e0b" opacity="0.18"/>
+
+  <!-- Wooden board / plate shadow -->
+  <ellipse cx="265" cy="326" rx="188" ry="30" fill="#9a3412" opacity="0.15"/>
+  <!-- Ceramic plate -->
+  <ellipse cx="265" cy="276" rx="178" ry="86" fill="#ffffff" stroke="#f59e0b" stroke-width="5"/>
+  <ellipse cx="265" cy="276" rx="146" ry="64" fill="#fffbeb"/>
+
+  <!-- Crusty baguette toast -->
+  <path d="M 118 268 C 122 214 218 198 326 208 C 396 214 416 244 408 282 C 400 318 292 332 192 320 C 134 313 114 294 118 268 Z" fill="url(#crust)"/>
+  <path d="M 134 266 C 138 224 222 212 322 220 C 382 225 398 248 392 278 C 384 306 286 318 196 308 C 148 302 132 288 134 266 Z" fill="#fef3c7"/>
+
+  <!-- Cream cheese spread -->
+  <path d="M 152 262 C 166 232 246 220 330 230 C 374 236 382 258 370 282 C 354 302 258 306 184 294 C 156 288 144 276 152 262 Z" fill="#ffffff"/>
+  <path d="M 166 264 C 194 244 276 238 352 252" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Flaked tuna chunks -->
+  <g fill="#f4846d" stroke="#d95d46" stroke-width="2">
+    <ellipse cx="206" cy="264" rx="28" ry="15" transform="rotate(-10 206 264)"/>
+    <ellipse cx="256" cy="254" rx="32" ry="16" transform="rotate(8 256 254)"/>
+    <ellipse cx="308" cy="266" rx="30" ry="15" transform="rotate(-8 308 266)"/>
+    <ellipse cx="238" cy="280" rx="26" ry="13" transform="rotate(5 238 280)"/>
+    <ellipse cx="290" cy="284" rx="25" ry="12" transform="rotate(-5 290 284)"/>
+    <ellipse cx="342" cy="262" rx="22" ry="12" transform="rotate(12 342 262)"/>
+  </g>
+  <!-- Fresh herbs sprinkle -->
+  <circle cx="222" cy="254" r="4" fill="#16a34a"/>
+  <circle cx="274" cy="266" r="4.5" fill="#16a34a"/>
+  <circle cx="318" cy="258" r="4" fill="#16a34a"/>
+  <circle cx="252" cy="284" r="3.5" fill="#16a34a"/>
+
+  <!-- Glass of Walnut Milk (Bebida de nueces) -->
+  <ellipse cx="516" cy="316" rx="64" ry="16" fill="#9a3412" opacity="0.16"/>
+  <path d="M 464 114 L 568 114 L 556 306 C 555 318 477 318 476 306 Z" fill="#ffffff" opacity="0.72" stroke="#ffffff" stroke-width="5"/>
+  <path d="M 472 156 L 560 156 L 550 298 C 549 308 483 308 482 298 Z" fill="#f5e6d3"/>
+  <ellipse cx="516" cy="156" rx="44" ry="11" fill="#fffaf0"/>
+  <!-- Glass highlight -->
+  <path d="M 484 134 L 490 286" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Cute walnuts next to glass -->
+  <g transform="translate(468,312)">
+    <ellipse cx="0" cy="0" rx="22" ry="18" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+    <path d="M -18 0 Q 0 -10 18 0 M -14 6 Q 0 12 14 6" fill="none" stroke="#78350f" stroke-width="2"/>
+  </g>
+  <g transform="translate(556,318)">
+    <ellipse cx="0" cy="0" rx="19" ry="16" fill="#c2681a" stroke="#78350f" stroke-width="2.5"/>
+    <path d="M -15 0 Q 0 -8 15 0" fill="none" stroke="#78350f" stroke-width="2"/>
+  </g>
+</svg>

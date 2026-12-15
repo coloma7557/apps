@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="salmorejo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Salmorejo bowl (left) -->
+  <ellipse cx="218" cy="260" rx="146" ry="96" fill="#9a3412" opacity="0.14"/>
+  <ellipse cx="218" cy="246" rx="144" ry="94" fill="#ffffff" stroke="#f97316" stroke-width="5"/>
+  <ellipse cx="218" cy="246" rx="122" ry="76" fill="url(#salmorejo)"/>
+  <!-- Drizzle of olive oil -->
+  <path d="M 156 238 Q 218 206 278 244 Q 218 280 156 238" fill="none" stroke="#fde047" stroke-width="4" opacity="0.65"/>
+  <!-- Chopped boiled egg & Serrano ham center -->
+  <g>
+    <circle cx="198" cy="242" r="14" fill="#ffffff"/>
+    <circle cx="198" cy="242" r="7" fill="#facc15"/>
+    <circle cx="228" cy="256" r="13" fill="#ffffff"/>
+    <circle cx="228" cy="256" r="6" fill="#facc15"/>
+    <rect x="218" y="226" width="22" height="10" rx="4" transform="rotate(-16 229 231)" fill="#be123c"/>
+    <rect x="182" y="258" width="22" height="10" rx="4" transform="rotate(14 193 263)" fill="#be123c"/>
+    <rect x="236" y="242" width="18" height="9" rx="4" transform="rotate(24 245 246)" fill="#9f1239"/>
+  </g>
+
+  <!-- Fresh Lettuce, Tomato & Avocado salad bowl (right) -->
+  <ellipse cx="468" cy="236" rx="126" ry="86" fill="#065f46" opacity="0.13"/>
+  <ellipse cx="468" cy="224" rx="124" ry="84" fill="#ffffff" stroke="#10b981" stroke-width="5"/>
+  <ellipse cx="468" cy="224" rx="102" ry="66" fill="#f0fdf4"/>
+  <!-- Lettuce leaves -->
+  <circle cx="426" cy="212" r="30" fill="#22c55e"/>
+  <circle cx="478" cy="196" r="32" fill="#4ade80"/>
+  <circle cx="510" cy="228" r="28" fill="#16a34a"/>
+  <circle cx="448" cy="246" r="30" fill="#22c55e"/>
+  <!-- Tomato slices -->
+  <circle cx="436" cy="222" r="22" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+  <circle cx="436" cy="222" r="14" fill="#f87171"/>
+  <circle cx="504" cy="204" r="18" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+  <!-- Avocado slices -->
+  <path d="M 464 234 C 482 214 522 224 516 252 C 504 268 470 258 464 234 Z" fill="#84cc16" stroke="#3f6212" stroke-width="2.5"/>
+  <path d="M 472 238 C 484 224 510 232 506 248 C 498 258 478 252 472 238 Z" fill="#bef264"/>
+</svg>

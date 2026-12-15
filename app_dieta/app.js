@@ -10,22 +10,19 @@
   let toastTimeout = null;
 
   const MEAL_META = {
-    Desayuno: {
-      cls: "meal-desayuno",
-      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`
-    },
-    Comida: {
-      cls: "meal-comida",
-      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-    },
-    Merienda: {
-      cls: "meal-merienda",
-      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.44-5 1.44S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
-    },
-    Cena: {
-      cls: "meal-cena",
-      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-    }
+    Desayuno: { cls: "meal-desayuno" },
+    Comida: { cls: "meal-comida" },
+    Merienda: { cls: "meal-merienda" },
+    Cena: { cls: "meal-cena" }
+  };
+
+  const SHOP_CAT_ICONS = {
+    lacteos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg>`,
+    proteinas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C5.7 8.89 3.6 7.4 2 7c.5 2 1 3.3 1 5s-.5 3-1 5c1.6-.4 3.7-1.89 5-3.67"/></svg>`,
+    frutas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.44-5 1.44S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`,
+    verduras: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+    cereales: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/></svg>`,
+    despensa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m16.24 7.76 2.83-2.83"/><circle cx="12" cy="14" r="5"/></svg>`
   };
 
   const els = {
@@ -255,9 +252,25 @@
         })
         .join("");
 
+      const thumbHtml = meal.image
+        ? `
+          <div class="meal-thumb-wrap">
+            <img class="meal-thumb-img" src="${escapeAttr(meal.image)}" alt="${escapeAttr(meal.summary)}" loading="lazy" />
+          </div>
+        `
+        : "";
+
+      const heroMediaHtml = meal.image
+        ? `
+          <div class="meal-hero-media">
+            <img src="${escapeAttr(meal.image)}" alt="${escapeAttr(meal.summary)}" loading="lazy" />
+          </div>
+        `
+        : "";
+
       card.innerHTML = `
         <button type="button" class="meal-toggle-btn" aria-expanded="${isExpanded}">
-          <div class="meal-icon-tile" aria-hidden="true">${meta.icon}</div>
+          ${thumbHtml}
           <div class="meal-toggle-main">
             <div class="meal-meta-line">
               <span class="meal-type-tag">${escapeHtml(meal.type)}</span>
@@ -273,6 +286,7 @@
         </button>
 
         <div class="meal-body" ${isExpanded ? "" : "hidden"}>
+          ${heroMediaHtml}
           ${dishesHtml}
         </div>
       `;
@@ -338,9 +352,13 @@
       const catCard = document.createElement("section");
       catCard.className = "shop-category-card";
 
+      const catIcon = SHOP_CAT_ICONS[category.id] || "";
       catCard.innerHTML = `
         <div class="shop-cat-head cat-${escapeAttr(category.color)}">
-          <h3 class="shop-cat-title">${escapeHtml(category.name)}</h3>
+          <h3 class="shop-cat-title">
+            ${catIcon ? `<span class="shop-cat-icon" aria-hidden="true">${catIcon}</span>` : ""}
+            <span>${escapeHtml(category.name)}</span>
+          </h3>
           <span class="shop-cat-count">${unchecked.length} pend. / ${matching.length}</span>
         </div>
         <div class="shop-items-list"></div>
