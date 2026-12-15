@@ -4,8 +4,8 @@
   "description": "Plan dietético semanal personalizado de Euge con menús, recetas paso a paso y lista de la compra interactiva.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#fff9f2",
+  "theme_color": "#f97316",
   "icons": [
     {
       "src": "icon.svg",

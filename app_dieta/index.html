@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dieta de Euge — Plan Semanal y Lista de la Compra</title>
   <meta name="description" content="Plan dietético semanal personalizado de Euge con recetas paso a paso, cantidades exactas y lista de la compra interactiva." />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#f97316" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dieta Euge" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Cabecera superior fija -->
+    <!-- Cabecera vibrante -->
     <header class="top-header">
       <div class="header-inner">
         <div class="brand">
@@ -36,23 +36,22 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="btn btn-pill btn-today" id="goTodayBtn" title="Ir al día de hoy">
-            <span class="dot-live" aria-hidden="true"></span>
+          <button type="button" class="btn-today" id="goTodayBtn" title="Ir al día de hoy">
             Hoy
           </button>
-          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Cambiar modo claro u oscuro" title="Cambiar modo claro/oscuro">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
             </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Barra superior de días (solo visible en la vista Menú) -->
+      <!-- Barra superior de días (solo en vista Menú) -->
       <nav class="day-nav" id="dayNav" aria-label="Días de la semana">
         <div class="day-tabs" id="dayTabs" role="tablist"></div>
       </nav>
@@ -62,30 +61,10 @@
     <main class="main-content">
       <!-- VISTA 1: MENÚ DEL DÍA -->
       <section id="menuView" class="view-section">
-        <div class="hero-card">
-          <div class="hero-top">
-            <div>
-              <div class="hero-badges" id="dayBadges"></div>
-              <h2 class="hero-title" id="dayTitle">Plan de hoy</h2>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="resetDayMealsBtn" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                <path d="M3 3v5h5"/>
-              </svg>
-              Reiniciar día
-            </button>
-          </div>
-
-          <div class="progress-block">
-            <div class="progress-meta">
-              <span id="dailyProgressLabel">0 de 4 comidas completadas</span>
-              <span id="dailyProgressPercent" class="progress-percent">0%</span>
-            </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dailyProgressTrack">
-              <div class="progress-fill" id="dailyProgressFill"></div>
-            </div>
-          </div>
+        <div class="day-banner" id="dayBanner">
+          <div class="day-banner-badges" id="dayBadges"></div>
+          <h2 class="day-banner-title" id="dayTitle">Menú de hoy</h2>
+          <p class="day-banner-sub">Toca cualquier comida para ver los gramos exactos y la receta paso a paso</p>
         </div>
 
         <div class="meals-list" id="mealsList" aria-label="Comidas del día"></div>
@@ -93,14 +72,14 @@
 
       <!-- VISTA 2: LISTA DE LA COMPRA -->
       <section id="shoppingView" class="view-section" hidden>
-        <div class="hero-card">
-          <div class="hero-top">
+        <div class="shop-banner">
+          <div class="shop-banner-top">
             <div>
-              <span class="pill-badge accent">Semana completa · Euge</span>
-              <h2 class="hero-title">Lista de la compra</h2>
+              <span class="banner-chip">Compra semanal · Euge</span>
+              <h2 class="day-banner-title">Lista de la compra</h2>
             </div>
-            <button type="button" class="btn btn-danger-ghost btn-sm" id="resetShoppingBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="btn-reset-shop" id="resetShoppingBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                 <path d="M3 3v5h5"/>
               </svg>
@@ -108,35 +87,35 @@
             </button>
           </div>
 
-          <div class="progress-block">
-            <div class="progress-meta">
+          <div class="shop-progress-block">
+            <div class="shop-progress-meta">
               <span id="shoppingProgressLabel">0 de 0 productos marcados</span>
-              <span id="shoppingProgressPercent" class="progress-percent">0%</span>
+              <span id="shoppingProgressPercent">0%</span>
             </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shoppingProgressTrack">
-              <div class="progress-fill" id="shoppingProgressFill"></div>
+            <div class="shop-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shoppingProgressTrack">
+              <div class="shop-progress-fill" id="shoppingProgressFill"></div>
             </div>
           </div>
-
-          <label class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-            <input type="search" id="shoppingSearchInput" placeholder="Buscar producto (ej: pollo, nueces, manzana...)" autocomplete="off" />
-          </label>
         </div>
+
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="shoppingSearchInput" placeholder="Buscar producto (pollo, nueces, manzana...)" autocomplete="off" />
+        </label>
 
         <div class="shopping-categories" id="shoppingCategories"></div>
       </section>
     </main>
   </div>
 
-  <!-- Navegación inferior fija (optimizada para pulgar en móvil) -->
+  <!-- Barra flotante inferior -->
   <nav class="bottom-nav" aria-label="Navegación principal">
-    <div class="bottom-nav-inner">
+    <div class="bottom-nav-pill">
       <button type="button" class="bottom-tab active" id="tabMenuBtn" data-view="menu" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
           <path d="M7 2v20"/>
           <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
@@ -146,7 +125,7 @@
 
       <button type="button" class="bottom-tab" id="tabShoppingBtn" data-view="shopping">
         <span class="tab-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="8" cy="21" r="1"/>
             <circle cx="19" cy="21" r="1"/>
             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>

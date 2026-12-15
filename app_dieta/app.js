@@ -1,5 +1,6 @@
 (() => {
-  const STORAGE_KEY = "dieta_euge_state_v1";
+  const STORAGE_KEY = "dieta_euge_state_v2";
+  const LEGACY_KEY = "dieta_euge_state_v1";
 
   let state = loadState();
   let activeView = "menu"; // "menu" | "shopping"
@@ -7,6 +8,25 @@
   let expandedMealIds = new Set();
   let shoppingQuery = "";
   let toastTimeout = null;
+
+  const MEAL_META = {
+    Desayuno: {
+      cls: "meal-desayuno",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`
+    },
+    Comida: {
+      cls: "meal-comida",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+    },
+    Merienda: {
+      cls: "meal-merienda",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.44-5 1.44S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
+    },
+    Cena: {
+      cls: "meal-cena",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
+    }
+  };
 
   const els = {
     greetingDateLabel: document.getElementById("greetingDateLabel"),
@@ -19,11 +39,6 @@
     menuView: document.getElementById("menuView"),
     dayBadges: document.getElementById("dayBadges"),
     dayTitle: document.getElementById("dayTitle"),
-    resetDayMealsBtn: document.getElementById("resetDayMealsBtn"),
-    dailyProgressLabel: document.getElementById("dailyProgressLabel"),
-    dailyProgressPercent: document.getElementById("dailyProgressPercent"),
-    dailyProgressTrack: document.getElementById("dailyProgressTrack"),
-    dailyProgressFill: document.getElementById("dailyProgressFill"),
     mealsList: document.getElementById("mealsList"),
 
     // Vista compra
@@ -55,23 +70,31 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return { theme: "dark", completedMeals: {}, checkedShopping: {} };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          theme: parsed.theme === "dark" ? "dark" : "light",
+          checkedShopping:
+            parsed.checkedShopping && typeof parsed.checkedShopping === "object"
+              ? parsed.checkedShopping
+              : {}
+        };
       }
-      const parsed = JSON.parse(raw);
-      return {
-        theme: parsed.theme === "light" ? "light" : "dark",
-        completedMeals:
-          parsed.completedMeals && typeof parsed.completedMeals === "object"
-            ? parsed.completedMeals
-            : {},
-        checkedShopping:
-          parsed.checkedShopping && typeof parsed.checkedShopping === "object"
-            ? parsed.checkedShopping
-            : {}
-      };
+      // Conserva los productos marcados de la compra si había versión anterior
+      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        return {
+          theme: "light",
+          checkedShopping:
+            legacy.checkedShopping && typeof legacy.checkedShopping === "object"
+              ? legacy.checkedShopping
+              : {}
+        };
+      }
+      return { theme: "light", checkedShopping: {} };
     } catch {
-      return { theme: "dark", completedMeals: {}, checkedShopping: {} };
+      return { theme: "light", checkedShopping: {} };
     }
   }
 
@@ -137,8 +160,6 @@
     DIET_DATA.days.forEach((day) => {
       const isSelected = day.id === selectedDayId;
       const isToday = day.id === todayId;
-      const doneCount = day.meals.filter((m) => Boolean(state.completedMeals[m.id])).length;
-      const total = day.meals.length;
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -148,18 +169,9 @@
       if (isSelected) btn.classList.add("active");
       if (isToday) btn.classList.add("is-today-tab");
 
-      let dotHtml = "";
-      if (doneCount === total && total > 0) {
-        dotHtml = `<span class="day-dot complete"></span>`;
-      } else if (doneCount > 0) {
-        dotHtml = `<span class="day-dot partial"></span>`;
-      } else if (isToday) {
-        dotHtml = `<span class="day-dot today"></span>`;
-      }
-
       btn.innerHTML = `
         <span class="day-tab-short">${escapeHtml(day.shortName)}</span>
-        <span class="day-tab-dots">${dotHtml}</span>
+        ${isToday ? `<span class="day-tab-dot" aria-hidden="true"></span>` : ""}
       `;
 
       btn.addEventListener("click", () => {
@@ -175,33 +187,20 @@
   function renderMenuView() {
     const day = getSelectedDay();
     const isToday = day.id === getTodayDayId();
-    const total = day.meals.length;
-    const completed = day.meals.filter((m) => Boolean(state.completedMeals[m.id])).length;
-    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    // Badges y título del día
     els.dayBadges.innerHTML = `
-      ${isToday ? `<span class="pill-badge accent">Hoy</span>` : ""}
-      <span class="pill-badge subtle">Plan de ${escapeHtml(DIET_DATA.userName)}</span>
+      ${isToday ? `<span class="banner-chip">Hoy</span>` : ""}
+      <span class="banner-chip">Plan de ${escapeHtml(DIET_DATA.userName)}</span>
     `;
     els.dayTitle.textContent = isToday ? `${day.name} — Menú de hoy` : `Menú del ${day.name}`;
-    els.resetDayMealsBtn.hidden = completed === 0;
 
-    // Barra de progreso diaria
-    els.dailyProgressLabel.textContent = `${completed} de ${total} comidas completadas`;
-    els.dailyProgressPercent.textContent = `${pct}%`;
-    els.dailyProgressTrack.setAttribute("aria-valuenow", String(pct));
-    els.dailyProgressFill.style.width = `${pct}%`;
-
-    // Tarjetas de las 4 comidas
     els.mealsList.innerHTML = "";
     day.meals.forEach((meal) => {
-      const isDone = Boolean(state.completedMeals[meal.id]);
+      const meta = MEAL_META[meal.type] || MEAL_META.Comida;
       const isExpanded = expandedMealIds.has(meal.id);
 
       const card = document.createElement("article");
-      card.className = "meal-card";
-      if (isDone) card.classList.add("completed");
+      card.className = `meal-card ${meta.cls}`;
       if (isExpanded) card.classList.add("expanded");
 
       const dishesHtml = meal.dishes
@@ -257,46 +256,26 @@
         .join("");
 
       card.innerHTML = `
-        <div class="meal-header-row">
-          <div class="meal-check-wrap">
-            <button type="button" class="meal-check-btn" aria-pressed="${isDone}" aria-label="Marcar ${escapeAttr(meal.type)} como completada" title="Marcar comida completada">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </button>
-          </div>
-          <button type="button" class="meal-toggle-btn" aria-expanded="${isExpanded}">
-            <div class="meal-toggle-main">
-              <div class="meal-meta-line">
-                <span class="meal-type-tag">${escapeHtml(meal.type)}</span>
-                <span class="meal-time-pill">${escapeHtml(meal.time)}</span>
-              </div>
-              <p class="meal-summary">${escapeHtml(meal.summary)}</p>
+        <button type="button" class="meal-toggle-btn" aria-expanded="${isExpanded}">
+          <div class="meal-icon-tile" aria-hidden="true">${meta.icon}</div>
+          <div class="meal-toggle-main">
+            <div class="meal-meta-line">
+              <span class="meal-type-tag">${escapeHtml(meal.type)}</span>
+              <span class="meal-time-pill">${escapeHtml(meal.time)}</span>
             </div>
-            <span class="meal-chevron" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </span>
-          </button>
-        </div>
+            <p class="meal-summary">${escapeHtml(meal.summary)}</p>
+          </div>
+          <span class="meal-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </span>
+        </button>
 
         <div class="meal-body" ${isExpanded ? "" : "hidden"}>
           ${dishesHtml}
         </div>
       `;
-
-      card.querySelector(".meal-check-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (state.completedMeals[meal.id]) {
-          delete state.completedMeals[meal.id];
-        } else {
-          state.completedMeals[meal.id] = true;
-        }
-        saveState();
-        renderDayTabs();
-        renderMenuView();
-      });
 
       card.querySelector(".meal-toggle-btn").addEventListener("click", () => {
         if (expandedMealIds.has(meal.id)) {
@@ -352,7 +331,6 @@
       if (matching.length === 0) return;
       visibleCategories++;
 
-      // Los productos marcados bajan automáticamente al final de su categoría
       const unchecked = matching.filter((item) => !state.checkedShopping[item.id]);
       const checked = matching.filter((item) => Boolean(state.checkedShopping[item.id]));
       const ordered = [...unchecked, ...checked];
@@ -361,11 +339,8 @@
       catCard.className = "shop-category-card";
 
       catCard.innerHTML = `
-        <div class="shop-cat-head">
-          <h3 class="shop-cat-title">
-            <span class="cat-dot cat-${escapeAttr(category.color)}" aria-hidden="true"></span>
-            ${escapeHtml(category.name)}
-          </h3>
+        <div class="shop-cat-head cat-${escapeAttr(category.color)}">
+          <h3 class="shop-cat-title">${escapeHtml(category.name)}</h3>
           <span class="shop-cat-count">${unchecked.length} pend. / ${matching.length}</span>
         </div>
         <div class="shop-items-list"></div>
@@ -432,16 +407,6 @@
       saveState();
     });
 
-    els.resetDayMealsBtn.addEventListener("click", () => {
-      const day = getSelectedDay();
-      if (!window.confirm(`¿Desmarcar las comidas completadas del ${day.name}?`)) return;
-      day.meals.forEach((meal) => delete state.completedMeals[meal.id]);
-      saveState();
-      renderDayTabs();
-      renderMenuView();
-      showToast(`Comidas del ${day.name} reiniciadas`);
-    });
-
     els.resetShoppingBtn.addEventListener("click", () => {
       if (Object.keys(state.checkedShopping).length === 0) {
         showToast("La lista ya está limpia");
@@ -473,7 +438,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "light" ? "#f4f7f8" : "#0b0f17");
+      metaTheme.setAttribute("content", theme === "dark" ? "#12101c" : "#f97316");
     }
   }
 
