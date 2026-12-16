@@ -17,7 +17,7 @@ const DIET_DATA = {
         {
           id: "lun-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
@@ -78,7 +78,7 @@ const DIET_DATA = {
         {
           id: "lun-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
@@ -146,7 +146,7 @@ const DIET_DATA = {
         {
           id: "mar-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
@@ -204,7 +204,7 @@ const DIET_DATA = {
         {
           id: "mar-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-tostada-aguacate.svg",
           summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
           dishes: [
@@ -273,7 +273,7 @@ const DIET_DATA = {
         {
           id: "mie-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
@@ -338,7 +338,7 @@ const DIET_DATA = {
         {
           id: "mie-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
@@ -401,7 +401,7 @@ const DIET_DATA = {
         {
           id: "jue-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
@@ -459,7 +459,7 @@ const DIET_DATA = {
         {
           id: "jue-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-tostada-aguacate.svg",
           summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
           dishes: [
@@ -523,7 +523,7 @@ const DIET_DATA = {
         {
           id: "vie-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
@@ -584,7 +584,7 @@ const DIET_DATA = {
         {
           id: "vie-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-yogur-pina.svg",
           summary: "Yogur líquido desnatado con almendras y piña",
           dishes: [
@@ -648,7 +648,7 @@ const DIET_DATA = {
         {
           id: "sab-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-avena-platano.svg",
           summary: "Leche desnatada con avena y 1 plátano",
           dishes: [
@@ -705,7 +705,7 @@ const DIET_DATA = {
         {
           id: "sab-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-platano-almendras.svg",
           summary: "Plátano grande y almendras",
           dishes: [
@@ -766,7 +766,7 @@ const DIET_DATA = {
         {
           id: "dom-desayuno",
           type: "Desayuno",
-          time: "07:30",
+          time: "10:30 - 11:00",
           image: "./images/desayuno-tostada-atun.svg",
           summary: "Bebida de nueces y tostada con atún y queso de untar",
           dishes: [
@@ -836,7 +836,7 @@ const DIET_DATA = {
         {
           id: "dom-merienda",
           type: "Merienda",
-          time: "18:30",
+          time: "17:00",
           image: "./images/merienda-platano-almendras.svg",
           summary: "Plátano grande y almendras",
           dishes: [

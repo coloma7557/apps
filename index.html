@@ -254,7 +254,7 @@
   </main>
 
   <script src="./app_rutina/data.js?v=2"></script>
-  <script src="./app_dieta/dietData.js?v=4"></script>
+  <script src="./app_dieta/dietData.js?v=5"></script>
   <script>
     (() => {
       const now = new Date();
@@ -314,8 +314,9 @@
 
         if (todayDiet && Array.isArray(todayDiet.meals)) {
           const parseMins = (t) => {
-            const [h, m] = String(t || "00:00").split(":").map(Number);
-            return (h || 0) * 60 + (m || 0);
+            const match = String(t || "").match(/(\d{1,2}):(\d{2})/);
+            if (!match) return 0;
+            return Number(match[1]) * 60 + Number(match[2]);
           };
           const nextMeal =
             todayDiet.meals.find((m) => parseMins(m.time) + 45 >= minutesNow) ||
