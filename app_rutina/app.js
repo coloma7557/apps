@@ -39,6 +39,7 @@
     themeToggleBtn: document.getElementById("themeToggleBtn"),
     openSettingsBtn: document.getElementById("openSettingsBtn"),
     dayTabs: document.getElementById("dayTabs"),
+    dayHero: document.getElementById("dayHero"),
     dayBadges: document.getElementById("dayBadges"),
     dayTitle: document.getElementById("dayTitle"),
     daySubtitle: document.getElementById("daySubtitle"),
@@ -131,7 +132,8 @@
   function createFreshState() {
     return {
       version: DEFAULT_ROUTINE.version,
-      theme: "dark",
+      theme: "light",
+      themeMigratedV2: true,
       soundEnabled: true,
       days: cloneDefaultDays()
     };
@@ -145,13 +147,16 @@
       if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) {
         return createFreshState();
       }
+      const needsThemeUpgrade = !parsed.themeMigratedV2;
       const migrated = {
         version: DEFAULT_ROUTINE.version,
-        theme: parsed.theme === "light" ? "light" : "dark",
+        theme: needsThemeUpgrade ? "light" : parsed.theme === "dark" ? "dark" : "light",
+        themeMigratedV2: true,
         soundEnabled: parsed.soundEnabled !== false,
         days: parsed.days
       };
-      if (migrateExerciseSequences(migrated.days)) {
+      const seqUpdated = migrateExerciseSequences(migrated.days);
+      if (seqUpdated || needsThemeUpgrade) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
         } catch {
@@ -296,6 +301,7 @@
       rest: "Descanso y recuperación"
     };
     const badgeType = day.type || "strength";
+    els.dayHero.className = `day-hero type-${badgeType}`;
     badges.push(`<span class="day-pill ${badgeType}">${typeLabels[badgeType] || "Entrenamiento"}</span>`);
     els.dayBadges.innerHTML = badges.join("");
 
@@ -471,7 +477,7 @@
         : "";
 
     const card = document.createElement("article");
-    card.className = "exercise-card";
+    card.className = `exercise-card accent-${group.color}`;
     card.dataset.exerciseId = exercise.id;
 
     const historyHtml = renderWeightHistoryHtml(exercise);
@@ -1041,7 +1047,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "light" ? "#f4f6fa" : "#0b0f17");
+      metaTheme.setAttribute("content", theme === "dark" ? "#0c1222" : "#2563eb");
     }
   }
 
