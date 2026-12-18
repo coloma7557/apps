@@ -340,6 +340,14 @@ button {
   flex-wrap: wrap;
 }
 
+.day-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.btn-creatine,
 .btn-wakelock {
   height: 36px;
   padding: 0 12px;
@@ -355,13 +363,22 @@ button {
   transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
+.btn-creatine:active,
 .btn-wakelock:active {
   transform: scale(0.96);
 }
 
+.btn-creatine svg,
 .btn-wakelock svg {
   width: 15px;
   height: 15px;
+}
+
+.btn-creatine.active {
+  background: #ffffff;
+  color: #059669;
+  border-color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 
 .btn-wakelock.active {
@@ -1493,7 +1510,8 @@ button {
 .weight-rec-card,
 .diet-adjust-card,
 .weight-chart-card,
-.weight-history-card {
+.weight-history-card,
+.weight-backup-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -2311,5 +2329,60 @@ button {
   .bottom-tab {
     font-size: 0.8rem;
     gap: 5px;
+  }
+}
+
+/* Copia de seguridad en Peso */
+.weight-backup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weight-backup-sub {
+  margin: 4px 0 0;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.weight-backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.btn-backup-export,
+.btn-backup-import {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-backup-export:hover,
+.btn-backup-import:hover {
+  border-color: #8b5cf6;
+}
+
+.btn-backup-export:active,
+.btn-backup-import:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 560px) {
+  .weight-backup-actions {
+    grid-template-columns: 1fr;
   }
 }

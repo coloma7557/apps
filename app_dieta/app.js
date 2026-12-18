@@ -41,6 +41,8 @@
     menuView: document.getElementById("menuView"),
     dayBadges: document.getElementById("dayBadges"),
     dayTitle: document.getElementById("dayTitle"),
+    creatineBtn: document.getElementById("creatineBtn"),
+    creatineLabel: document.getElementById("creatineLabel"),
     wakeLockBtn: document.getElementById("wakeLockBtn"),
     wakeLockLabel: document.getElementById("wakeLockLabel"),
     dayMacrosCard: document.getElementById("dayMacrosCard"),
@@ -91,6 +93,8 @@
     weightChartContainer: document.getElementById("weightChartContainer"),
     weightHistoryCount: document.getElementById("weightHistoryCount"),
     weightHistoryList: document.getElementById("weightHistoryList"),
+    exportDietBackupBtn: document.getElementById("exportDietBackupBtn"),
+    importDietBackupInput: document.getElementById("importDietBackupInput"),
 
     // Navegación inferior
     tabMenuBtn: document.getElementById("tabMenuBtn"),
@@ -151,91 +155,62 @@
       }));
   }
 
+  function sanitizeCreatineDate(val) {
+    return typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : "";
+  }
+
+  function sanitizeDietState(rawObj) {
+    const src = rawObj && typeof rawObj === "object" && !Array.isArray(rawObj) ? rawObj : {};
+    return {
+      theme: src.theme === "dark" ? "dark" : "light",
+      checkedShopping:
+        src.checkedShopping && typeof src.checkedShopping === "object" && !Array.isArray(src.checkedShopping)
+          ? src.checkedShopping
+          : {},
+      customShoppingItems: Array.isArray(src.customShoppingItems)
+        ? src.customShoppingItems.filter((it) => it && typeof it.name === "string")
+        : [],
+      mealOverrides:
+        src.mealOverrides && typeof src.mealOverrides === "object" && !Array.isArray(src.mealOverrides)
+          ? src.mealOverrides
+          : {},
+      weightLogs: sanitizeWeightLogs(src.weightLogs),
+      weightGoal: sanitizeWeightGoal(src.weightGoal),
+      autoAdjustDiet: src.autoAdjustDiet !== false,
+      appliedWeekAdjustments: sanitizeWeekAdjustments(src.appliedWeekAdjustments),
+      manualAdjustmentOffset: Number.isFinite(Number(src.manualAdjustmentOffset))
+        ? Math.max(-4, Math.min(4, Math.trunc(Number(src.manualAdjustmentOffset))))
+        : 0,
+      creatineLastDate: sanitizeCreatineDate(src.creatineLastDate)
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          theme: parsed.theme === "dark" ? "dark" : "light",
-          checkedShopping:
-            parsed.checkedShopping && typeof parsed.checkedShopping === "object"
-              ? parsed.checkedShopping
-              : {},
-          customShoppingItems: Array.isArray(parsed.customShoppingItems)
-            ? parsed.customShoppingItems
-            : [],
-          mealOverrides:
-            parsed.mealOverrides && typeof parsed.mealOverrides === "object"
-              ? parsed.mealOverrides
-              : {},
-          weightLogs: sanitizeWeightLogs(parsed.weightLogs),
-          weightGoal: sanitizeWeightGoal(parsed.weightGoal),
-          autoAdjustDiet: parsed.autoAdjustDiet !== false,
-          appliedWeekAdjustments: sanitizeWeekAdjustments(parsed.appliedWeekAdjustments),
-          manualAdjustmentOffset: Number.isFinite(Number(parsed.manualAdjustmentOffset))
-            ? Math.max(-4, Math.min(4, Math.trunc(Number(parsed.manualAdjustmentOffset))))
-            : 0
-        };
+        return sanitizeDietState(JSON.parse(raw));
       }
       const prevRaw = localStorage.getItem(PREV_KEY);
       if (prevRaw) {
         const prev = JSON.parse(prevRaw);
-        return {
-          theme: prev.theme === "dark" ? "dark" : "light",
-          checkedShopping: {},
-          customShoppingItems: Array.isArray(prev.customShoppingItems)
-            ? prev.customShoppingItems
-            : [],
-          mealOverrides: {},
-          weightLogs: sanitizeWeightLogs(prev.weightLogs),
-          weightGoal: sanitizeWeightGoal(prev.weightGoal),
-          autoAdjustDiet: true,
-          appliedWeekAdjustments: {},
-          manualAdjustmentOffset: 0
-        };
+        return sanitizeDietState({
+          theme: prev.theme,
+          customShoppingItems: prev.customShoppingItems,
+          weightLogs: prev.weightLogs,
+          weightGoal: prev.weightGoal
+        });
       }
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
       if (legacyRaw) {
         const legacy = JSON.parse(legacyRaw);
-        return {
-          theme: "light",
-          checkedShopping:
-            legacy.checkedShopping && typeof legacy.checkedShopping === "object"
-              ? legacy.checkedShopping
-              : {},
-          customShoppingItems: [],
-          mealOverrides: {},
-          weightLogs: [],
-          weightGoal: sanitizeWeightGoal(null),
-          autoAdjustDiet: true,
-          appliedWeekAdjustments: {},
-          manualAdjustmentOffset: 0
-        };
+        return sanitizeDietState({
+          checkedShopping: legacy.checkedShopping
+        });
       }
-      return {
-        theme: "light",
-        checkedShopping: {},
-        customShoppingItems: [],
-        mealOverrides: {},
-        weightLogs: [],
-        weightGoal: sanitizeWeightGoal(null),
-        autoAdjustDiet: true,
-        appliedWeekAdjustments: {},
-        manualAdjustmentOffset: 0
-      };
+      return sanitizeDietState(null);
     } catch {
-      return {
-        theme: "light",
-        checkedShopping: {},
-        customShoppingItems: [],
-        mealOverrides: {},
-        weightLogs: [],
-        weightGoal: sanitizeWeightGoal(null),
-        autoAdjustDiet: true,
-        appliedWeekAdjustments: {},
-        manualAdjustmentOffset: 0
-      };
+      return sanitizeDietState(null);
     }
   }
 
@@ -533,6 +508,7 @@
 
   function renderAll() {
     syncAutoDietAdjustment();
+    updateCreatineUI();
     renderViewVisibility();
     renderDayTabs();
     renderMenuView();
@@ -1127,11 +1103,17 @@
       saveState();
     });
 
+    if (els.creatineBtn) {
+      els.creatineBtn.addEventListener("click", toggleCreatineToday);
+    }
     els.wakeLockBtn.addEventListener("click", toggleWakeLock);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && wakeLockDesired && !wakeLockSentinel) {
-        acquireWakeLock();
+      if (!document.hidden) {
+        updateCreatineUI();
+        if (wakeLockDesired && !wakeLockSentinel) {
+          acquireWakeLock();
+        }
       }
     });
 
@@ -1187,6 +1169,12 @@
     }
     if (els.cancelWeightEditBtn) {
       els.cancelWeightEditBtn.addEventListener("click", resetWeightForm);
+    }
+    if (els.exportDietBackupBtn) {
+      els.exportDietBackupBtn.addEventListener("click", exportDietBackup);
+    }
+    if (els.importDietBackupInput) {
+      els.importDietBackupInput.addEventListener("change", handleImportDietBackup);
     }
 
     // Modal editor
@@ -2042,6 +2030,74 @@
         ${weekNodesHtml}
       </svg>
     `;
+  }
+
+  function toggleCreatineToday() {
+    const today = getLocalTodayDateStr();
+    const taken = state.creatineLastDate === today;
+    state.creatineLastDate = taken ? "" : today;
+    saveState();
+    updateCreatineUI();
+    showToast(taken ? "Creatina de hoy desmarcada" : "Creatina de hoy marcada");
+  }
+
+  function updateCreatineUI() {
+    if (!els.creatineBtn || !els.creatineLabel) return;
+    const taken = state.creatineLastDate === getLocalTodayDateStr();
+    els.creatineBtn.classList.toggle("active", taken);
+    els.creatineBtn.setAttribute("aria-pressed", String(taken));
+    els.creatineLabel.textContent = taken ? "Creatina ✓" : "Creatina";
+  }
+
+  function exportDietBackup() {
+    const dateStamp = getLocalTodayDateStr();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dieta-euge-backup-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Copia de seguridad descargada");
+  }
+
+  function handleImportDietBackup(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Formato inválido");
+        }
+        const expectedKeys = [
+          "weightLogs",
+          "weightGoal",
+          "checkedShopping",
+          "mealOverrides",
+          "customShoppingItems",
+          "theme",
+          "creatineLastDate"
+        ];
+        if (!expectedKeys.some((k) => k in parsed)) {
+          throw new Error("Archivo incompatible");
+        }
+        state = sanitizeDietState(parsed);
+        saveState();
+        applyTheme(state.theme);
+        resetWeightForm();
+        renderAll();
+        showToast("Copia de seguridad restaurada");
+      } catch {
+        showToast("El archivo no es una copia válida de la dieta");
+      } finally {
+        els.importDietBackupInput.value = "";
+      }
+    };
+    reader.readAsText(file);
   }
 
   function applyTheme(theme) {
