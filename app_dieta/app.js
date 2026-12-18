@@ -292,8 +292,10 @@
     const { thisWeek, prevWeek } = computeWeeklyWeightStats(state.weightLogs);
     const goal = state.weightGoal || { phase: "definicion", targetWeight: null };
 
-    if (!thisWeek || thisWeek.count === 0) {
-      delete state.appliedWeekAdjustments[thisWeek.weekKey];
+    if (!thisWeek || thisWeek.count < 3) {
+      if (thisWeek && thisWeek.weekKey) {
+        delete state.appliedWeekAdjustments[thisWeek.weekKey];
+      }
       return;
     }
 
@@ -1609,8 +1611,18 @@
       }
       showToast("Pesaje actualizado");
     } else {
-      state.weightLogs.push(normalizedEntry);
-      showToast(`Pesaje guardado (${formatWeightVal(normalizedEntry.weight, 1)} kg)`);
+      const existingSameDate = state.weightLogs.find((x) => x.date === date);
+      if (existingSameDate) {
+        const ok = window.confirm(
+          `Ya tienes un pesaje el ${formatShortDateEs(date)} (${formatWeightVal(existingSameDate.weight, 1)} kg). ¿Quieres sobrescribirlo con ${formatWeightVal(normalizedEntry.weight, 1)} kg?`
+        );
+        if (!ok) return;
+        existingSameDate.weight = normalizedEntry.weight;
+        showToast(`Pesaje actualizado (${formatWeightVal(normalizedEntry.weight, 1)} kg)`);
+      } else {
+        state.weightLogs.push(normalizedEntry);
+        showToast(`Pesaje guardado (${formatWeightVal(normalizedEntry.weight, 1)} kg)`);
+      }
     }
 
     resetWeightForm();
@@ -1771,10 +1783,19 @@
     if (thisWeek.avgWeight !== null && prevWeek && prevWeek.avgWeight !== null) {
       const diffKg = thisWeek.avgWeight - prevWeek.avgWeight;
       const diffPct = (diffKg / prevWeek.avgWeight) * 100;
+      const phase = (state.weightGoal && state.weightGoal.phase) || "definicion";
       diffMainText = `${formatSignedVal(diffKg, 2)} kg`;
       diffPctText = `${formatSignedVal(diffPct, 2)}% vs semana anterior`;
-      if (diffKg < 0) diffCls = "is-loss";
-      else if (diffKg > 0) diffCls = "is-gain";
+
+      if (phase === "volumen") {
+        if (diffKg > 0) diffCls = "is-loss";
+        else if (diffKg < 0) diffCls = "is-gain";
+      } else if (phase === "mantenimiento") {
+        diffCls = diffPct >= -0.25 && diffPct <= 0.25 ? "" : "is-gain";
+      } else {
+        if (diffKg < 0) diffCls = "is-loss";
+        else if (diffKg > 0) diffCls = "is-gain";
+      }
     }
 
     els.weightSummaryCard.innerHTML = `

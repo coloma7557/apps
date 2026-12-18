@@ -140,7 +140,7 @@ const DIET_DATA = (() => {
               name: "Pechuga de pavo en salsa de pimienta",
               ingredients: [
                 { name: "Pechuga de pavo fresca", amount: "200 g" },
-                { name: "Pimienta negra en grano", amount: "5 g (al gusto)" },
+                { name: "Pimienta negra", amount: "5 g (al gusto)" },
                 { name: "Leche evaporada", amount: "70 g" }
               ],
               steps: [
@@ -536,7 +536,6 @@ const DIET_DATA = (() => {
     "proteina de suero 90%": "despensa",
     "chocolate negro (>85%)": "despensa",
     "aceite de oliva": "despensa",
-    "pimienta negra en grano": "despensa",
     "curry": "despensa",
     "jengibre en polvo": "despensa",
     "hierbabuena": "despensa",
