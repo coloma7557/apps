@@ -1488,6 +1488,7 @@ button {
 }
 
 .weight-form-card,
+.weight-goal-card,
 .weight-summary-card,
 .weight-rec-card,
 .weight-chart-card,
@@ -1497,6 +1498,182 @@ button {
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: var(--shadow-card);
+}
+
+.weight-goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weight-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.goal-phase-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.goal-phase-pill.phase-definicion {
+  background: rgba(249, 115, 22, 0.14);
+  color: #ea580c;
+}
+[data-theme="dark"] .goal-phase-pill.phase-definicion {
+  color: #fb923c;
+}
+
+.goal-phase-pill.phase-mantenimiento {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+[data-theme="dark"] .goal-phase-pill.phase-mantenimiento {
+  color: #34d399;
+}
+
+.goal-phase-pill.phase-volumen {
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+}
+[data-theme="dark"] .goal-phase-pill.phase-volumen {
+  color: #a5b4fc;
+}
+
+.weight-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.weight-field select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 11px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+}
+
+.weight-field select:focus {
+  border-color: #8b5cf6;
+}
+
+.goal-hint {
+  margin: 0;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.goal-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.goal-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.goal-progress-fill.phase-definicion {
+  background: linear-gradient(90deg, #f97316, #ec4899);
+}
+
+.goal-progress-fill.phase-mantenimiento {
+  background: linear-gradient(90deg, #10b981, #06b6d4);
+}
+
+.goal-progress-fill.phase-volumen {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+}
+
+.goal-endpoints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.goal-reached-alert {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.13);
+  border: 1.5px solid rgba(16, 185, 129, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.goal-reached-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.goal-reached-body strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #059669;
+}
+[data-theme="dark"] .goal-reached-body strong {
+  color: #34d399;
+}
+
+.goal-reached-body span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  line-height: 1.38;
+}
+
+.btn-switch-maintenance {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-size: 0.79rem;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .weight-form-card {
@@ -1881,6 +2058,22 @@ button {
   font-weight: 800;
 }
 
+.chart-goal-line {
+  stroke: #10b981;
+  stroke-dasharray: 6 4;
+  stroke-width: 1.8;
+  opacity: 0.85;
+}
+
+.chart-goal-label {
+  fill: #059669;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+[data-theme="dark"] .chart-goal-label {
+  fill: #34d399;
+}
+
 /* Historial */
 .weight-history-card {
   display: flex;
@@ -1989,11 +2182,13 @@ button {
 }
 
 @media (max-width: 600px) {
+  .weight-goal-grid,
   .weight-form-grid,
   .weight-stats-grid {
     grid-template-columns: 1fr;
   }
 
+  .weight-field select,
   .weight-field input {
     font-size: 16px;
   }

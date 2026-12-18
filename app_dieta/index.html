@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -143,6 +143,30 @@
           </div>
           <p class="day-banner-sub">Registra tu peso en ayunas para calcular medias semanales reales y ajustar calorías sin ruido diario</p>
         </div>
+
+        <!-- Configuración de Objetivo (Fase y Peso Meta) -->
+        <section class="weight-goal-card" id="weightGoalCard" aria-label="Configuración de objetivo">
+          <div class="weight-goal-head">
+            <h3 class="weight-card-title">Configuración de objetivo</h3>
+            <span class="goal-phase-pill" id="goalPhaseBadge">Definición</span>
+          </div>
+          <div class="weight-goal-grid">
+            <label class="weight-field">
+              <span>Fase actual</span>
+              <select id="goalPhaseSelect">
+                <option value="definicion">Definición</option>
+                <option value="mantenimiento">Mantenimiento</option>
+                <option value="volumen">Volumen</option>
+              </select>
+            </label>
+            <label class="weight-field">
+              <span>Peso objetivo (kg)</span>
+              <input type="number" id="goalTargetWeightInput" step="0.1" min="25" max="250" inputmode="decimal" placeholder="Ej: 74.0" />
+            </label>
+          </div>
+          <div id="goalProgressContainer"></div>
+          <div id="goalReachedAlert" class="goal-reached-alert" hidden></div>
+        </section>
 
         <!-- Formulario rápido de registro -->
         <form class="weight-form-card" id="weightForm">
@@ -274,6 +298,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./dietData.js?v=7"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

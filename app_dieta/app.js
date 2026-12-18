@@ -73,6 +73,11 @@
 
     // Vista seguimiento de peso
     weightView: document.getElementById("weightView"),
+    goalPhaseBadge: document.getElementById("goalPhaseBadge"),
+    goalPhaseSelect: document.getElementById("goalPhaseSelect"),
+    goalTargetWeightInput: document.getElementById("goalTargetWeightInput"),
+    goalProgressContainer: document.getElementById("goalProgressContainer"),
+    goalReachedAlert: document.getElementById("goalReachedAlert"),
     weightForm: document.getElementById("weightForm"),
     weightFormTitle: document.getElementById("weightFormTitle"),
     editWeightId: document.getElementById("editWeightId"),
@@ -103,6 +108,17 @@
     resetWeightForm();
     bindEvents();
     renderAll();
+  }
+
+  function sanitizeWeightGoal(rawGoal) {
+    const validPhases = ["definicion", "mantenimiento", "volumen"];
+    const phase = rawGoal && validPhases.includes(rawGoal.phase) ? rawGoal.phase : "definicion";
+    const tw =
+      rawGoal && rawGoal.targetWeight !== null && rawGoal.targetWeight !== undefined && rawGoal.targetWeight !== "" &&
+      Number.isFinite(Number(rawGoal.targetWeight)) && Number(rawGoal.targetWeight) > 0
+        ? Math.round(Number(rawGoal.targetWeight) * 10) / 10
+        : null;
+    return { phase, targetWeight: tw };
   }
 
   function sanitizeWeightLogs(list) {
@@ -145,7 +161,8 @@
             parsed.mealOverrides && typeof parsed.mealOverrides === "object"
               ? parsed.mealOverrides
               : {},
-          weightLogs: sanitizeWeightLogs(parsed.weightLogs)
+          weightLogs: sanitizeWeightLogs(parsed.weightLogs),
+          weightGoal: sanitizeWeightGoal(parsed.weightGoal)
         };
       }
       const prevRaw = localStorage.getItem(PREV_KEY);
@@ -158,7 +175,8 @@
             ? prev.customShoppingItems
             : [],
           mealOverrides: {},
-          weightLogs: sanitizeWeightLogs(prev.weightLogs)
+          weightLogs: sanitizeWeightLogs(prev.weightLogs),
+          weightGoal: sanitizeWeightGoal(prev.weightGoal)
         };
       }
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
@@ -172,7 +190,8 @@
               : {},
           customShoppingItems: [],
           mealOverrides: {},
-          weightLogs: []
+          weightLogs: [],
+          weightGoal: sanitizeWeightGoal(null)
         };
       }
       return {
@@ -180,7 +199,8 @@
         checkedShopping: {},
         customShoppingItems: [],
         mealOverrides: {},
-        weightLogs: []
+        weightLogs: [],
+        weightGoal: sanitizeWeightGoal(null)
       };
     } catch {
       return {
@@ -188,7 +208,8 @@
         checkedShopping: {},
         customShoppingItems: [],
         mealOverrides: {},
-        weightLogs: []
+        weightLogs: [],
+        weightGoal: sanitizeWeightGoal(null)
       };
     }
   }
@@ -871,7 +892,36 @@
 
     els.addExtraForm.addEventListener("submit", handleAddExtraItem);
 
-    // Seguimiento de peso
+    // Seguimiento de peso y objetivo
+    if (els.goalPhaseSelect) {
+      els.goalPhaseSelect.addEventListener("change", () => {
+        state.weightGoal.phase = sanitizeWeightGoal({ ...state.weightGoal, phase: els.goalPhaseSelect.value }).phase;
+        saveState();
+        renderWeightView();
+        showToast(`Fase cambiada a ${getPhaseLabel(state.weightGoal.phase)}`);
+      });
+    }
+    if (els.goalTargetWeightInput) {
+      els.goalTargetWeightInput.addEventListener("change", () => {
+        const raw = String(els.goalTargetWeightInput.value).trim();
+        if (!raw) {
+          state.weightGoal.targetWeight = null;
+          saveState();
+          renderWeightView();
+          return;
+        }
+        const parsed = parseFloat(raw.replace(",", "."));
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          showToast("Introduce un peso objetivo válido en kg");
+          els.goalTargetWeightInput.value = state.weightGoal.targetWeight !== null ? String(state.weightGoal.targetWeight) : "";
+          return;
+        }
+        state.weightGoal.targetWeight = Math.round(parsed * 10) / 10;
+        saveState();
+        renderWeightView();
+        showToast(`Objetivo guardado: ${formatWeightVal(state.weightGoal.targetWeight, 1)} kg`);
+      });
+    }
     if (els.weightForm) {
       els.weightForm.addEventListener("submit", handleSaveWeightLog);
     }
@@ -1030,11 +1080,23 @@
     };
   }
 
-  function getWeightRecommendation(thisWeek, prevWeek) {
+  const PHASE_LABELS = {
+    definicion: "Definición",
+    mantenimiento: "Mantenimiento",
+    volumen: "Volumen"
+  };
+
+  function getPhaseLabel(phase) {
+    return PHASE_LABELS[phase] || "Definición";
+  }
+
+  function getWeightRecommendation(thisWeek, prevWeek, goal) {
+    const phase = (goal && goal.phase) || "definicion";
+
     if (!thisWeek || thisWeek.count === 0 || !prevWeek || prevWeek.avgWeight === null) {
       return {
         status: "neutral",
-        badge: "Semana base",
+        badge: `${getPhaseLabel(phase)} · Semana base`,
         title: "Registrando semana base",
         message:
           "Registrando semana base. A partir de la próxima semana verás las recomendaciones de ajuste.",
@@ -1044,16 +1106,84 @@
     }
 
     const diffKg = thisWeek.avgWeight - prevWeek.avgWeight;
-    const lossPct = (-diffKg / prevWeek.avgWeight) * 100;
+    const diffPct = (diffKg / prevWeek.avgWeight) * 100; // negativo = baja, positivo = sube
+    const lossPct = -diffPct;
+    const gainPct = diffPct;
     const waistDiff =
       thisWeek.avgWaist !== null && prevWeek.avgWaist !== null
         ? thisWeek.avgWaist - prevWeek.avgWaist
         : null;
 
+    if (phase === "mantenimiento") {
+      if (diffPct >= -0.25 && diffPct <= 0.25) {
+        return {
+          status: "optimal",
+          badge: "Mantenimiento · ±0,25% semanal",
+          title: "Peso estable",
+          message: "Variación dentro de ±0,25% semanal. Mantén las calorías actuales de tu dieta.",
+          tip: "",
+          waistNote: ""
+        };
+      }
+      if (diffPct < -0.25) {
+        return {
+          status: "fast",
+          badge: "Mantenimiento · Bajada > 0,25%",
+          title: "Bajada en mantenimiento",
+          message: "Has bajado más de un 0,25% semanal. Sube ~100 kcal/día para mantener tu peso estable.",
+          tip: "Ejemplo: añade 20–30g de arroz/boniato/patata o suma 1–2 tortitas de maíz en la merienda.",
+          waistNote: ""
+        };
+      }
+      return {
+        status: "slow",
+        badge: "Mantenimiento · Subida > 0,25%",
+        title: "Subida en mantenimiento",
+        message: "Has subido más de un 0,25% semanal. Baja ~100 kcal/día para volver al equilibrio.",
+        tip: "Ejemplo: quita 1–2 tortitas de maíz en la merienda o la onza de chocolate durante unos días.",
+        waistNote: ""
+      };
+    }
+
+    if (phase === "volumen") {
+      if (gainPct > 0.6) {
+        return {
+          status: "fast",
+          badge: "Volumen · Subida > 0,6%",
+          title: "Subida demasiado rápida",
+          message:
+            "Estás subiendo más de un 0,6% semanal. Recorta ~100–150 kcal/día para evitar ganar grasa de más.",
+          tip: "Ejemplo: modera ligeramente las raciones de pasta/arroz/boniato o aceites añadidos.",
+          waistNote: ""
+        };
+      }
+      if (gainPct >= 0.2) {
+        return {
+          status: "optimal",
+          badge: "Volumen · Subida 0,2% – 0,5%",
+          title: "Ritmo óptimo de volumen",
+          message:
+            "Subida controlada en el rango ideal (0,2% – 0,5% semanal). Mantén las calorías actuales.",
+          tip: "",
+          waistNote: ""
+        };
+      }
+      return {
+        status: "slow",
+        badge: gainPct <= 0 ? "Volumen · Sin subida" : "Volumen · Subida < 0,2%",
+        title: "Subida lenta o estancamiento",
+        message:
+          "Subida menor al 0,2% semanal o bajada de peso. Sube ~150–200 kcal/día para progresar en volumen.",
+        tip: "Ejemplos: añade 30–40g de arroz/pasta/boniato en comidas o suma fruta/avena extra en la merienda.",
+        waistNote: ""
+      };
+    }
+
+    // Fase por defecto: Definición
     if (lossPct > 1.0) {
       return {
         status: "fast",
-        badge: "Pérdida > 1,0% semanal",
+        badge: "Definición · Pérdida > 1,0%",
         title: "Pérdida demasiado rápida",
         message:
           "Estás bajando demasiado rápido (riesgo de perder masa muscular). Sube ~100–150 kcal/día.",
@@ -1065,7 +1195,7 @@
     if (lossPct >= 0.3) {
       return {
         status: "optimal",
-        badge: "Pérdida 0,3% – 0,9% semanal",
+        badge: "Definición · Pérdida 0,3% – 0,9%",
         title: "Ritmo óptimo",
         message: "Ritmo perfecto de definición. Mantén las cantidades actuales de la dieta.",
         tip: "",
@@ -1075,7 +1205,7 @@
 
     return {
       status: "slow",
-      badge: diffKg >= 0 ? "Subida o mantenimiento" : "Pérdida < 0,3% semanal",
+      badge: diffKg >= 0 ? "Definición · Subida o mantenimiento" : "Definición · Pérdida < 0,3%",
       title: "Estancamiento / Pérdida lenta",
       message:
         "Pérdida lenta o estancamiento. Si esto se repite 2 semanas seguidas, recorta ~100–150 kcal/día.",
@@ -1085,6 +1215,125 @@
           ? `Buena señal: tu cintura bajó ${formatWeightVal(Math.abs(waistDiff), 1)} cm respecto a la semana pasada (posible pérdida de grasa aunque el peso se estanque).`
           : ""
     };
+  }
+
+  function renderWeightGoalSection(sortedAsc, weeksAsc, thisWeek) {
+    const goal = state.weightGoal || { phase: "definicion", targetWeight: null };
+    if (els.goalPhaseSelect) els.goalPhaseSelect.value = goal.phase;
+    if (els.goalTargetWeightInput && document.activeElement !== els.goalTargetWeightInput) {
+      els.goalTargetWeightInput.value = goal.targetWeight !== null ? String(goal.targetWeight) : "";
+    }
+    if (els.goalPhaseBadge) {
+      els.goalPhaseBadge.textContent = getPhaseLabel(goal.phase);
+      els.goalPhaseBadge.className = `goal-phase-pill phase-${goal.phase}`;
+    }
+
+    if (!els.goalProgressContainer || !els.goalReachedAlert) return;
+
+    if (goal.targetWeight === null) {
+      els.goalProgressContainer.innerHTML = `
+        <p class="goal-hint">Indica tu peso objetivo para ver la barra de progreso desde tu primer registro hasta la meta.</p>
+      `;
+      els.goalReachedAlert.hidden = true;
+      els.goalReachedAlert.innerHTML = "";
+      return;
+    }
+
+    if (sortedAsc.length === 0) {
+      els.goalProgressContainer.innerHTML = `
+        <p class="goal-hint">Meta fijada en <strong>${escapeHtml(formatWeightVal(goal.targetWeight, 1))} kg</strong>. Registra tu primer peso para calcular el progreso.</p>
+      `;
+      els.goalReachedAlert.hidden = true;
+      els.goalReachedAlert.innerHTML = "";
+      return;
+    }
+
+    const firstWeight = sortedAsc[0].weight;
+    const latestWeight = sortedAsc[sortedAsc.length - 1].weight;
+    const latestWeek = weeksAsc.length > 0 ? weeksAsc[weeksAsc.length - 1] : null;
+    const refWeeklyAvg =
+      thisWeek && thisWeek.avgWeight !== null
+        ? thisWeek.avgWeight
+        : latestWeek
+        ? latestWeek.avgWeight
+        : null;
+    const currentDisplayWeight = refWeeklyAvg !== null ? refWeeklyAvg : latestWeight;
+
+    let pct = 0;
+    let statusLine = "";
+
+    if (goal.phase === "mantenimiento") {
+      const diffAbs = Math.abs(currentDisplayWeight - goal.targetWeight);
+      pct = Math.max(0, Math.min(100, Math.round((1 - Math.min(diffAbs, 3) / 3) * 100)));
+      statusLine =
+        diffAbs <= 0.3
+          ? `En rango exacto de mantenimiento (${formatWeightVal(currentDisplayWeight, 1)} kg)`
+          : `A ${formatWeightVal(diffAbs, 1)} kg de tu peso de mantenimiento (${formatWeightVal(goal.targetWeight, 1)} kg)`;
+    } else if (goal.phase === "volumen") {
+      const totalGain = goal.targetWeight - firstWeight;
+      const doneGain = currentDisplayWeight - firstWeight;
+      const remaining = Math.max(0, goal.targetWeight - currentDisplayWeight);
+      pct = totalGain <= 0 ? (currentDisplayWeight >= goal.targetWeight ? 100 : 0) : Math.max(0, Math.min(100, Math.round((doneGain / totalGain) * 100)));
+      statusLine =
+        remaining <= 0
+          ? `Meta de volumen alcanzada (${formatWeightVal(currentDisplayWeight, 2)} kg)`
+          : `Faltan ${formatWeightVal(remaining, 1)} kg para llegar a ${formatWeightVal(goal.targetWeight, 1)} kg`;
+    } else {
+      const totalLoss = firstWeight - goal.targetWeight;
+      const doneLoss = firstWeight - currentDisplayWeight;
+      const remaining = Math.max(0, currentDisplayWeight - goal.targetWeight);
+      pct = totalLoss <= 0 ? (currentDisplayWeight <= goal.targetWeight ? 100 : 0) : Math.max(0, Math.min(100, Math.round((doneLoss / totalLoss) * 100)));
+      statusLine =
+        remaining <= 0
+          ? `Meta de definición alcanzada (${formatWeightVal(currentDisplayWeight, 2)} kg)`
+          : `Faltan ${formatWeightVal(remaining, 1)} kg para llegar a ${formatWeightVal(goal.targetWeight, 1)} kg`;
+    }
+
+    els.goalProgressContainer.innerHTML = `
+      <div class="goal-progress-wrap">
+        <div class="goal-progress-meta">
+          <span>${escapeHtml(statusLine)}</span>
+          <strong>${pct}%</strong>
+        </div>
+        <div class="goal-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+          <div class="goal-progress-fill phase-${escapeAttr(goal.phase)}" style="width: ${pct}%"></div>
+        </div>
+        <div class="goal-endpoints">
+          <span>Inicio: ${escapeHtml(formatWeightVal(firstWeight, 1))} kg</span>
+          <span>${refWeeklyAvg !== null ? "Media actual" : "Actual"}: ${escapeHtml(formatWeightVal(currentDisplayWeight, 1))} kg</span>
+          <span>Meta: ${escapeHtml(formatWeightVal(goal.targetWeight, 1))} kg</span>
+        </div>
+      </div>
+    `;
+
+    // Extra: aviso de "¡Objetivo alcanzado!" si la media semanal alcanza o supera el peso objetivo
+    const weeklyReached =
+      refWeeklyAvg !== null &&
+      ((goal.phase === "definicion" && refWeeklyAvg <= goal.targetWeight) ||
+        (goal.phase === "volumen" && refWeeklyAvg >= goal.targetWeight));
+
+    if (weeklyReached) {
+      els.goalReachedAlert.hidden = false;
+      els.goalReachedAlert.innerHTML = `
+        <div class="goal-reached-body">
+          <strong>¡Objetivo alcanzado!</strong>
+          <span>Tu media semanal (${escapeHtml(formatWeightVal(refWeeklyAvg, 2))} kg) ya ha alcanzado tu peso meta (${escapeHtml(formatWeightVal(goal.targetWeight, 1))} kg). Te recomendamos cambiar la fase a Mantenimiento.</span>
+        </div>
+        <button type="button" class="btn-switch-maintenance" id="switchToMaintenanceBtn">Pasar a Mantenimiento</button>
+      `;
+      const btn = document.getElementById("switchToMaintenanceBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          state.weightGoal.phase = "mantenimiento";
+          saveState();
+          renderWeightView();
+          showToast("¡Enhorabuena! Fase cambiada a Mantenimiento");
+        });
+      }
+    } else {
+      els.goalReachedAlert.hidden = true;
+      els.goalReachedAlert.innerHTML = "";
+    }
   }
 
   function resetWeightForm() {
@@ -1174,6 +1423,9 @@
       state.weightLogs
     );
 
+    // 0. Configuración de objetivo y barra de progreso
+    renderWeightGoalSection(sortedAsc, weeksAsc, thisWeek);
+
     // 1. Resumen semanal
     const thisAvgText =
       thisWeek.avgWeight !== null ? `${formatWeightVal(thisWeek.avgWeight, 2)} kg` : "—";
@@ -1223,7 +1475,7 @@
     `;
 
     // 2. Motor de recomendación automática
-    const rec = getWeightRecommendation(thisWeek, prevWeek);
+    const rec = getWeightRecommendation(thisWeek, prevWeek, state.weightGoal);
     els.weightRecommendationCard.className = `weight-rec-card status-${rec.status}`;
     els.weightRecommendationCard.innerHTML = `
       <div class="rec-header">
@@ -1305,9 +1557,11 @@
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
+    const targetWeight = state.weightGoal ? state.weightGoal.targetWeight : null;
     const allWeights = [
       ...sortedAsc.map((e) => e.weight),
-      ...weeksAsc.map((w) => w.avgWeight)
+      ...weeksAsc.map((w) => w.avgWeight),
+      ...(targetWeight !== null ? [targetWeight] : [])
     ];
     let minW = Math.min(...allWeights);
     let maxW = Math.max(...allWeights);
@@ -1398,9 +1652,21 @@
       )
       .join("");
 
+    const goalLineHtml =
+      targetWeight !== null
+        ? (() => {
+            const gy = yForW(targetWeight);
+            return `
+              <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" class="chart-goal-line" />
+              <text x="${W - padR}" y="${(gy - 5).toFixed(1)}" text-anchor="end" class="chart-goal-label">Meta ${escapeHtml(formatWeightVal(targetWeight, 1))} kg</text>
+            `;
+          })()
+        : "";
+
     els.weightChartContainer.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="weight-svg-chart" role="img" aria-label="Gráfica de evolución de peso diario y medias semanales">
         ${gridHtml}
+        ${goalLineHtml}
         ${xLabelsHtml}
         ${dailyDotsHtml}
         ${weekPoints.length >= 2 ? `<polyline points="${polyPoints}" class="chart-weekly-line" />` : ""}
