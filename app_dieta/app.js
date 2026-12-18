@@ -84,7 +84,6 @@
     cancelWeightEditBtn: document.getElementById("cancelWeightEditBtn"),
     weightInput: document.getElementById("weightInput"),
     weightDateInput: document.getElementById("weightDateInput"),
-    waistInput: document.getElementById("waistInput"),
     saveWeightBtn: document.getElementById("saveWeightBtn"),
     weightSummaryCard: document.getElementById("weightSummaryCard"),
     weightRecommendationCard: document.getElementById("weightRecommendationCard"),
@@ -148,11 +147,7 @@
       .map((item) => ({
         id: String(item.id || `wt-${item.date}-${Math.random().toString(36).slice(2, 7)}`),
         date: item.date,
-        weight: Math.round(Number(item.weight) * 100) / 100,
-        waist:
-          item.waist !== null && item.waist !== undefined && item.waist !== "" && Number.isFinite(Number(item.waist)) && Number(item.waist) > 0
-            ? Math.round(Number(item.waist) * 10) / 10
-            : null
+        weight: Math.round(Number(item.weight) * 100) / 100
       }));
   }
 
@@ -1298,17 +1293,11 @@
       .sort((a, b) => a.weekKey.localeCompare(b.weekKey))
       .map((wk) => {
         const sumW = wk.entries.reduce((acc, it) => acc + it.weight, 0);
-        const waistVals = wk.entries.filter((it) => it.waist !== null).map((it) => it.waist);
-        const avgWaist =
-          waistVals.length > 0
-            ? waistVals.reduce((acc, v) => acc + v, 0) / waistVals.length
-            : null;
         return {
           weekKey: wk.weekKey,
           entries: wk.entries,
           count: wk.entries.length,
-          avgWeight: sumW / wk.entries.length,
-          avgWaist
+          avgWeight: sumW / wk.entries.length
         };
       });
 
@@ -1320,8 +1309,7 @@
       weekKey: todayWeekKey,
       entries: [],
       count: 0,
-      avgWeight: null,
-      avgWaist: null
+      avgWeight: null
     };
 
     let prevWeek = byKey.get(lastWeekKey) || null;
@@ -1363,8 +1351,7 @@
         title: "Registrando semana base",
         message:
           "Registrando semana base. A partir de la próxima semana verás las recomendaciones de ajuste.",
-        tip: "",
-        waistNote: ""
+        tip: ""
       };
     }
 
@@ -1372,10 +1359,6 @@
     const diffPct = (diffKg / prevWeek.avgWeight) * 100; // negativo = baja, positivo = sube
     const lossPct = -diffPct;
     const gainPct = diffPct;
-    const waistDiff =
-      thisWeek.avgWaist !== null && prevWeek.avgWaist !== null
-        ? thisWeek.avgWaist - prevWeek.avgWaist
-        : null;
 
     if (phase === "mantenimiento") {
       if (diffPct >= -0.25 && diffPct <= 0.25) {
@@ -1384,8 +1367,7 @@
           badge: "Mantenimiento · ±0,25% semanal",
           title: "Peso estable",
           message: "Variación dentro de ±0,25% semanal. Mantén las calorías actuales de tu dieta.",
-          tip: "",
-          waistNote: ""
+          tip: ""
         };
       }
       if (diffPct < -0.25) {
@@ -1394,8 +1376,7 @@
           badge: "Mantenimiento · Bajada > 0,25%",
           title: "Bajada en mantenimiento",
           message: "Has bajado más de un 0,25% semanal. Sube ~100 kcal/día para mantener tu peso estable.",
-          tip: "Ejemplo: añade 20–30g de arroz/boniato/patata o suma 1–2 tortitas de maíz en la merienda.",
-          waistNote: ""
+          tip: "Ejemplo: añade 20–30g de arroz/boniato/patata o suma 1–2 tortitas de maíz en la merienda."
         };
       }
       return {
@@ -1403,8 +1384,7 @@
         badge: "Mantenimiento · Subida > 0,25%",
         title: "Subida en mantenimiento",
         message: "Has subido más de un 0,25% semanal. Baja ~100 kcal/día para volver al equilibrio.",
-        tip: "Ejemplo: quita 1–2 tortitas de maíz en la merienda o la onza de chocolate durante unos días.",
-        waistNote: ""
+        tip: "Ejemplo: quita 1–2 tortitas de maíz en la merienda o la onza de chocolate durante unos días."
       };
     }
 
@@ -1416,8 +1396,7 @@
           title: "Subida demasiado rápida",
           message:
             "Estás subiendo más de un 0,6% semanal. Recorta ~100–150 kcal/día para evitar ganar grasa de más.",
-          tip: "Ejemplo: modera ligeramente las raciones de pasta/arroz/boniato o aceites añadidos.",
-          waistNote: ""
+          tip: "Ejemplo: modera ligeramente las raciones de pasta/arroz/boniato o aceites añadidos."
         };
       }
       if (gainPct >= 0.2) {
@@ -1427,8 +1406,7 @@
           title: "Ritmo óptimo de volumen",
           message:
             "Subida controlada en el rango ideal (0,2% – 0,5% semanal). Mantén las calorías actuales.",
-          tip: "",
-          waistNote: ""
+          tip: ""
         };
       }
       return {
@@ -1437,8 +1415,7 @@
         title: "Subida lenta o estancamiento",
         message:
           "Subida menor al 0,2% semanal o bajada de peso. Sube ~150–200 kcal/día para progresar en volumen.",
-        tip: "Ejemplos: añade 30–40g de arroz/pasta/boniato en comidas o suma fruta/avena extra en la merienda.",
-        waistNote: ""
+        tip: "Ejemplos: añade 30–40g de arroz/pasta/boniato en comidas o suma fruta/avena extra en la merienda."
       };
     }
 
@@ -1450,8 +1427,7 @@
         title: "Pérdida demasiado rápida",
         message:
           "Estás bajando demasiado rápido (riesgo de perder masa muscular). Sube ~100–150 kcal/día.",
-        tip: "Ejemplos: añade 20–30g de arroz/boniato/patata en la comida o suma 2 tortitas de maíz en la merienda.",
-        waistNote: ""
+        tip: "Ejemplos: añade 20–30g de arroz/boniato/patata en la comida o suma 2 tortitas de maíz en la merienda."
       };
     }
 
@@ -1461,8 +1437,7 @@
         badge: "Definición · Pérdida 0,3% – 0,9%",
         title: "Ritmo óptimo",
         message: "Ritmo perfecto de definición. Mantén las cantidades actuales de la dieta.",
-        tip: "",
-        waistNote: ""
+        tip: ""
       };
     }
 
@@ -1472,11 +1447,7 @@
       title: "Estancamiento / Pérdida lenta",
       message:
         "Pérdida lenta o estancamiento. Si esto se repite 2 semanas seguidas, recorta ~100–150 kcal/día.",
-      tip: "Ejemplos: quita 1–2 tortitas de maíz de la merienda, reduce 20g de pasta/arroz/boniato en una comida o quita la onza de chocolate.",
-      waistNote:
-        waistDiff !== null && waistDiff <= -0.3
-          ? `Buena señal: tu cintura bajó ${formatWeightVal(Math.abs(waistDiff), 1)} cm respecto a la semana pasada (posible pérdida de grasa aunque el peso se estanque).`
-          : ""
+      tip: "Ejemplos: quita 1–2 tortitas de maíz de la merienda, reduce 20g de pasta/arroz/boniato en una comida o quita la onza de chocolate."
     };
   }
 
@@ -1603,7 +1574,6 @@
     els.editWeightId.value = "";
     els.weightInput.value = "";
     els.weightDateInput.value = getLocalTodayDateStr();
-    els.waistInput.value = "";
     els.weightFormTitle.textContent = "Registrar pesaje";
     els.saveWeightBtn.textContent = "Guardar pesaje";
     els.cancelWeightEditBtn.hidden = true;
@@ -1613,8 +1583,6 @@
     e.preventDefault();
     const rawWeight = parseFloat(String(els.weightInput.value).replace(",", "."));
     const date = els.weightDateInput.value;
-    const rawWaistStr = String(els.waistInput.value).trim();
-    const rawWaist = rawWaistStr ? parseFloat(rawWaistStr.replace(",", ".")) : null;
 
     if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
       showToast("Introduce un peso válido en kg");
@@ -1624,17 +1592,12 @@
       showToast("Selecciona una fecha válida");
       return;
     }
-    if (rawWaist !== null && (!Number.isFinite(rawWaist) || rawWaist <= 0)) {
-      showToast("Introduce un perímetro de cintura válido o déjalo vacío");
-      return;
-    }
 
     const editId = els.editWeightId.value;
     const normalizedEntry = {
       id: editId || `wt-${Date.now()}`,
       date,
-      weight: Math.round(rawWeight * 100) / 100,
-      waist: rawWaist !== null ? Math.round(rawWaist * 10) / 10 : null
+      weight: Math.round(rawWeight * 100) / 100
     };
 
     if (editId) {
@@ -1658,7 +1621,6 @@
     els.editWeightId.value = entry.id;
     els.weightInput.value = String(entry.weight);
     els.weightDateInput.value = entry.date;
-    els.waistInput.value = entry.waist !== null ? String(entry.waist) : "";
     els.weightFormTitle.textContent = `Editar pesaje (${formatShortDateEs(entry.date)})`;
     els.saveWeightBtn.textContent = "Actualizar pesaje";
     els.cancelWeightEditBtn.hidden = false;
@@ -1846,7 +1808,6 @@
       <h3 class="rec-title">${escapeHtml(rec.title)}</h3>
       <p class="rec-message">${escapeHtml(rec.message)}</p>
       ${rec.tip ? `<div class="rec-tip">${escapeHtml(rec.tip)}</div>` : ""}
-      ${rec.waistNote ? `<div class="rec-waist-note">${escapeHtml(rec.waistNote)}</div>` : ""}
     `;
 
     // 2b. Tarjeta de ajuste dinámico de la dieta
@@ -1874,11 +1835,6 @@
         <div class="weight-row-main">
           <div class="weight-row-top">
             <strong class="weight-row-kg">${escapeHtml(formatWeightVal(entry.weight, 1))} kg</strong>
-            ${
-              entry.waist !== null
-                ? `<span class="weight-row-waist">Cintura: ${escapeHtml(formatWeightVal(entry.waist, 1))} cm</span>`
-                : ""
-            }
           </div>
           <span class="weight-row-date">${escapeHtml(formatFullDateEs(entry.date))} · ${escapeHtml(entry.date)}</span>
         </div>

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -184,10 +184,6 @@
               <span>Fecha *</span>
               <input type="date" id="weightDateInput" required />
             </label>
-            <label class="weight-field">
-              <span>Cintura (cm) <small>(opcional)</small></span>
-              <input type="number" id="waistInput" step="0.1" min="40" max="200" inputmode="decimal" placeholder="Ej: 82.0" />
-            </label>
           </div>
           <button type="submit" class="btn-save-weight" id="saveWeightBtn">Guardar pesaje</button>
         </form>
@@ -301,6 +297,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./dietData.js?v=8"></script>
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

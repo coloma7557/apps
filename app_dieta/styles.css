@@ -1712,7 +1712,7 @@ button {
 
 .weight-form-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1899,8 +1899,7 @@ button {
   line-height: 1.45;
 }
 
-.rec-tip,
-.rec-waist-note {
+.rec-tip {
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 0.82rem;
@@ -1945,13 +1944,6 @@ button {
 .weight-rec-card.status-slow .rec-tip {
   background: rgba(245, 158, 11, 0.12);
   color: var(--text);
-}
-.weight-rec-card.status-slow .rec-waist-note {
-  background: rgba(16, 185, 129, 0.13);
-  color: #059669;
-}
-[data-theme="dark"] .weight-rec-card.status-slow .rec-waist-note {
-  color: #34d399;
 }
 
 .weight-rec-card.status-fast {
@@ -2123,18 +2115,6 @@ button {
   font-size: 0.98rem;
   font-weight: 800;
   color: var(--text);
-}
-
-.weight-row-waist {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.14);
-  color: #7c3aed;
-  font-size: 0.73rem;
-  font-weight: 800;
-}
-[data-theme="dark"] .weight-row-waist {
-  color: #c4b5fd;
 }
 
 .weight-row-date {
