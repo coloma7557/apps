@@ -1,5 +1,5 @@
-// Estructura inicial de la rutina semanal (Lunes a Domingo)
-// Cada ejercicio incluye varias imágenes por fases para ver con claridad el movimiento del cuerpo.
+// Rutina semanal de gimnasio (Lunes a Viernes, descanso Sábado y Domingo)
+// Incluye tiempos de descanso recomendados por tipo de ejercicio e ilustraciones por fases.
 
 const MUSCLE_GROUPS = {
   pecho: { label: "Pecho", category: "fuerza", color: "blue" },
@@ -17,65 +17,75 @@ const MUSCLE_GROUPS = {
 const EXERCISE_IMAGE_LIBRARY = [
   { label: "Press banca barra — Bajada", path: "./images/press-banca-barra-1.svg" },
   { label: "Press banca barra — Empuje", path: "./images/press-banca-barra.jpg" },
-  { label: "Press banca mancuernas — Bajada", path: "./images/press-banca-mancuernas-1.svg" },
-  { label: "Press banca mancuernas — Empuje", path: "./images/press-banca-mancuernas.jpg" },
-  { label: "Flexiones pies elevados — Inicio", path: "./images/flexiones-pies-elevados-1.svg" },
-  { label: "Flexiones pies elevados — Bajada", path: "./images/flexiones-pies-elevados.jpg" },
-  { label: "Remo con barra — Inicio abajo", path: "./images/remo-barra-1.svg" },
-  { label: "Remo con barra — Tirón arriba", path: "./images/remo-barra.jpg" },
-  { label: "Remo mancuerna — Brazo estirado", path: "./images/remo-mancuerna-1.svg" },
-  { label: "Remo mancuerna — Codo a cadera", path: "./images/remo-mancuerna.jpg" },
+  { label: "Press mancuernas — Bajada", path: "./images/press-banca-mancuernas-1.svg" },
+  { label: "Press mancuernas — Empuje", path: "./images/press-banca-mancuernas.jpg" },
+  { label: "Pec Deck / Aperturas — Apertura", path: "./images/pec-deck-1.svg" },
+  { label: "Pec Deck / Aperturas — Cierre", path: "./images/pec-deck-2.svg" },
+  { label: "Jalón al pecho — Arriba", path: "./images/jalon-pecho-1.svg" },
+  { label: "Jalón al pecho — Tirón", path: "./images/jalon-pecho-2.svg" },
+  { label: "Remo en polea baja — Inicio", path: "./images/remo-polea-1.svg" },
+  { label: "Remo en polea baja — Tirón", path: "./images/remo-polea-2.svg" },
+  { label: "Remo con barra — Inicio", path: "./images/remo-barra-1.svg" },
+  { label: "Remo con barra — Tirón", path: "./images/remo-barra.jpg" },
   { label: "Elevaciones laterales — Inicio", path: "./images/elevaciones-laterales-1.svg" },
   { label: "Elevaciones laterales — Arriba", path: "./images/elevaciones-laterales.svg" },
-  { label: "Pájaros — Inicio abajo", path: "./images/pajaros-hombro-1.svg" },
-  { label: "Pájaros — Apertura", path: "./images/pajaros-hombro.svg" },
-  { label: "Curl bíceps barra — Inicio", path: "./images/curl-biceps-barra-1.svg" },
-  { label: "Curl bíceps barra — Subida", path: "./images/curl-biceps-barra.jpg" },
-  { label: "Curl martillo — Inicio", path: "./images/curl-martillo-1.svg" },
-  { label: "Curl martillo — Subida", path: "./images/curl-martillo.svg" },
-  { label: "Tríceps sobre cabeza — Bajada", path: "./images/extension-triceps-cabeza.svg" },
-  { label: "Tríceps sobre cabeza — Extensión", path: "./images/extension-triceps-cabeza-2.svg" },
-  { label: "Sentadilla barra — De pie", path: "./images/sentadilla-barra-1.svg" },
-  { label: "Sentadilla barra — Bajada", path: "./images/sentadilla-barra.jpg" },
-  { label: "Peso muerto rumano — De pie", path: "./images/peso-muerto-rumano-1.svg" },
+  { label: "Pájaros / Face pull — Inicio", path: "./images/pajaros-hombro-1.svg" },
+  { label: "Pájaros / Face pull — Apertura", path: "./images/pajaros-hombro.svg" },
+  { label: "Curl bíceps — Inicio", path: "./images/curl-biceps-barra-1.svg" },
+  { label: "Curl bíceps — Subida", path: "./images/curl-biceps-barra.jpg" },
+  { label: "Tríceps en polea — Inicio", path: "./images/triceps-polea-1.svg" },
+  { label: "Tríceps en polea — Extensión", path: "./images/triceps-polea-2.svg" },
+  { label: "Prensa de piernas — Flexión", path: "./images/prensa-piernas-1.svg" },
+  { label: "Prensa de piernas — Empuje", path: "./images/prensa-piernas-2.svg" },
+  { label: "Sentadilla — Inicio", path: "./images/sentadilla-barra-1.svg" },
+  { label: "Sentadilla — Bajada", path: "./images/sentadilla-barra.jpg" },
+  { label: "Zancadas / Búlgara — Inicio", path: "./images/sentadilla-bulgara-1.svg" },
+  { label: "Zancadas / Búlgara — Bajada", path: "./images/sentadilla-bulgara.svg" },
+  { label: "Extensión cuádriceps — Inicio", path: "./images/extension-cuadriceps-1.svg" },
+  { label: "Extensión cuádriceps — Extensión", path: "./images/extension-cuadriceps-2.svg" },
+  { label: "Curl femoral — Inicio", path: "./images/curl-femoral-1.svg" },
+  { label: "Curl femoral — Flexión", path: "./images/curl-femoral-2.svg" },
+  { label: "Peso muerto rumano — Inicio", path: "./images/peso-muerto-rumano-1.svg" },
   { label: "Peso muerto rumano — Bisagra", path: "./images/peso-muerto-rumano.jpg" },
-  { label: "Sentadilla búlgara — Inicio", path: "./images/sentadilla-bulgara-1.svg" },
-  { label: "Sentadilla búlgara — Bajada", path: "./images/sentadilla-bulgara.svg" },
-  { label: "Gemelos de pie — Estiramiento", path: "./images/elevacion-gemelos-1.svg" },
-  { label: "Gemelos de pie — Subida", path: "./images/elevacion-gemelos.svg" },
+  { label: "Hip thrust — Bajada", path: "./images/hip-thrust-1.svg" },
+  { label: "Hip thrust — Extensión", path: "./images/hip-thrust-2.svg" },
+  { label: "Gemelos — Estiramiento", path: "./images/elevacion-gemelos-1.svg" },
+  { label: "Gemelos — Subida", path: "./images/elevacion-gemelos.svg" },
+  { label: "Crunch en polea alta — Inicio", path: "./images/crunch-polea-1.svg" },
+  { label: "Crunch en polea alta — Flexión", path: "./images/crunch-polea-2.svg" },
+  { label: "Pallof press — Inicio", path: "./images/pallof-press-1.svg" },
+  { label: "Pallof press — Extensión", path: "./images/pallof-press-2.svg" },
+  { label: "Piernas colgado — Inicio", path: "./images/elevaciones-piernas-colgado-1.svg" },
+  { label: "Piernas colgado — Subida", path: "./images/elevaciones-piernas-colgado.jpg" },
+  { label: "Plancha abdominal — Postura", path: "./images/plancha-abdominal.jpg" },
+  { label: "Plancha abdominal — Alineación", path: "./images/plancha-abdominal-2.svg" },
   { label: "Escuadra en pared — Colocación", path: "./images/escuadra-pared-1.svg" },
   { label: "Escuadra en pared — Postura", path: "./images/escuadra-pared.jpg" },
   { label: "Apertura en V en la pared", path: "./images/apertura-v-pared.jpg" },
   { label: "Isquios con banda — Inicio", path: "./images/isquios-banda-1.svg" },
   { label: "Isquios con banda — Estiramiento", path: "./images/isquios-banda.svg" },
   { label: "Mariposa — Pecho alto", path: "./images/mariposa.svg" },
-  { label: "Mariposa — Inclinación suave", path: "./images/mariposa-2.svg" },
+  { label: "Mariposa — Inclinación", path: "./images/mariposa-2.svg" },
   { label: "Balanceos pierna — Atrás", path: "./images/balanceos-pierna-1.svg" },
-  { label: "Balanceos pierna — Patada frente", path: "./images/balanceos-pierna.svg" },
-  { label: "Piernas colgado — Inicio", path: "./images/elevaciones-piernas-colgado-1.svg" },
-  { label: "Piernas colgado — Subida", path: "./images/elevaciones-piernas-colgado.jpg" },
-  { label: "Encogimientos inversos — Inicio", path: "./images/encogimientos-inversos-1.svg" },
-  { label: "Encogimientos inversos — Enrollar", path: "./images/encogimientos-inversos.jpg" },
-  { label: "Plancha abdominal — Postura", path: "./images/plancha-abdominal.jpg" },
-  { label: "Plancha abdominal — Alineación", path: "./images/plancha-abdominal-2.svg" },
-  { label: "Pasapiernas doble — Centro", path: "./images/pasapiernas-doble-1.svg" },
-  { label: "Pasapiernas doble — Derecha", path: "./images/pasapiernas-doble.svg" },
-  { label: "Pasapiernas doble — Izquierda", path: "./images/pasapiernas-doble-3.svg" }
+  { label: "Balanceos pierna — Frente", path: "./images/balanceos-pierna.svg" }
 ];
 
 const CORE_REMINDER_TEXT =
   "El trabajo abdominal fortalece y tonifica la musculatura del core, mientras que la reducción de grasa general y la definición dependen de la constancia en el déficit calórico.";
 
+const BETWEEN_EXERCISES_REST_TEXT =
+  "Descanso entre ejercicios: 2–3 minutos (o el tiempo necesario para cambiar y preparar la siguiente máquina).";
+
 const DEFAULT_ROUTINE = {
-  version: 3,
+  version: 4,
   days: [
     {
       id: "lunes",
-      dayIndex: 1, // Date.getDay(): 1 = Lunes
+      dayIndex: 1,
       shortName: "Lun",
       name: "Lunes",
-      title: "Torso + Abdomen bajo",
-      subtitle: "Pecho, Espalda, Hombros, Brazos y Core",
+      title: "Torso A (Pecho Día 1 + Abdomen)",
+      subtitle: "Pecho, Espalda, Hombros, Bíceps y Abdomen en polea",
       type: "strength",
       hasCore: true,
       isRestDay: false,
@@ -86,103 +96,110 @@ const DEFAULT_ROUTINE = {
           muscleGroup: "pecho",
           images: [
             { src: "./images/press-banca-barra-1.svg", caption: "1. Bajada controlada (codos ~45°)" },
-            { src: "./images/press-banca-barra.jpg", caption: "2. Empuje arriba sin llegar al fallo" }
+            { src: "./images/press-banca-barra.jpg", caption: "2. Empuje firme arriba" }
           ],
-          setsReps: "1 calent. (42 kg × 10) + 2 efectivas (8-10 reps)",
-          weight: "42 kg / 52 kg",
-          restLabel: "90-120s",
-          restSeconds: 105,
-          notes: "Codos a ~45° para proteger el hombro, sin ir al fallo.",
+          setsReps: "4 series × 6-8 reps",
+          weight: "",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: escápulas retraídas y codos a ~45° para proteger el hombro.",
           sessionNote: ""
         },
         {
           id: "lun-2",
-          name: "Remo con barra inclinado",
-          muscleGroup: "espalda",
+          name: "Press inclinado con mancuernas",
+          muscleGroup: "pecho",
           images: [
-            { src: "./images/remo-barra-1.svg", caption: "1. Inicio: espalda neutra, brazos estirados" },
-            { src: "./images/remo-barra.jpg", caption: "2. Tirón hacia el abdomen bajo" }
+            { src: "./images/press-banca-mancuernas-1.svg", caption: "1. Bajada controlada hacia pecho alto" },
+            { src: "./images/press-banca-mancuernas.jpg", caption: "2. Empuje convergente arriba" }
           ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "42-45 kg",
-          restLabel: "90s",
+          setsReps: "3 series × 8-10 reps",
+          weight: "",
+          restType: "secondary",
+          restLabel: "90 seg",
           restSeconds: 90,
-          notes: "Espalda neutra y peso controlado para cuidar la zona lumbar.",
+          notes: "Banco a 30° aprox. Controla la bajada 2 segundos.",
           sessionNote: ""
         },
         {
           id: "lun-3",
-          name: "Flexiones con pies elevados",
-          muscleGroup: "pecho",
+          name: "Jalón al pecho en polea",
+          muscleGroup: "espalda",
           images: [
-            { src: "./images/flexiones-pies-elevados-1.svg", caption: "1. Inicio en plancha recta elevada" },
-            { src: "./images/flexiones-pies-elevados.jpg", caption: "2. Bajada controlada cuidando hombro" }
+            { src: "./images/jalon-pecho-1.svg", caption: "1. Estiramiento arriba sin soltar escápulas" },
+            { src: "./images/jalon-pecho-2.svg", caption: "2. Tirón hacia la parte alta del pecho" }
           ],
-          setsReps: "3 series × 10-15 reps",
-          weight: "Peso corporal",
-          restLabel: "60-90s",
-          restSeconds: 75,
-          notes: "Cortar la serie si aparece molestia en la parte posterior del hombro.",
+          setsReps: "4 series × 8-10 reps",
+          weight: "",
+          restType: "secondary",
+          restLabel: "90 seg",
+          restSeconds: 90,
+          notes: "Agarre prono algo más ancho que hombros; saca pecho al bajar la barra.",
           sessionNote: ""
         },
         {
           id: "lun-4",
-          name: "Elevaciones laterales con mancuernas",
+          name: "Remo en polea baja (Gironda) o máquina",
+          muscleGroup: "espalda",
+          images: [
+            { src: "./images/remo-polea-1.svg", caption: "1. Brazos extendidos con espalda neutra" },
+            { src: "./images/remo-polea-2.svg", caption: "2. Tirón al abdomen juntando escápulas" }
+          ],
+          setsReps: "3 series × 10-12 reps",
+          weight: "",
+          restType: "secondary",
+          restLabel: "90 seg",
+          restSeconds: 90,
+          notes: "Evita balancear el tronco; lleva los codos atrás pegados al cuerpo.",
+          sessionNote: ""
+        },
+        {
+          id: "lun-5",
+          name: "Elevaciones laterales con mancuernas o polea",
           muscleGroup: "hombros",
           images: [
             { src: "./images/elevaciones-laterales-1.svg", caption: "1. Inicio: brazos abajo a los lados" },
             { src: "./images/elevaciones-laterales.svg", caption: "2. Subida a altura de hombro (~30° delante)" }
           ],
           setsReps: "3 series × 12-15 reps",
-          weight: "6 kg",
-          restLabel: "60s",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Brazos ligeramente adelantados (~30°).",
-          sessionNote: ""
-        },
-        {
-          id: "lun-5",
-          name: "Curl de bíceps con barra",
-          muscleGroup: "biceps",
-          images: [
-            { src: "./images/curl-biceps-barra-1.svg", caption: "1. Inicio: brazos extendidos sin balanceo" },
-            { src: "./images/curl-biceps-barra.jpg", caption: "2. Subida limpia contrayendo bíceps" }
-          ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "25 kg",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Técnica limpia sin balanceos ni tirones lumbares.",
+          notes: "Brazos ligeramente adelantados (~30°) sin encoger trapecios.",
           sessionNote: ""
         },
         {
           id: "lun-6",
-          name: "Extensión de tríceps por encima de la cabeza con mancuerna",
-          muscleGroup: "triceps",
+          name: "Curl de bíceps con barra Z o mancuernas",
+          muscleGroup: "biceps",
           images: [
-            { src: "./images/extension-triceps-cabeza.svg", caption: "1. Bajada controlada detrás de la cabeza" },
-            { src: "./images/extension-triceps-cabeza-2.svg", caption: "2. Extensión completa hacia arriba" }
+            { src: "./images/curl-biceps-barra-1.svg", caption: "1. Brazos extendidos sin balanceo" },
+            { src: "./images/curl-biceps-barra.jpg", caption: "2. Subida limpia contrayendo bíceps" }
           ],
           setsReps: "3 series × 10-12 reps",
           weight: "",
-          restLabel: "60s",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Alternativa: press francés con mancuernas tumbado si tira del hombro o limita la movilidad.",
+          notes: "Codos pegados a los costados, bajada controlada.",
           sessionNote: ""
         },
         {
           id: "lun-7",
-          name: "Elevaciones de piernas colgado (Hanging Leg Raises)",
+          name: "Abdomen — Crunch en polea alta",
           muscleGroup: "core",
           images: [
-            { src: "./images/elevaciones-piernas-colgado-1.svg", caption: "1. Colgado estable sin balanceo" },
-            { src: "./images/elevaciones-piernas-colgado.jpg", caption: "2. Subir piernas/rodillas enrollando pelvis" }
+            { src: "./images/crunch-polea-1.svg", caption: "1. De rodillas sujetando la cuerda junto a la cabeza" },
+            { src: "./images/crunch-polea-2.svg", caption: "2. Flexionar la columna enrollando costillas hacia pelvis" }
           ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "Peso corporal",
-          restLabel: "60s",
+          setsReps: "3 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Buscar enrollar la pelvis; si la elasticidad limita subirlas rectas, flexionar rodillas hacia el pecho controlando el balanceo.",
+          notes: "Flexiona la columna dorsal, no bajes solo doblando la cadera.",
           sessionNote: ""
         }
       ]
@@ -192,100 +209,90 @@ const DEFAULT_ROUTINE = {
       dayIndex: 2,
       shortName: "Mar",
       name: "Martes",
-      title: "Pierna + Core (Abdomen bajo)",
-      subtitle: "Tren inferior controlado y abdomen",
+      title: "Pierna A (Énfasis Cuádriceps)",
+      subtitle: "Prensa/Hack, zancadas, aislamiento y gemelos",
       type: "strength",
-      hasCore: true,
+      hasCore: false,
       isRestDay: false,
       exercises: [
         {
           id: "mar-1",
-          name: "Sentadilla con barra",
+          name: "Prensa de piernas (o Sentadilla Hack)",
           muscleGroup: "pierna",
           images: [
-            { src: "./images/sentadilla-barra-1.svg", caption: "1. Inicio de pie con espalda neutra" },
-            { src: "./images/sentadilla-barra.jpg", caption: "2. Bajada hasta rango cómodo sin redondear" }
+            { src: "./images/prensa-piernas-1.svg", caption: "1. Bajada profunda sin despegar el sacro" },
+            { src: "./images/prensa-piernas-2.svg", caption: "2. Empuje firme sin bloquear rodillas" }
           ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "~30 kg",
-          restLabel: "90-120s",
-          restSeconds: 105,
-          notes: "Limitar el rango de movimiento a lo que permita la flexibilidad actual sin redondear la zona lumbar.",
+          setsReps: "4 series × 8-10 reps",
+          weight: "",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: pies a anchura de hombros, baja hasta donde no se despegue el lumbar.",
           sessionNote: ""
         },
         {
           id: "mar-2",
-          name: "Peso muerto rumano",
+          name: "Zancadas con mancuernas (o Sentadilla Búlgara)",
           muscleGroup: "pierna",
           images: [
-            { src: "./images/peso-muerto-rumano-1.svg", caption: "1. De pie: barra pegada, rodillas suaves" },
-            { src: "./images/peso-muerto-rumano.jpg", caption: "2. Cadera atrás hasta notar isquios y subir" }
+            { src: "./images/sentadilla-bulgara-1.svg", caption: "1. Posición estable con tronco firme" },
+            { src: "./images/sentadilla-bulgara.svg", caption: "2. Descenso vertical controlado y empuje" }
           ],
-          setsReps: "3 series × 10-12 reps",
+          setsReps: "3 series × 10 reps por pierna",
           weight: "",
-          restLabel: "90-120s",
-          restSeconds: 105,
-          notes: "Subir al notar el estiramiento en los isquiotibiales sin forzar recorrido extra por falta de elasticidad.",
+          restType: "secondary",
+          restLabel: "90 seg",
+          restSeconds: 90,
+          notes: "Controla la estabilidad de la rodilla delantera y empuja con el talón/medio pie.",
           sessionNote: ""
         },
         {
           id: "mar-3",
-          name: "Sentadilla búlgara",
+          name: "Extensión de cuádriceps en máquina",
           muscleGroup: "pierna",
           images: [
-            { src: "./images/sentadilla-bulgara-1.svg", caption: "1. Empeine atrás apoyado, tronco estable" },
-            { src: "./images/sentadilla-bulgara.svg", caption: "2. Descenso controlado y subida firme" }
+            { src: "./images/extension-cuadriceps-1.svg", caption: "1. Rodilla alineada con el eje de la máquina" },
+            { src: "./images/extension-cuadriceps-2.svg", caption: "2. Extensión completa apretando cuádriceps 1s" }
           ],
-          setsReps: "2 series × 8-10 reps / pierna",
-          weight: "Peso corporal",
-          restLabel: "60-90s",
-          restSeconds: 75,
-          notes: "Descanso 60-90s entre piernas. Controlar el descenso; adaptable a peso corporal.",
+          setsReps: "3 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
+          restSeconds: 60,
+          notes: "Pausa breve arriba contrayendo y bajada lenta.",
           sessionNote: ""
         },
         {
           id: "mar-4",
-          name: "Elevación de gemelos de pie",
-          muscleGroup: "gemelos",
+          name: "Curl femoral sentado o tumbado",
+          muscleGroup: "pierna",
           images: [
-            { src: "./images/elevacion-gemelos-1.svg", caption: "1. Bajada lenta estirando el gemelo" },
-            { src: "./images/elevacion-gemelos.svg", caption: "2. Subida arriba con pausa breve apretando" }
+            { src: "./images/curl-femoral-1.svg", caption: "1. Pierna extendida manteniendo cadera fija" },
+            { src: "./images/curl-femoral-2.svg", caption: "2. Flexión potente llevando talones atrás" }
           ],
-          setsReps: "3 series × 15-20 reps",
+          setsReps: "3 series × 10-12 reps",
           weight: "",
-          restLabel: "60s",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Pausa breve arriba apretando y bajada lenta.",
+          notes: "Evita levantar la cadera del asiento/banco durante la flexión.",
           sessionNote: ""
         },
         {
           id: "mar-5",
-          name: "Encogimientos inversos (Reverse Crunches)",
-          muscleGroup: "core",
+          name: "Elevación de gemelos en máquina o prensa",
+          muscleGroup: "gemelos",
           images: [
-            { src: "./images/encogimientos-inversos-1.svg", caption: "1. Inicio: rodillas flexionadas con control" },
-            { src: "./images/encogimientos-inversos.jpg", caption: "2. Enrollar pelvis despegando cadera" }
+            { src: "./images/elevacion-gemelos-1.svg", caption: "1. Estiramiento completo abajo 1-2s" },
+            { src: "./images/elevacion-gemelos.svg", caption: "2. Subida máxima apretando arriba" }
           ],
-          setsReps: "3 series × 12-15 reps",
-          weight: "Peso corporal",
-          restLabel: "60s",
+          setsReps: "4 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Enrollar la pelvis despegando ligeramente la cadera y bajar sin dejar caer las piernas de golpe.",
-          sessionNote: ""
-        },
-        {
-          id: "mar-6",
-          name: "Elevaciones de piernas colgado (Hanging Leg Raises)",
-          muscleGroup: "core",
-          images: [
-            { src: "./images/elevaciones-piernas-colgado-1.svg", caption: "1. Colgado estable sin balanceo" },
-            { src: "./images/elevaciones-piernas-colgado.jpg", caption: "2. Subida controlada (o rodillas flexionadas)" }
-          ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "Peso corporal",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Adaptable a rodillas flexionadas según elasticidad.",
+          notes: "Sin rebotes: pausa 1s abajo en estiramiento y 1s arriba.",
           sessionNote: ""
         }
       ]
@@ -295,14 +302,62 @@ const DEFAULT_ROUTINE = {
       dayIndex: 3,
       shortName: "Mié",
       name: "Miércoles",
-      title: "Descanso activo (Movilidad + Abdomen suave)",
-      subtitle: "Elasticidad para patadas altas y activación suave",
+      title: "Abdomen + Elasticidad",
+      subtitle: "Bloque de abdomen intenso + elasticidad de tren inferior",
       type: "mobility",
       hasCore: true,
       isRestDay: false,
       exercises: [
         {
           id: "mie-1",
+          name: "Elevaciones de piernas colgado (barra o paralelas)",
+          muscleGroup: "core",
+          images: [
+            { src: "./images/elevaciones-piernas-colgado-1.svg", caption: "1. Posición estable sin balanceo" },
+            { src: "./images/elevaciones-piernas-colgado.jpg", caption: "2. Subir piernas/rodillas enrollando pelvis" }
+          ],
+          setsReps: "4 series × 10-15 reps",
+          weight: "Peso corporal",
+          restType: "isolation",
+          restLabel: "60 seg",
+          restSeconds: 60,
+          notes: "Enrolla la pelvis al subir; si hace falta, flexiona rodillas hacia el pecho sin balanceo.",
+          sessionNote: ""
+        },
+        {
+          id: "mie-2",
+          name: "Plancha abdominal isométrica",
+          muscleGroup: "core",
+          images: [
+            { src: "./images/plancha-abdominal.jpg", caption: "1. Apoyo en antebrazos y activación del core" },
+            { src: "./images/plancha-abdominal-2.svg", caption: "2. Línea recta apretando glúteos y abdomen" }
+          ],
+          setsReps: "3 series × 45-60 seg",
+          weight: "Peso corporal",
+          restType: "isolation",
+          restLabel: "60 seg",
+          restSeconds: 60,
+          notes: "Retroversión pélvica ligera y glúteos activos; no hundas la zona lumbar.",
+          sessionNote: ""
+        },
+        {
+          id: "mie-3",
+          name: "Pallof press en polea (o giros rusos)",
+          muscleGroup: "core",
+          images: [
+            { src: "./images/pallof-press-1.svg", caption: "1. De lado a la polea, manos al centro del pecho" },
+            { src: "./images/pallof-press-2.svg", caption: "2. Empujar al frente resistiendo la rotación" }
+          ],
+          setsReps: "3 series × 12 reps por lado",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
+          restSeconds: 60,
+          notes: "Mantén hombros y cadera cuadrados sin dejarte girar por la polea.",
+          sessionNote: ""
+        },
+        {
+          id: "mie-4",
           name: "Escuadra en pared",
           muscleGroup: "movilidad",
           images: [
@@ -317,7 +372,7 @@ const DEFAULT_ROUTINE = {
           sessionNote: ""
         },
         {
-          id: "mie-2",
+          id: "mie-5",
           name: "Apertura en V en la pared",
           muscleGroup: "movilidad",
           images: [
@@ -332,7 +387,7 @@ const DEFAULT_ROUTINE = {
           sessionNote: ""
         },
         {
-          id: "mie-3",
+          id: "mie-6",
           name: "Isquios tumbado con banda elástica",
           muscleGroup: "movilidad",
           images: [
@@ -347,7 +402,7 @@ const DEFAULT_ROUTINE = {
           sessionNote: ""
         },
         {
-          id: "mie-4",
+          id: "mie-7",
           name: "Estiramiento de Mariposa",
           muscleGroup: "movilidad",
           images: [
@@ -362,7 +417,7 @@ const DEFAULT_ROUTINE = {
           sessionNote: ""
         },
         {
-          id: "mie-5",
+          id: "mie-8",
           name: "Balanceos dinámicos de pierna",
           muscleGroup: "movilidad",
           images: [
@@ -375,21 +430,6 @@ const DEFAULT_ROUTINE = {
           restSeconds: 45,
           notes: "Empezar bajo y subir rango gradualmente para lubricar la cadera.",
           sessionNote: ""
-        },
-        {
-          id: "mie-6",
-          name: "Plancha abdominal (activación suave)",
-          muscleGroup: "core",
-          images: [
-            { src: "./images/plancha-abdominal.jpg", caption: "1. Apoyo en antebrazos y activación core" },
-            { src: "./images/plancha-abdominal-2.svg", caption: "2. Línea recta sin hundir zona lumbar" }
-          ],
-          setsReps: "2 series × 30-40s",
-          weight: "Peso corporal",
-          restLabel: "45s",
-          restSeconds: 45,
-          notes: "Línea recta sin hundir la zona lumbar.",
-          sessionNote: ""
         }
       ]
     },
@@ -398,131 +438,106 @@ const DEFAULT_ROUTINE = {
       dayIndex: 4,
       shortName: "Jue",
       name: "Jueves",
-      title: "Torso + Hombros + Abdomen",
-      subtitle: "Trabajo con mancuernas, hombro posterior y abdomen",
+      title: "Torso B (Pecho Día 2)",
+      subtitle: "Press convergente, aperturas, remo, jalón estrecho y tríceps",
       type: "strength",
-      hasCore: true,
+      hasCore: false,
       isRestDay: false,
       exercises: [
         {
           id: "jue-1",
-          name: "Press banca con mancuernas",
+          name: "Press de pecho en máquina convergente (o mancuernas plano)",
           muscleGroup: "pecho",
           images: [
-            { src: "./images/press-banca-mancuernas-1.svg", caption: "1. Bajada controlada con codos a ~45°" },
-            { src: "./images/press-banca-mancuernas.jpg", caption: "2. Empuje firme arriba" }
+            { src: "./images/press-banca-mancuernas-1.svg", caption: "1. Bajada controlada estirando pectoral" },
+            { src: "./images/press-banca-mancuernas.jpg", caption: "2. Empuje convergente potente" }
           ],
-          setsReps: "3 series × 10-12 reps",
+          setsReps: "4 series × 8-10 reps",
           weight: "",
-          restLabel: "90-120s",
-          restSeconds: 105,
-          notes: "Codos a ~45° para cuidar el hombro.",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: ajusta el asiento para que los agarres queden a la altura media del pecho.",
           sessionNote: ""
         },
         {
           id: "jue-2",
-          name: "Remo con mancuerna a una mano",
-          muscleGroup: "espalda",
+          name: "Aperturas en máquina (Pec Deck) o cruces en polea",
+          muscleGroup: "pecho",
           images: [
-            { src: "./images/remo-mancuerna-1.svg", caption: "1. Espalda recta, brazo estirado abajo" },
-            { src: "./images/remo-mancuerna.jpg", caption: "2. Tirón llevando el codo hacia la cadera" }
+            { src: "./images/pec-deck-1.svg", caption: "1. Apertura amplia sin forzar el hombro" },
+            { src: "./images/pec-deck-2.svg", caption: "2. Cierre al frente apretando pectoral 1s" }
           ],
-          setsReps: "3 series × 15 reps / brazo",
-          weight: "~10 kg",
-          restLabel: "90s",
-          restSeconds: 90,
-          notes: "Espalda recta, codo hacia la cadera.",
+          setsReps: "3 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
+          restSeconds: 60,
+          notes: "Ligera flexión de codos constante; busca tensión continua.",
           sessionNote: ""
         },
         {
           id: "jue-3",
-          name: "Flexiones con pies elevados",
-          muscleGroup: "pecho",
+          name: "Remo con barra o máquina T",
+          muscleGroup: "espalda",
           images: [
-            { src: "./images/flexiones-pies-elevados-1.svg", caption: "1. Inicio en plancha recta elevada" },
-            { src: "./images/flexiones-pies-elevados.jpg", caption: "2. Bajada controlada cuidando hombro" }
+            { src: "./images/remo-barra-1.svg", caption: "1. Espalda neutra, brazos estirados abajo" },
+            { src: "./images/remo-barra.jpg", caption: "2. Tirón potente hacia el abdomen" }
           ],
-          setsReps: "2-3 series × 10-15 reps",
-          weight: "Peso corporal",
-          restLabel: "60-90s",
-          restSeconds: 75,
-          notes: "Detener ante molestia posterior en el hombro.",
+          setsReps: "4 series × 8-10 reps",
+          weight: "",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: tronco estable, tira con los codos hacia atrás.",
           sessionNote: ""
         },
         {
           id: "jue-4",
-          name: "Elevaciones laterales con mancuernas",
-          muscleGroup: "hombros",
+          name: "Jalón con agarre estrecho/neutro",
+          muscleGroup: "espalda",
           images: [
-            { src: "./images/elevaciones-laterales-1.svg", caption: "1. Inicio: brazos abajo a los lados" },
-            { src: "./images/elevaciones-laterales.svg", caption: "2. Proyección lateral ~30° hacia delante" }
+            { src: "./images/jalon-pecho-1.svg", caption: "1. Estiramiento completo arriba" },
+            { src: "./images/jalon-pecho-2.svg", caption: "2. Tirón hacia el esternón con codos pegados" }
           ],
-          setsReps: "3 series × 12-15 reps",
-          weight: "6 kg",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Proyección ~30° hacia delante.",
+          setsReps: "3 series × 10-12 reps",
+          weight: "",
+          restType: "secondary",
+          restLabel: "90 seg",
+          restSeconds: 90,
+          notes: "Enfoca el tirón en dorsales bajando los hombros lejos de las orejas.",
           sessionNote: ""
         },
         {
           id: "jue-5",
-          name: "Pájaros / Rear Delt Fly",
+          name: "Pájaros en máquina o face pull en polea (hombro posterior)",
           muscleGroup: "hombros",
           images: [
-            { src: "./images/pajaros-hombro-1.svg", caption: "1. Torso inclinado, brazos colgando" },
-            { src: "./images/pajaros-hombro.svg", caption: "2. Apertura controlada con peso muy ligero" }
+            { src: "./images/pajaros-hombro-1.svg", caption: "1. Inicio controlado con brazos al frente" },
+            { src: "./images/pajaros-hombro.svg", caption: "2. Apertura hacia atrás activando deltoides posterior" }
           ],
-          setsReps: "2-3 series × 12-15 reps",
-          weight: "Muy ligero",
-          restLabel: "60s",
+          setsReps: "3 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Peso muy ligero; omitir o detener si molesta la zona posterior del hombro.",
+          notes: "Peso moderado/ligero sin tirar con el trapecio superior.",
           sessionNote: ""
         },
         {
           id: "jue-6",
-          name: "Curl martillo con mancuernas",
-          muscleGroup: "biceps",
-          images: [
-            { src: "./images/curl-martillo-1.svg", caption: "1. Brazos abajo con agarre neutro" },
-            { src: "./images/curl-martillo.svg", caption: "2. Subida limpia sin balanceo" }
-          ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "12 kg",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Agarre neutro y sin balanceo.",
-          sessionNote: ""
-        },
-        {
-          id: "jue-7",
-          name: "Extensión de tríceps por encima de la cabeza",
+          name: "Extensión de tríceps en polea con cuerda",
           muscleGroup: "triceps",
           images: [
-            { src: "./images/extension-triceps-cabeza.svg", caption: "1. Bajada controlada detrás de la cabeza" },
-            { src: "./images/extension-triceps-cabeza-2.svg", caption: "2. Extensión completa hacia arriba" }
+            { src: "./images/triceps-polea-1.svg", caption: "1. Codos fijos a los costados (~90°)" },
+            { src: "./images/triceps-polea-2.svg", caption: "2. Extensión total abriendo puntas de la cuerda abajo" }
           ],
           setsReps: "3 series × 10-12 reps",
           weight: "",
-          restLabel: "60s",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Alternativa: press francés tumbado.",
-          sessionNote: ""
-        },
-        {
-          id: "jue-8",
-          name: "Pasapiernas doble (abdomen)",
-          muscleGroup: "core",
-          images: [
-            { src: "./images/pasapiernas-doble-1.svg", caption: "1. Centro entre las pesas" },
-            { src: "./images/pasapiernas-doble.svg", caption: "2. Ambas piernas a la derecha → centro" },
-            { src: "./images/pasapiernas-doble-3.svg", caption: "3. Ambas piernas a la izquierda → centro" }
-          ],
-          setsReps: "3 series × 8-10 pasadas completas",
-          weight: "Pesas a los lados",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Sentado en el suelo con pesas a los lados: centro → ambas piernas a la derecha → centro → ambas piernas a la izquierda → centro.",
+          notes: "No muevas los codos adelante ni atrás; abre ligeramente la cuerda al final.",
           sessionNote: ""
         }
       ]
@@ -532,115 +547,106 @@ const DEFAULT_ROUTINE = {
       dayIndex: 5,
       shortName: "Vie",
       name: "Viernes",
-      title: "Torso + Abdomen bajo (opcional)",
-      subtitle: "Sesión opcional de cierre de semana",
-      type: "optional",
+      title: "Pierna B (Énfasis Femoral + Abdomen)",
+      subtitle: "Peso muerto rumano, sentadilla, curl femoral, hip thrust y abdomen",
+      type: "strength",
       hasCore: true,
       isRestDay: false,
       exercises: [
         {
           id: "vie-1",
-          name: "Press banca con mancuernas",
-          muscleGroup: "pecho",
+          name: "Peso muerto rumano con barra o mancuernas",
+          muscleGroup: "pierna",
           images: [
-            { src: "./images/press-banca-mancuernas-1.svg", caption: "1. Bajada controlada con codos a ~45°" },
-            { src: "./images/press-banca-mancuernas.jpg", caption: "2. Empuje firme arriba" }
+            { src: "./images/peso-muerto-rumano-1.svg", caption: "1. De pie, barra pegada y rodillas semidesbloqueadas" },
+            { src: "./images/peso-muerto-rumano.jpg", caption: "2. Cadera atrás hasta estirar isquios y subir firme" }
           ],
-          setsReps: "3 series × 10-12 reps",
+          setsReps: "4 series × 8-10 reps",
           weight: "",
-          restLabel: "90-120s",
-          restSeconds: 105,
-          notes: "Codos a ~45° para proteger el hombro.",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: espalda recta en todo momento; baja hasta donde permita la cadera.",
           sessionNote: ""
         },
         {
           id: "vie-2",
-          name: "Remo con mancuerna a una mano",
-          muscleGroup: "espalda",
+          name: "Sentadilla en multipower o Goblet pesada",
+          muscleGroup: "pierna",
           images: [
-            { src: "./images/remo-mancuerna-1.svg", caption: "1. Espalda recta, brazo estirado abajo" },
-            { src: "./images/remo-mancuerna.jpg", caption: "2. Tirón llevando el codo hacia la cadera" }
+            { src: "./images/sentadilla-barra-1.svg", caption: "1. Inicio estable con espalda neutra" },
+            { src: "./images/sentadilla-barra.jpg", caption: "2. Bajada profunda controlada y subida firme" }
           ],
-          setsReps: "3 series × 15 reps / brazo",
-          weight: "~10 kg",
-          restLabel: "90s",
-          restSeconds: 90,
-          notes: "Espalda recta, codo hacia la cadera.",
+          setsReps: "3 series × 8-10 reps",
+          weight: "",
+          restType: "heavy",
+          restLabel: "2-3 min",
+          restSeconds: 150,
+          notes: "Básico pesado: pies ligeramente adelantados si usas multipower para bajar cómodo.",
           sessionNote: ""
         },
         {
           id: "vie-3",
-          name: "Elevaciones laterales con mancuernas",
-          muscleGroup: "hombros",
+          name: "Curl femoral tumbado o sentado",
+          muscleGroup: "pierna",
           images: [
-            { src: "./images/elevaciones-laterales-1.svg", caption: "1. Inicio: brazos abajo a los lados" },
-            { src: "./images/elevaciones-laterales.svg", caption: "2. Proyección lateral ~30° hacia delante" }
+            { src: "./images/curl-femoral-1.svg", caption: "1. Extensión controlada manteniendo cadera pegada" },
+            { src: "./images/curl-femoral-2.svg", caption: "2. Flexión potente contrayendo femoral" }
           ],
           setsReps: "3 series × 12-15 reps",
-          weight: "6 kg",
-          restLabel: "60s",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Proyección ~30° hacia delante.",
+          notes: "Controla la fase excéntrica (bajada) en 2-3 segundos.",
           sessionNote: ""
         },
         {
           id: "vie-4",
-          name: "Pájaros / Rear Delt Fly",
-          muscleGroup: "hombros",
+          name: "Hip thrust en máquina o barra (o prensa pies altos)",
+          muscleGroup: "pierna",
           images: [
-            { src: "./images/pajaros-hombro-1.svg", caption: "1. Torso inclinado, brazos colgando" },
-            { src: "./images/pajaros-hombro.svg", caption: "2. Apertura controlada con peso muy ligero" }
+            { src: "./images/hip-thrust-1.svg", caption: "1. Bajada controlada de cadera manteniendo barbilla recogida" },
+            { src: "./images/hip-thrust-2.svg", caption: "2. Empuje de cadera arriba apretando glúteos 1s" }
           ],
-          setsReps: "2-3 series × 12-15 reps",
-          weight: "Muy ligero",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Peso muy ligero; detener si aparece molestia en la zona posterior del hombro.",
+          setsReps: "3 series × 10-12 reps",
+          weight: "",
+          restType: "secondary",
+          restLabel: "90 seg",
+          restSeconds: 90,
+          notes: "Tibia vertical en la parte alta; empuja desde los talones sin hiperextender lumbar.",
           sessionNote: ""
         },
         {
           id: "vie-5",
-          name: "Curl martillo con mancuernas",
-          muscleGroup: "biceps",
+          name: "Elevación de gemelos de pie o sentado",
+          muscleGroup: "gemelos",
           images: [
-            { src: "./images/curl-martillo-1.svg", caption: "1. Brazos abajo con agarre neutro" },
-            { src: "./images/curl-martillo.svg", caption: "2. Subida limpia sin balanceo" }
+            { src: "./images/elevacion-gemelos-1.svg", caption: "1. Bajada lenta hasta estiramiento completo" },
+            { src: "./images/elevacion-gemelos.svg", caption: "2. Subida arriba con pausa breve" }
           ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "12 kg",
-          restLabel: "60s",
+          setsReps: "4 series × 12-15 reps",
+          weight: "",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Agarre neutro y sin balanceo.",
+          notes: "Recorrido completo y controlado sin rebotes.",
           sessionNote: ""
         },
         {
           id: "vie-6",
-          name: "Extensión de tríceps por encima de la cabeza",
-          muscleGroup: "triceps",
-          images: [
-            { src: "./images/extension-triceps-cabeza.svg", caption: "1. Bajada controlada detrás de la cabeza" },
-            { src: "./images/extension-triceps-cabeza-2.svg", caption: "2. Extensión completa hacia arriba" }
-          ],
-          setsReps: "3 series × 10-12 reps",
-          weight: "",
-          restLabel: "60s",
-          restSeconds: 60,
-          notes: "Alternativa: press francés tumbado.",
-          sessionNote: ""
-        },
-        {
-          id: "vie-7",
-          name: "Encogimientos inversos (Reverse Crunches)",
+          name: "Abdomen — Elevaciones de piernas en paralelas o banco inclinado",
           muscleGroup: "core",
           images: [
-            { src: "./images/encogimientos-inversos-1.svg", caption: "1. Inicio: rodillas flexionadas con control" },
-            { src: "./images/encogimientos-inversos.jpg", caption: "2. Enrollar pelvis despegando cadera" }
+            { src: "./images/elevaciones-piernas-colgado-1.svg", caption: "1. Apoyo firme en paralelas sin balanceo" },
+            { src: "./images/elevaciones-piernas-colgado.jpg", caption: "2. Elevar piernas enrollando la pelvis" }
           ],
           setsReps: "3 series × 12-15 reps",
           weight: "Peso corporal",
-          restLabel: "60s",
+          restType: "isolation",
+          restLabel: "60 seg",
           restSeconds: 60,
-          notes: "Enrollar la pelvis despegando ligeramente la cadera y controlar la bajada.",
+          notes: "Controla la bajada para no perder tensión abdominal.",
           sessionNote: ""
         }
       ]
@@ -650,15 +656,15 @@ const DEFAULT_ROUTINE = {
       dayIndex: 6,
       shortName: "Sáb",
       name: "Sábado",
-      title: "Día libre / Recuperación",
-      subtitle: "Descanso o actividad ligera opcional",
+      title: "Día de descanso",
+      subtitle: "Recuperación muscular y articular",
       type: "rest",
       hasCore: false,
       isRestDay: true,
       restSuggestions: [
-        "Caminata suave de 30-45 min para activar circulación.",
-        "10 min de estiramientos suaves de cadera e isquiotibiales si apetece.",
-        "Priorizar hidratación, sueño y constancia nutricional."
+        "Descanso completo del entrenamiento de pesas (rutina de lunes a viernes).",
+        "Caminata suave de 30-45 min opcional para mantener actividad diaria.",
+        "Priorizar hidratación, sueño y constancia con el plan de dieta."
       ],
       exercises: []
     },
@@ -667,15 +673,15 @@ const DEFAULT_ROUTINE = {
       dayIndex: 0,
       shortName: "Dom",
       name: "Domingo",
-      title: "Día libre / Recuperación",
-      subtitle: "Descanso o actividad ligera opcional",
+      title: "Día de descanso",
+      subtitle: "Recuperación total para empezar fuerte el lunes",
       type: "rest",
       hasCore: false,
       isRestDay: true,
       restSuggestions: [
-        "Descanso completo para llegar fresco al torso del lunes.",
-        "Movilidad articular ligera de hombros y cadera si sientes rigidez.",
-        "Revisar pesos objetivo para la nueva semana."
+        "Descanso completo para llegar fresco al Torso A del lunes.",
+        "Movilidad suave de hombros o cadera si notas rigidez.",
+        "Revisar marcas objetivo en Progreso / Gráficas para la semana nueva."
       ],
       exercises: []
     }

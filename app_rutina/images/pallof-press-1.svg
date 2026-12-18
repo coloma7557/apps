@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.9"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="340" cy="422" rx="160" ry="15" fill="#0b111c" opacity="0.7"/>
+  <!-- Side cable pulley -->
+  <rect x="86" y="70" width="22" height="340" rx="6" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <circle cx="114" cy="214" r="12" fill="#64748b"/>
+  <line x1="124" y1="214" x2="334" y2="214" stroke="#94a3b8" stroke-width="4"/>
+  <!-- Standing body -->
+  <path d="M 312 268 L 298 402 L 322 402 L 340 300 L 360 300 L 378 402 L 402 402 L 388 268 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 308 148 L 392 148 L 388 272 L 312 272 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <!-- Hands holding cable at chest -->
+  <rect x="332" y="198" width="36" height="28" rx="8" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="350" cy="236" rx="26" ry="22" fill="url(#glow)"/>
+  <ellipse cx="350" cy="116" rx="22" ry="25" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 386 212 L 456 212" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <path d="M 444 202 L 460 212 L 444 222" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

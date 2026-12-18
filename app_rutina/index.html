@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -60,53 +60,141 @@
         </div>
       </div>
 
+      <!-- Navegación entre Rutina y Progreso / Gráficas -->
+      <div class="app-view-switch" role="tablist" aria-label="Secciones de la rutina">
+        <button type="button" class="view-switch-btn active" id="routineTabBtn" data-tab="routine" role="tab" aria-selected="true">
+          Rutina semanal
+        </button>
+        <button type="button" class="view-switch-btn" id="progressTabBtn" data-tab="progress" role="tab" aria-selected="false">
+          Progreso / Gráficas
+        </button>
+      </div>
+
       <!-- Selector de días de la semana -->
-      <nav class="day-nav" aria-label="Días de la semana">
+      <nav class="day-nav" id="dayNav" aria-label="Días de la semana">
         <div class="day-tabs" id="dayTabs" role="tablist"></div>
       </nav>
     </header>
 
     <!-- Contenido principal -->
     <main class="main-content">
-      <!-- Encabezado limpio del día -->
-      <section class="day-hero" id="dayHero" aria-live="polite">
-        <div class="day-hero-top">
-          <div>
-            <div class="day-badges" id="dayBadges"></div>
-            <h2 class="day-title" id="dayTitle">Lunes — Torso + Abdomen bajo</h2>
-            <p class="day-subtitle" id="daySubtitle">Pecho, Espalda, Hombros, Brazos y Core</p>
+      <div id="routineView">
+        <!-- Encabezado limpio del día -->
+        <section class="day-hero" id="dayHero" aria-live="polite">
+          <div class="day-hero-top">
+            <div>
+              <div class="day-badges" id="dayBadges"></div>
+              <h2 class="day-title" id="dayTitle">Lunes — Torso A</h2>
+              <p class="day-subtitle" id="daySubtitle">Pecho, Espalda, Hombros, Bíceps y Abdomen</p>
+            </div>
+            <div class="day-hero-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="addExerciseBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Ejercicio
+              </button>
+            </div>
           </div>
-          <div class="day-hero-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="addExerciseBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                <path d="M12 5v14M5 12h14"/>
-              </svg>
-              Ejercicio
-            </button>
-          </div>
-        </div>
 
-        <!-- Filtros rápidos del día -->
-        <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar ejercicios del día"></div>
-      </section>
+          <!-- Filtros rápidos del día -->
+          <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar ejercicios del día"></div>
+        </section>
 
-      <!-- Recordatorio de Core y Definición -->
-      <aside class="core-reminder" id="coreReminder" hidden>
-        <div class="core-reminder-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-4"/>
-            <path d="M12 8h.01"/>
+        <!-- Descanso entre ejercicios -->
+        <div class="between-rest-banner" id="betweenRestBanner" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5"/>
+            <path d="M9 2h6"/>
           </svg>
+          <span id="betweenRestText"></span>
         </div>
-        <div class="core-reminder-body">
-          <strong>Core y definición:</strong>
-          <span id="coreReminderText"></span>
-        </div>
-      </aside>
 
-      <!-- Lista de ejercicios -->
-      <section class="exercise-list" id="exerciseList" aria-label="Lista de ejercicios del día"></section>
+        <!-- Recordatorio de Core y Definición -->
+        <aside class="core-reminder" id="coreReminder" hidden>
+          <div class="core-reminder-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+          </div>
+          <div class="core-reminder-body">
+            <strong>Core y definición:</strong>
+            <span id="coreReminderText"></span>
+          </div>
+        </aside>
+
+        <!-- Lista de ejercicios -->
+        <section class="exercise-list" id="exerciseList" aria-label="Lista de ejercicios del día"></section>
+      </div>
+
+      <!-- VISTA: PROGRESO / GRÁFICAS -->
+      <section id="progressView" class="progress-view" hidden aria-label="Evolución de marcas">
+        <div class="progress-hero">
+          <span class="day-pill">Progreso de cargas</span>
+          <h2 class="day-title">Evolución de marcas</h2>
+          <p class="day-subtitle">Consulta tu mejor marca (PR), último peso y tendencia por ejercicio</p>
+        </div>
+
+        <!-- Selector de ejercicio + selector de métrica -->
+        <div class="progress-controls-card">
+          <label class="form-field">
+            <span>Ejercicio</span>
+            <select id="progressExerciseSelect"></select>
+          </label>
+          <div class="metric-toggle-group" role="group" aria-label="Métrica de la gráfica">
+            <button type="button" class="metric-toggle-btn active" id="metricWeightBtn" data-metric="weight">Peso máximo (kg)</button>
+            <button type="button" class="metric-toggle-btn" id="metricVolumeBtn" data-metric="volume">Volumen total (kg)</button>
+          </div>
+        </div>
+
+        <!-- Resumen rápido: PR, Último peso, Tendencia -->
+        <div class="progress-stats-grid" id="progressStatsGrid"></div>
+
+        <!-- Gráfica de líneas -->
+        <div class="progress-chart-card">
+          <div class="progress-chart-head">
+            <h3 id="progressChartTitle">Evolución de peso máximo</h3>
+            <span class="progress-chart-sub" id="progressChartSub">Eje X: fecha · Eje Y: kg</span>
+          </div>
+          <div id="progressChartContainer" class="progress-chart-container"></div>
+        </div>
+
+        <!-- Registrar sesión manual o desde tarjeta -->
+        <form class="progress-log-form" id="progressLogForm">
+          <h3 class="progress-section-title">Registrar sesión en el historial</h3>
+          <div class="progress-log-grid">
+            <label class="form-field">
+              <span>Peso máx. (kg) *</span>
+              <input type="number" id="logWeightInput" step="0.5" min="0" max="500" inputmode="decimal" placeholder="60" required />
+            </label>
+            <label class="form-field">
+              <span>Series *</span>
+              <input type="number" id="logSetsInput" step="1" min="1" max="20" inputmode="numeric" value="4" required />
+            </label>
+            <label class="form-field">
+              <span>Reps *</span>
+              <input type="number" id="logRepsInput" step="1" min="1" max="100" inputmode="numeric" value="8" required />
+            </label>
+            <label class="form-field">
+              <span>Fecha *</span>
+              <input type="date" id="logDateInput" required />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-log-save">Guardar marca</button>
+        </form>
+
+        <!-- Sesiones registradas del ejercicio -->
+        <div class="progress-sessions-card">
+          <div class="progress-sessions-head">
+            <h3 class="progress-section-title">Sesiones registradas</h3>
+            <span id="progressSessionsCount" class="progress-sessions-count">0 sesiones</span>
+          </div>
+          <div id="progressSessionsList" class="progress-sessions-list"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -162,10 +250,10 @@
       <div class="preset-chips">
         <button type="button" class="preset-chip" data-seconds="45">45s</button>
         <button type="button" class="preset-chip" data-seconds="60">60s</button>
-        <button type="button" class="preset-chip" data-seconds="75">75s</button>
         <button type="button" class="preset-chip" data-seconds="90">90s</button>
-        <button type="button" class="preset-chip" data-seconds="105">105s</button>
-        <button type="button" class="preset-chip" data-seconds="120">120s</button>
+        <button type="button" class="preset-chip" data-seconds="120">2 min</button>
+        <button type="button" class="preset-chip" data-seconds="150">2:30</button>
+        <button type="button" class="preset-chip" data-seconds="180">3 min</button>
       </div>
     </div>
   </section>
@@ -342,7 +430,7 @@
   <!-- Toast de avisos breves -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./data.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

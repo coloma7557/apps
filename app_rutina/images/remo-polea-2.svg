@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.95"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="422" rx="220" ry="15" fill="#0b111c" opacity="0.7"/>
+  <rect x="78" y="120" width="22" height="295" rx="6" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <circle cx="106" cy="272" r="14" fill="#64748b" stroke="#0d1522" stroke-width="3"/>
+  <line x1="118" y1="272" x2="342" y2="272" stroke="#94a3b8" stroke-width="4"/>
+  <rect x="280" y="346" width="160" height="22" rx="7" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <rect x="300" y="368" width="16" height="46" fill="#4f607a" stroke="#0d1522" stroke-width="3"/>
+  <rect x="404" y="368" width="16" height="46" fill="#4f607a" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 332 320 L 210 330 L 138 340 L 138 362 L 216 354 L 340 344 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <rect x="118" y="324" width="22" height="58" rx="6" fill="#283448" stroke="#0d1522" stroke-width="3"/>
+  <!-- Torso chest proud -->
+  <path d="M 342 200 L 388 202 L 372 344 L 324 344 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <!-- Elbow pulled back to abdomen -->
+  <path d="M 366 222 L 424 274 L 342 280 L 340 264 L 392 260 L 352 234 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="332" y="256" width="14" height="32" rx="4" fill="#64748b" stroke="#0d1522" stroke-width="2"/>
+  <ellipse cx="360" cy="256" rx="24" ry="32" fill="url(#glow)" stroke="#818cf8" stroke-width="2"/>
+  <ellipse cx="368" cy="170" rx="21" ry="24" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 348 168 C 348 148 384 146 389 166 Z" fill="#1b2434"/>
+</svg>

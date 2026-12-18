@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.9"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="424" rx="220" ry="15" fill="#0b111c" opacity="0.7"/>
+  <!-- Bench behind shoulders -->
+  <rect x="112" y="294" width="128" height="24" rx="6" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <rect x="128" y="318" width="16" height="96" fill="#4f607a"/>
+  <rect x="206" y="318" width="16" height="96" fill="#4f607a"/>
+  <!-- Hips low at bottom -->
+  <path d="M 218 286 L 320 356 L 412 308 L 434 404 L 408 404 L 392 332 L 320 384 L 210 314 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 206 278 L 308 346 L 292 374 L 194 306 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <!-- Barbell over hips -->
+  <circle cx="316" cy="348" r="24" fill="#52627a" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="356" rx="22" ry="18" fill="url(#glow)"/>
+  <ellipse cx="184" cy="264" rx="21" ry="20" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 320 316 L 320 250" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <path d="M 309 262 L 320 246 L 331 262" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

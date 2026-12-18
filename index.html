@@ -253,8 +253,8 @@
     </a>
   </main>
 
-  <script src="./app_rutina/data.js?v=2"></script>
-  <script src="./app_dieta/dietData.js?v=7"></script>
+  <script src="./app_rutina/data.js?v=5"></script>
+  <script src="./app_dieta/dietData.js?v=8"></script>
   <script>
     (() => {
       const now = new Date();
@@ -276,7 +276,7 @@
       // Resumen automático de Rutina de hoy
       try {
         let routineDays = typeof DEFAULT_ROUTINE !== "undefined" ? DEFAULT_ROUTINE.days : [];
-        const savedRutina = localStorage.getItem("rutina_semanal_state_v1");
+        const savedRutina = localStorage.getItem("rutina_semanal_state_v2");
         if (savedRutina) {
           const parsed = JSON.parse(savedRutina);
           if (parsed && Array.isArray(parsed.days) && parsed.days.length === 7) {

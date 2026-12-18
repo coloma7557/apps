@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="426" rx="180" ry="14" fill="#0b111c" opacity="0.7"/>
+  <!-- Machine backrest -->
+  <rect x="294" y="154" width="52" height="190" rx="12" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <!-- Arms open wide -->
+  <path d="M 284 188 L 154 202 L 154 226 L 284 214 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 356 188 L 486 202 L 486 226 L 356 214 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <rect x="142" y="176" width="16" height="66" rx="6" fill="#64748b" stroke="#0d1522" stroke-width="3"/>
+  <rect x="482" y="176" width="16" height="66" rx="6" fill="#64748b" stroke="#0d1522" stroke-width="3"/>
+  <!-- Torso & legs -->
+  <path d="M 284 294 L 278 408 L 302 408 L 310 318 L 330 318 L 338 408 L 362 408 L 356 294 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 282 178 L 358 178 L 354 300 L 286 300 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="214" rx="34" ry="20" fill="url(#glow)"/>
+  <ellipse cx="320" cy="144" rx="22" ry="25" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <!-- Fly arrows inward -->
+  <path d="M 164 268 Q 222 292 276 266" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <path d="M 476 268 Q 418 292 364 266" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+</svg>

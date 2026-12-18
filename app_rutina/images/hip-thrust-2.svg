@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.95"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="424" rx="220" ry="15" fill="#0b111c" opacity="0.7"/>
+  <rect x="112" y="294" width="128" height="24" rx="6" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <rect x="128" y="318" width="16" height="96" fill="#4f607a"/>
+  <rect x="206" y="318" width="16" height="96" fill="#4f607a"/>
+  <!-- Hips locked at full extension (tabletop) -->
+  <path d="M 218 276 L 414 276 L 434 404 L 408 404 L 392 302 L 218 302 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 206 270 L 320 270 L 320 304 L 206 304 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <circle cx="316" cy="274" r="24" fill="#52627a" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="320" cy="288" rx="30" ry="18" fill="url(#glow)" stroke="#34d399" stroke-width="2"/>
+  <ellipse cx="184" cy="264" rx="21" ry="20" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+</svg>

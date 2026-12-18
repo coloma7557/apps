@@ -1,10 +1,14 @@
 (() => {
-  const STORAGE_KEY = "rutina_semanal_state_v1";
+  const STORAGE_KEY = "rutina_semanal_state_v2";
+  const LEGACY_STORAGE_KEY = "rutina_semanal_state_v1";
 
   // Estado principal de la aplicación
   let state = loadState();
   let selectedDayId = getTodayDayId();
   let activeFilter = "all";
+  let activeAppTab = "routine"; // "routine" | "progress"
+  let progressMetric = "weight"; // "weight" | "volume"
+  let selectedProgressKey = "";
   let toastTimeout = null;
 
   // Estado temporal del editor de imágenes dentro del modal
@@ -38,16 +42,39 @@
     goTodayBtn: document.getElementById("goTodayBtn"),
     themeToggleBtn: document.getElementById("themeToggleBtn"),
     openSettingsBtn: document.getElementById("openSettingsBtn"),
+    routineTabBtn: document.getElementById("routineTabBtn"),
+    progressTabBtn: document.getElementById("progressTabBtn"),
+    dayNav: document.getElementById("dayNav"),
     dayTabs: document.getElementById("dayTabs"),
+    routineView: document.getElementById("routineView"),
     dayHero: document.getElementById("dayHero"),
     dayBadges: document.getElementById("dayBadges"),
     dayTitle: document.getElementById("dayTitle"),
     daySubtitle: document.getElementById("daySubtitle"),
     addExerciseBtn: document.getElementById("addExerciseBtn"),
     filterBar: document.getElementById("filterBar"),
+    betweenRestBanner: document.getElementById("betweenRestBanner"),
+    betweenRestText: document.getElementById("betweenRestText"),
     coreReminder: document.getElementById("coreReminder"),
     coreReminderText: document.getElementById("coreReminderText"),
     exerciseList: document.getElementById("exerciseList"),
+
+    // Vista Progreso / Gráficas
+    progressView: document.getElementById("progressView"),
+    progressExerciseSelect: document.getElementById("progressExerciseSelect"),
+    metricWeightBtn: document.getElementById("metricWeightBtn"),
+    metricVolumeBtn: document.getElementById("metricVolumeBtn"),
+    progressStatsGrid: document.getElementById("progressStatsGrid"),
+    progressChartTitle: document.getElementById("progressChartTitle"),
+    progressChartSub: document.getElementById("progressChartSub"),
+    progressChartContainer: document.getElementById("progressChartContainer"),
+    progressLogForm: document.getElementById("progressLogForm"),
+    logWeightInput: document.getElementById("logWeightInput"),
+    logSetsInput: document.getElementById("logSetsInput"),
+    logRepsInput: document.getElementById("logRepsInput"),
+    logDateInput: document.getElementById("logDateInput"),
+    progressSessionsCount: document.getElementById("progressSessionsCount"),
+    progressSessionsList: document.getElementById("progressSessionsList"),
 
     // Temporizador
     timerDock: document.getElementById("timerDock"),
@@ -119,51 +146,97 @@
     populateMuscleGroupSelect();
     populateImagePresetSelect();
     els.coreReminderText.textContent = CORE_REMINDER_TEXT;
+    if (els.betweenRestText && typeof BETWEEN_EXERCISES_REST_TEXT === "string") {
+      els.betweenRestText.textContent = BETWEEN_EXERCISES_REST_TEXT;
+    }
+    if (els.logDateInput) {
+      els.logDateInput.value = getLocalTodayDateStr();
+    }
     renderTodayDate();
     bindEvents();
     renderAll();
     updateTimerUI();
   }
 
+  function sanitizeSessionLogs(rawLogs) {
+    if (!Array.isArray(rawLogs)) return [];
+    return rawLogs
+      .filter(
+        (l) =>
+          l &&
+          typeof l.exerciseKey === "string" &&
+          typeof l.date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(l.date) &&
+          Number.isFinite(Number(l.weightKg)) &&
+          Number(l.weightKg) > 0
+      )
+      .map((l) => {
+        const weightKg = Math.round(Number(l.weightKg) * 100) / 100;
+        const sets = Math.max(1, Math.round(Number(l.sets) || 3));
+        const reps = Math.max(1, Math.round(Number(l.reps) || 10));
+        return {
+          id: String(l.id || `log-${l.date}-${Math.random().toString(36).slice(2, 7)}`),
+          exerciseKey: l.exerciseKey,
+          exerciseName: String(l.exerciseName || l.exerciseKey),
+          date: l.date,
+          weightKg,
+          sets,
+          reps,
+          volume: Math.round(sets * reps * weightKg)
+        };
+      });
+  }
+
   function cloneDefaultDays() {
     return JSON.parse(JSON.stringify(DEFAULT_ROUTINE.days));
   }
 
-  function createFreshState() {
+  function createFreshState(theme = "light", soundEnabled = true) {
     return {
       version: DEFAULT_ROUTINE.version,
-      theme: "light",
+      theme,
       themeMigratedV2: true,
-      soundEnabled: true,
-      days: cloneDefaultDays()
+      soundEnabled,
+      days: cloneDefaultDays(),
+      sessionLogs: []
     };
   }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createFreshState();
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) {
-        return createFreshState();
-      }
-      const needsThemeUpgrade = !parsed.themeMigratedV2;
-      const migrated = {
-        version: DEFAULT_ROUTINE.version,
-        theme: needsThemeUpgrade ? "light" : parsed.theme === "dark" ? "dark" : "light",
-        themeMigratedV2: true,
-        soundEnabled: parsed.soundEnabled !== false,
-        days: parsed.days
-      };
-      const seqUpdated = migrateExerciseSequences(migrated.days);
-      if (seqUpdated || needsThemeUpgrade) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-        } catch {
-          // Se guardará en la siguiente edición
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) {
+          return createFreshState();
         }
+        const migrated = {
+          version: DEFAULT_ROUTINE.version,
+          theme: parsed.theme === "dark" ? "dark" : "light",
+          themeMigratedV2: true,
+          soundEnabled: parsed.soundEnabled !== false,
+          days: parsed.days,
+          sessionLogs: sanitizeSessionLogs(parsed.sessionLogs)
+        };
+        migrateExerciseSequences(migrated.days);
+        return migrated;
       }
-      return migrated;
+
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        const fresh = createFreshState(
+          legacy && legacy.theme === "dark" ? "dark" : "light",
+          legacy ? legacy.soundEnabled !== false : true
+        );
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        } catch {
+          // ignore
+        }
+        return fresh;
+      }
+      return createFreshState();
     } catch {
       return createFreshState();
     }
@@ -246,10 +319,39 @@
   }
 
   function renderAll() {
+    renderAppTabVisibility();
     renderDayTabs();
     renderDayHero();
+    renderBetweenRestBanner();
     renderCoreReminder();
     renderExercises();
+    populateProgressExerciseSelect();
+    renderProgressView();
+  }
+
+  function renderAppTabVisibility() {
+    const isProgress = activeAppTab === "progress";
+    if (els.routineView) els.routineView.hidden = isProgress;
+    if (els.progressView) els.progressView.hidden = !isProgress;
+    if (els.dayNav) els.dayNav.hidden = isProgress;
+    if (els.goTodayBtn) els.goTodayBtn.hidden = isProgress;
+    if (els.timerDock) els.timerDock.hidden = isProgress;
+
+    if (els.routineTabBtn) {
+      els.routineTabBtn.classList.toggle("active", !isProgress);
+      els.routineTabBtn.setAttribute("aria-selected", String(!isProgress));
+    }
+    if (els.progressTabBtn) {
+      els.progressTabBtn.classList.toggle("active", isProgress);
+      els.progressTabBtn.setAttribute("aria-selected", String(isProgress));
+    }
+  }
+
+  function renderBetweenRestBanner() {
+    if (!els.betweenRestBanner) return;
+    const day = getSelectedDay();
+    const show = !day.isRestDay && day.exercises.length > 0 && day.type === "strength";
+    els.betweenRestBanner.hidden = !show;
   }
 
   function renderDayTabs() {
@@ -492,7 +594,7 @@
 
           <div class="exercise-meta-row">
             <span class="meta-chip">${escapeHtml(exercise.setsReps || "3 series")}</span>
-            <button type="button" class="rest-chip-btn" title="Iniciar temporizador con este descanso">
+            <button type="button" class="rest-chip-btn ${exercise.restType ? `rest-${escapeAttr(exercise.restType)}` : ""}" title="Iniciar temporizador con este descanso">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="13" r="8"/>
                 <path d="M12 9v4l2.5 1.5"/>
@@ -587,10 +689,12 @@
 
     weightInput.addEventListener("change", () => {
       const changed = recordWeightChange(exercise, weightBeforeFocus, exercise.weight);
-      if (changed) {
+      const logged = recordExerciseSessionLog(exercise, exercise.weight);
+      if (changed || logged) {
         saveState();
         historySlot.innerHTML = renderWeightHistoryHtml(exercise);
         weightBeforeFocus = (exercise.weight || "").trim();
+        renderProgressView();
         showToast("Peso guardado en tu historial");
       }
     });
@@ -852,6 +956,9 @@
         const prevWeight = (existing.weight || "").trim();
         Object.assign(existing, payload);
         recordWeightChange(existing, prevWeight, payload.weight);
+        if (prevWeight !== payload.weight.trim()) {
+          recordExerciseSessionLog(existing, payload.weight);
+        }
         delete existing.image;
       }
       showToast("Ejercicio actualizado");
@@ -1103,8 +1210,10 @@
         state = {
           version: DEFAULT_ROUTINE.version,
           theme: parsed.theme === "light" ? "light" : "dark",
+          themeMigratedV2: true,
           soundEnabled: parsed.soundEnabled !== false,
-          days: parsed.days
+          days: parsed.days,
+          sessionLogs: sanitizeSessionLogs(parsed.sessionLogs)
         };
         migrateExerciseSequences(state.days);
         saveState();
@@ -1219,6 +1328,41 @@
       }
     });
 
+    // Cambio entre pestañas Rutina / Progreso
+    if (els.routineTabBtn) {
+      els.routineTabBtn.addEventListener("click", () => {
+        activeAppTab = "routine";
+        renderAppTabVisibility();
+      });
+    }
+    if (els.progressTabBtn) {
+      els.progressTabBtn.addEventListener("click", () => {
+        activeAppTab = "progress";
+        populateProgressExerciseSelect();
+        renderProgressView();
+        renderAppTabVisibility();
+      });
+    }
+    if (els.progressExerciseSelect) {
+      els.progressExerciseSelect.addEventListener("change", () => {
+        selectedProgressKey = els.progressExerciseSelect.value;
+        prefillProgressLogForm();
+        renderProgressView();
+      });
+    }
+    [els.metricWeightBtn, els.metricVolumeBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        progressMetric = btn.dataset.metric === "volume" ? "volume" : "weight";
+        els.metricWeightBtn.classList.toggle("active", progressMetric === "weight");
+        els.metricVolumeBtn.classList.toggle("active", progressMetric === "volume");
+        renderProgressView();
+      });
+    });
+    if (els.progressLogForm) {
+      els.progressLogForm.addEventListener("submit", handleSaveProgressLog);
+    }
+
     // Ajustes y copias
     els.exportBackupBtn.addEventListener("click", exportBackupFile);
     els.copyBackupBtn.addEventListener("click", copyBackupToClipboard);
@@ -1325,6 +1469,483 @@
       exercise.weightHistory = exercise.weightHistory.slice(-5);
     }
     return true;
+  }
+
+  // --- Progreso / Gráficas de marcas ---
+  function getLocalTodayDateStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function normalizeExerciseKey(name) {
+    return String(name || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseMaxNumericWeight(weightStr) {
+    const matches = String(weightStr || "").match(/[\d.,]+/g);
+    if (!matches) return null;
+    const nums = matches
+      .map((m) => parseFloat(m.replace(",", ".")))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    return nums.length > 0 ? Math.max(...nums) : null;
+  }
+
+  function parseSetsAndReps(setsRepsStr) {
+    const text = String(setsRepsStr || "");
+    const setsMatch = text.match(/(\d+)\s*series?/i);
+    const repsMatch = text.match(/[×x]\s*(\d+)(?:\s*-\s*(\d+))?/i);
+    const sets = setsMatch ? parseInt(setsMatch[1], 10) : 3;
+    let reps = 10;
+    if (repsMatch) {
+      const low = parseInt(repsMatch[1], 10);
+      const high = repsMatch[2] ? parseInt(repsMatch[2], 10) : low;
+      reps = Math.round((low + high) / 2);
+    }
+    return { sets: Math.max(1, sets), reps: Math.max(1, reps) };
+  }
+
+  function recordExerciseSessionLog(exercise, weightStr) {
+    const weightKg = parseMaxNumericWeight(weightStr);
+    if (weightKg === null) return false;
+    if (!Array.isArray(state.sessionLogs)) state.sessionLogs = [];
+
+    const key = normalizeExerciseKey(exercise.name);
+    const today = getLocalTodayDateStr();
+    const { sets, reps } = parseSetsAndReps(exercise.setsReps);
+    const volume = Math.round(sets * reps * weightKg);
+
+    const existing = state.sessionLogs.find(
+      (l) => l.exerciseKey === key && l.date === today
+    );
+    if (existing) {
+      if (existing.weightKg === weightKg && existing.sets === sets && existing.reps === reps) {
+        return false;
+      }
+      existing.weightKg = weightKg;
+      existing.sets = sets;
+      existing.reps = reps;
+      existing.volume = volume;
+      existing.exerciseName = exercise.name;
+      return true;
+    }
+
+    state.sessionLogs.push({
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      exerciseKey: key,
+      exerciseName: exercise.name,
+      date: today,
+      weightKg,
+      sets,
+      reps,
+      volume
+    });
+    return true;
+  }
+
+  function getProgressExerciseCatalog() {
+    const byKey = new Map();
+    state.days.forEach((day) => {
+      (day.exercises || []).forEach((ex) => {
+        const key = normalizeExerciseKey(ex.name);
+        if (!key || byKey.has(key)) return;
+        const group = MUSCLE_GROUPS[ex.muscleGroup] || MUSCLE_GROUPS.pecho;
+        if (group.category === "movilidad") return;
+        byKey.set(key, {
+          key,
+          name: ex.name,
+          dayName: day.name,
+          groupLabel: group.label,
+          setsReps: ex.setsReps || "",
+          currentWeight: ex.weight || ""
+        });
+      });
+    });
+    // Also include any logged exercise key not currently in catalog
+    (state.sessionLogs || []).forEach((log) => {
+      if (!byKey.has(log.exerciseKey)) {
+        byKey.set(log.exerciseKey, {
+          key: log.exerciseKey,
+          name: log.exerciseName,
+          dayName: "Historial",
+          groupLabel: "Ejercicio",
+          setsReps: `${log.sets} series × ${log.reps} reps`,
+          currentWeight: `${log.weightKg} kg`
+        });
+      }
+    });
+    return Array.from(byKey.values());
+  }
+
+  function populateProgressExerciseSelect() {
+    if (!els.progressExerciseSelect) return;
+    const catalog = getProgressExerciseCatalog();
+    if (catalog.length === 0) {
+      els.progressExerciseSelect.innerHTML = `<option value="">Sin ejercicios</option>`;
+      selectedProgressKey = "";
+      return;
+    }
+
+    if (!selectedProgressKey || !catalog.some((c) => c.key === selectedProgressKey)) {
+      selectedProgressKey = catalog[0].key;
+    }
+
+    els.progressExerciseSelect.innerHTML = catalog
+      .map(
+        (item) =>
+          `<option value="${escapeAttr(item.key)}">${escapeHtml(item.name)} (${escapeHtml(item.dayName)})</option>`
+      )
+      .join("");
+    els.progressExerciseSelect.value = selectedProgressKey;
+    prefillProgressLogForm();
+  }
+
+  function prefillProgressLogForm() {
+    if (!els.progressLogForm) return;
+    const catalog = getProgressExerciseCatalog();
+    const item = catalog.find((c) => c.key === selectedProgressKey);
+    if (item) {
+      const { sets, reps } = parseSetsAndReps(item.setsReps);
+      els.logSetsInput.value = String(sets);
+      els.logRepsInput.value = String(reps);
+      const numW = parseMaxNumericWeight(item.currentWeight);
+      els.logWeightInput.value = numW !== null ? String(numW) : "";
+    }
+    if (!els.logDateInput.value) {
+      els.logDateInput.value = getLocalTodayDateStr();
+    }
+  }
+
+  function handleSaveProgressLog(e) {
+    e.preventDefault();
+    if (!selectedProgressKey) return;
+    const catalog = getProgressExerciseCatalog();
+    const item = catalog.find((c) => c.key === selectedProgressKey);
+    const exName = item ? item.name : selectedProgressKey;
+
+    const weightKg = parseFloat(String(els.logWeightInput.value).replace(",", "."));
+    const sets = Math.max(1, parseInt(els.logSetsInput.value, 10) || 3);
+    const reps = Math.max(1, parseInt(els.logRepsInput.value, 10) || 8);
+    const date = els.logDateInput.value;
+
+    if (!Number.isFinite(weightKg) || weightKg <= 0) {
+      showToast("Introduce un peso válido en kg");
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      showToast("Selecciona una fecha válida");
+      return;
+    }
+
+    if (!Array.isArray(state.sessionLogs)) state.sessionLogs = [];
+    const volume = Math.round(sets * reps * weightKg);
+    const cleanWeight = Math.round(weightKg * 100) / 100;
+
+    state.sessionLogs.push({
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      exerciseKey: selectedProgressKey,
+      exerciseName: exName,
+      date,
+      weightKg: cleanWeight,
+      sets,
+      reps,
+      volume
+    });
+
+    // If the session is for today (or latest), also reflect the weight on matching routine cards
+    const sorted = state.sessionLogs
+      .filter((l) => l.exerciseKey === selectedProgressKey)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const latest = sorted[sorted.length - 1];
+    if (latest && latest.date === date) {
+      state.days.forEach((d) => {
+        (d.exercises || []).forEach((ex) => {
+          if (normalizeExerciseKey(ex.name) === selectedProgressKey) {
+            const prev = (ex.weight || "").trim();
+            const nextStr = `${cleanWeight} kg`;
+            ex.weight = nextStr;
+            recordWeightChange(ex, prev, nextStr);
+          }
+        });
+      });
+    }
+
+    saveState();
+    renderExercises();
+    renderProgressView();
+    showToast(`Marca guardada: ${cleanWeight} kg (${sets}×${reps})`);
+  }
+
+  function formatDateEsShort(dateStr) {
+    const [y, m, d] = String(dateStr).split("-").map(Number);
+    return new Intl.DateTimeFormat("es-ES", {
+      day: "numeric",
+      month: "short"
+    }).format(new Date(y, (m || 1) - 1, d || 1));
+  }
+
+  function formatNumEs(num) {
+    return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(num);
+  }
+
+  function renderProgressView() {
+    if (!els.progressView || !els.progressStatsGrid) return;
+    const logs = (state.sessionLogs || [])
+      .filter((l) => l.exerciseKey === selectedProgressKey)
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    // Aggregate per date so the X axis has clean daily sessions
+    const byDate = new Map();
+    logs.forEach((l) => {
+      if (!byDate.has(l.date)) {
+        byDate.set(l.date, {
+          date: l.date,
+          maxWeight: l.weightKg,
+          totalVolume: l.volume,
+          sets: l.sets,
+          reps: l.reps
+        });
+      } else {
+        const cur = byDate.get(l.date);
+        if (l.weightKg > cur.maxWeight) cur.maxWeight = l.weightKg;
+        cur.totalVolume += l.volume;
+      }
+    });
+
+    const points = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+
+    // 1. Resumen rápido: PR, Último peso, Tendencia
+    let prText = "—";
+    let prSub = "Sin registros aún";
+    let lastText = "—";
+    let lastSub = "Registra tu primera sesión";
+    let trendText = "Sin datos";
+    let trendSub = "Necesitas al menos 2 sesiones";
+    let trendCls = "";
+
+    if (points.length > 0) {
+      const prPoint = points.reduce((best, p) => (p.maxWeight >= best.maxWeight ? p : best), points[0]);
+      prText = `${formatNumEs(prPoint.maxWeight)} kg`;
+      prSub = `Logrado el ${formatDateEsShort(prPoint.date)}`;
+
+      const lastPoint = points[points.length - 1];
+      lastText = `${formatNumEs(lastPoint.maxWeight)} kg`;
+      lastSub = `${formatDateEsShort(lastPoint.date)} · Vol: ${formatNumEs(lastPoint.totalVolume)} kg`;
+
+      if (points.length >= 2) {
+        const prevPoint = points[points.length - 2];
+        const currVal = progressMetric === "volume" ? lastPoint.totalVolume : lastPoint.maxWeight;
+        const prevVal = progressMetric === "volume" ? prevPoint.totalVolume : prevPoint.maxWeight;
+        const diff = currVal - prevVal;
+        const unit = "kg";
+        if (diff > 0) {
+          trendText = `↗ Subiendo (+${formatNumEs(diff)} ${unit})`;
+          trendSub = `Respecto a ${formatDateEsShort(prevPoint.date)}`;
+          trendCls = "trend-up";
+        } else if (diff < 0) {
+          trendText = `↘ Bajando (${formatNumEs(diff)} ${unit})`;
+          trendSub = `Respecto a ${formatDateEsShort(prevPoint.date)}`;
+          trendCls = "trend-down";
+        } else {
+          trendText = "→ Manteniendo";
+          trendSub = `Igual que el ${formatDateEsShort(prevPoint.date)}`;
+          trendCls = "trend-flat";
+        }
+      }
+    }
+
+    els.progressStatsGrid.innerHTML = `
+      <div class="prog-stat-card is-pr">
+        <span class="prog-stat-label">Mejor marca (PR)</span>
+        <strong class="prog-stat-val">${escapeHtml(prText)}</strong>
+        <span class="prog-stat-sub">${escapeHtml(prSub)}</span>
+      </div>
+      <div class="prog-stat-card">
+        <span class="prog-stat-label">Último peso</span>
+        <strong class="prog-stat-val">${escapeHtml(lastText)}</strong>
+        <span class="prog-stat-sub">${escapeHtml(lastSub)}</span>
+      </div>
+      <div class="prog-stat-card ${trendCls}">
+        <span class="prog-stat-label">Tendencia</span>
+        <strong class="prog-stat-val">${escapeHtml(trendText)}</strong>
+        <span class="prog-stat-sub">${escapeHtml(trendSub)}</span>
+      </div>
+    `;
+
+    // 2. Gráfica de líneas
+    const isVol = progressMetric === "volume";
+    els.progressChartTitle.textContent = isVol
+      ? "Evolución de volumen total (series × reps × peso)"
+      : "Evolución de peso máximo levantado";
+    els.progressChartSub.textContent = isVol
+      ? "Eje X: fecha · Eje Y: volumen (kg)"
+      : "Eje X: fecha · Eje Y: peso máximo (kg)";
+
+    renderProgressLineChart(points, progressMetric);
+
+    // 3. Lista de sesiones registradas
+    const logsDesc = [...logs].reverse();
+    els.progressSessionsCount.textContent = `${logsDesc.length} ${logsDesc.length === 1 ? "sesión" : "sesiones"}`;
+    els.progressSessionsList.innerHTML = "";
+
+    if (logsDesc.length === 0) {
+      els.progressSessionsList.innerHTML = `
+        <div class="progress-empty">Todavía no hay marcas registradas para este ejercicio. Anota el peso en tu rutina o añade una sesión arriba.</div>
+      `;
+      return;
+    }
+
+    logsDesc.forEach((log) => {
+      const row = document.createElement("div");
+      row.className = "progress-session-row";
+      row.innerHTML = `
+        <div class="prog-sess-info">
+          <div class="prog-sess-top">
+            <strong>${escapeHtml(formatNumEs(log.weightKg))} kg</strong>
+            <span class="prog-sess-badge">${log.sets} × ${log.reps} · Vol ${escapeHtml(formatNumEs(log.volume))} kg</span>
+          </div>
+          <span class="prog-sess-date">${escapeHtml(formatDateEsShort(log.date))} · ${escapeHtml(log.date)}</span>
+        </div>
+        <button type="button" class="card-tool-btn prog-sess-del" aria-label="Eliminar sesión" title="Eliminar sesión">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      `;
+      row.querySelector(".prog-sess-del").addEventListener("click", () => {
+        if (!window.confirm("¿Eliminar esta sesión registrada?")) return;
+        state.sessionLogs = state.sessionLogs.filter((x) => x.id !== log.id);
+        saveState();
+        renderProgressView();
+        showToast("Sesión eliminada");
+      });
+      els.progressSessionsList.appendChild(row);
+    });
+  }
+
+  function renderProgressLineChart(points, metric) {
+    if (!els.progressChartContainer) return;
+    if (points.length === 0) {
+      els.progressChartContainer.innerHTML = `
+        <div class="progress-empty">Registra al menos una sesión para dibujar la gráfica de evolución.</div>
+      `;
+      return;
+    }
+
+    const W = 620;
+    const H = 250;
+    const padL = 54;
+    const padR = 22;
+    const padT = 24;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const values = points.map((p) => (metric === "volume" ? p.totalVolume : p.maxWeight));
+    let minV = Math.min(...values);
+    let maxV = Math.max(...values);
+    if (maxV === minV) {
+      const pad = Math.max(2, maxV * 0.12);
+      minV = Math.max(0, minV - pad);
+      maxV = maxV + pad;
+    } else {
+      const pad = (maxV - minV) * 0.18;
+      minV = Math.max(0, minV - pad);
+      maxV = maxV + pad;
+    }
+
+    const parseTs = (d) => {
+      const [y, m, day] = d.split("-").map(Number);
+      return new Date(y, (m || 1) - 1, day || 1).getTime();
+    };
+    const minTs = parseTs(points[0].date);
+    const maxTs = parseTs(points[points.length - 1].date);
+    const spanTs = maxTs - minTs;
+
+    const xFor = (i, dateStr) => {
+      if (points.length === 1) return padL + plotW / 2;
+      if (spanTs === 0) return padL + (i / (points.length - 1)) * plotW;
+      return padL + ((parseTs(dateStr) - minTs) / spanTs) * plotW;
+    };
+    const yFor = (val) => padT + ((maxV - val) / (maxV - minV)) * plotH;
+
+    let gridHtml = "";
+    for (let i = 0; i <= 4; i++) {
+      const ratio = i / 4;
+      const y = padT + ratio * plotH;
+      const val = maxV - ratio * (maxV - minV);
+      const label = metric === "volume" ? Math.round(val) : Math.round(val * 10) / 10;
+      gridHtml += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="prog-grid-line" />
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="prog-axis-text">${escapeHtml(formatNumEs(label))}</text>
+      `;
+    }
+
+    const coords = points.map((p, idx) => {
+      const val = metric === "volume" ? p.totalVolume : p.maxWeight;
+      return {
+        x: xFor(idx, p.date),
+        y: yFor(val),
+        val,
+        date: p.date,
+        maxWeight: p.maxWeight,
+        totalVolume: p.totalVolume
+      };
+    });
+
+    const tickStep = Math.max(1, Math.ceil(coords.length / 5));
+    const xLabelsHtml = coords
+      .filter((_, idx) => idx === 0 || idx === coords.length - 1 || idx % tickStep === 0)
+      .map(
+        (c) =>
+          `<text x="${c.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" class="prog-axis-text">${escapeHtml(formatDateEsShort(c.date))}</text>`
+      )
+      .join("");
+
+    const polyPts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const areaPts =
+      coords.length >= 2
+        ? `${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${polyPts} ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`
+        : "";
+
+    const showNodeLabels = coords.length <= 8;
+    const nodesHtml = coords
+      .map(
+        (c) => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5.5" class="prog-line-dot">
+          <title>${escapeHtml(formatDateEsShort(c.date))}: ${escapeHtml(formatNumEs(c.maxWeight))} kg máx. · Vol ${escapeHtml(formatNumEs(c.totalVolume))} kg</title>
+        </circle>
+        ${
+          showNodeLabels
+            ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 11).toFixed(1)}" text-anchor="middle" class="prog-node-label">${escapeHtml(formatNumEs(c.val))}</text>`
+            : ""
+        }
+      `
+      )
+      .join("");
+
+    els.progressChartContainer.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="prog-svg-chart" role="img" aria-label="Gráfica de evolución de cargas">
+        <defs>
+          <linearGradient id="progAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${xLabelsHtml}
+        ${areaPts ? `<polygon points="${areaPts}" fill="url(#progAreaGrad)" />` : ""}
+        ${coords.length >= 2 ? `<polyline points="${polyPts}" class="prog-trend-line" />` : ""}
+        ${nodesHtml}
+      </svg>
+    `;
   }
 
   function renderWeightHistoryHtml(exercise) {

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ec4899" stop-opacity="0.95"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="426" rx="160" ry="14" fill="#0b111c" opacity="0.7"/>
+  <rect x="440" y="30" width="20" height="390" rx="6" fill="#3a4a63" stroke="#0d1522" stroke-width="3"/>
+  <line x1="440" y1="60" x2="342" y2="306" stroke="#94a3b8" stroke-width="4"/>
+  <path d="M 272 268 L 284 404 L 308 404 L 306 274 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 262 150 L 310 154 L 308 274 L 264 274 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <!-- Arm extended fully downward spreading rope -->
+  <path d="M 294 170 L 328 310 L 350 306 L 312 168 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="304" cy="204" rx="18" ry="28" fill="url(#glow)" stroke="#f472b6" stroke-width="2"/>
+  <ellipse cx="292" cy="118" rx="21" ry="24" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+</svg>

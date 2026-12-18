@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.9"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="426" rx="220" ry="14" fill="#0b111c" opacity="0.7"/>
+  <!-- Leg press rail -->
+  <line x1="280" y1="360" x2="510" y2="110" stroke="#4f607a" stroke-width="14" stroke-linecap="round"/>
+  <!-- Seat backrest -->
+  <path d="M 140 240 L 210 356 L 285 356" fill="none" stroke="#3a4a63" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sled plate (deep flexion) -->
+  <rect x="355" y="160" width="24" height="120" rx="6" transform="rotate(-35 367 220)" fill="#64748b" stroke="#0d1522" stroke-width="3"/>
+  <!-- Bent legs -->
+  <path d="M 244 334 L 306 248 L 368 214 L 380 236 L 318 274 L 266 348 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="290" cy="296" rx="26" ry="16" transform="rotate(-48 290 296)" fill="url(#glow)"/>
+  <!-- Torso -->
+  <path d="M 170 226 L 214 210 L 264 334 L 218 346 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="176" cy="196" rx="21" ry="23" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <!-- Push arrow -->
+  <path d="M 412 222 L 478 156" stroke="#38bdf8" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <path d="M 464 152 L 482 152 L 480 170" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

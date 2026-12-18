@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#1b273c"/><stop offset="100%" stop-color="#111927"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.95"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1"/></radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="422" rx="180" ry="14" fill="#0b111c" opacity="0.7"/>
+  <line x1="200" y1="20" x2="236" y2="274" stroke="#94a3b8" stroke-width="4"/>
+  <path d="M 310 326 L 348 408 L 430 408 L 430 388 L 364 388 L 342 320 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <!-- Flexed torso curling ribs to pelvis -->
+  <path d="M 244 268 C 266 238 318 242 346 324 L 302 328 C 288 288 264 282 244 268 Z" fill="#2e3d56" stroke="#0d1522" stroke-width="3"/>
+  <path d="M 262 256 L 234 274 L 246 286 L 274 268 Z" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+  <ellipse cx="294" cy="288" rx="22" ry="26" fill="url(#glow)" stroke="#fbbf24" stroke-width="2"/>
+  <ellipse cx="236" cy="242" rx="20" ry="22" fill="#e6a982" stroke="#0d1522" stroke-width="3"/>
+</svg>
