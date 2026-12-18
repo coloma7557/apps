@@ -1347,15 +1347,23 @@
     const phase = (goal && goal.phase) || "definicion";
 
     if (!thisWeek || thisWeek.count === 0 || !prevWeek || prevWeek.avgWeight === null) {
+      const hasPrev = Boolean(prevWeek && prevWeek.avgWeight !== null);
       return {
         status: "neutral",
-        badge: `${getPhaseLabel(phase)} · Semana base`,
-        title: "Registrando semana base",
-        message:
-          "Registrando semana base. A partir de la próxima semana verás las recomendaciones de ajuste.",
-        tip: ""
+        badge: hasPrev ? `${getPhaseLabel(phase)} · Esperando pesajes` : `${getPhaseLabel(phase)} · Semana base`,
+        title: hasPrev ? "Semana sin registros aún" : "Registrando semana base",
+        message: hasPrev
+          ? "Todavía no hay pesajes esta semana. Registra al menos 3 pesajes esta semana para compararla con la anterior y activar el ajuste automático."
+          : "Registrando semana base. A partir de la próxima semana verás las recomendaciones de ajuste.",
+        tip: "",
+        pendingNote: ""
       };
     }
+
+    const pendingNote =
+      thisWeek.count < 3
+        ? `Llevas ${thisWeek.count} de 3 pesajes esta semana. El ajuste automático de gramos se activará al alcanzar 3 pesajes para asegurar una media fiable.`
+        : "";
 
     const diffKg = thisWeek.avgWeight - prevWeek.avgWeight;
     const diffPct = (diffKg / prevWeek.avgWeight) * 100; // negativo = baja, positivo = sube
@@ -1369,7 +1377,8 @@
           badge: "Mantenimiento · ±0,25% semanal",
           title: "Peso estable",
           message: "Variación dentro de ±0,25% semanal. Mantén las calorías actuales de tu dieta.",
-          tip: ""
+          tip: "",
+          pendingNote
         };
       }
       if (diffPct < -0.25) {
@@ -1378,7 +1387,8 @@
           badge: "Mantenimiento · Bajada > 0,25%",
           title: "Bajada en mantenimiento",
           message: "Has bajado más de un 0,25% semanal. Sube ~100 kcal/día para mantener tu peso estable.",
-          tip: "Ejemplo: añade 20–30g de arroz/boniato/patata o suma 1–2 tortitas de maíz en la merienda."
+          tip: "Ejemplo: añade 20–30g de arroz/boniato/patata o suma 1–2 tortitas de maíz en la merienda.",
+          pendingNote
         };
       }
       return {
@@ -1386,7 +1396,8 @@
         badge: "Mantenimiento · Subida > 0,25%",
         title: "Subida en mantenimiento",
         message: "Has subido más de un 0,25% semanal. Baja ~100 kcal/día para volver al equilibrio.",
-        tip: "Ejemplo: quita 1–2 tortitas de maíz en la merienda o la onza de chocolate durante unos días."
+        tip: "Ejemplo: quita 1–2 tortitas de maíz en la merienda o la onza de chocolate durante unos días.",
+        pendingNote
       };
     }
 
@@ -1398,7 +1409,8 @@
           title: "Subida demasiado rápida",
           message:
             "Estás subiendo más de un 0,6% semanal. Recorta ~100–150 kcal/día para evitar ganar grasa de más.",
-          tip: "Ejemplo: modera ligeramente las raciones de pasta/arroz/boniato o aceites añadidos."
+          tip: "Ejemplo: modera ligeramente las raciones de pasta/arroz/boniato o aceites añadidos.",
+          pendingNote
         };
       }
       if (gainPct >= 0.2) {
@@ -1408,7 +1420,8 @@
           title: "Ritmo óptimo de volumen",
           message:
             "Subida controlada en el rango ideal (0,2% – 0,5% semanal). Mantén las calorías actuales.",
-          tip: ""
+          tip: "",
+          pendingNote
         };
       }
       return {
@@ -1417,7 +1430,8 @@
         title: "Subida lenta o estancamiento",
         message:
           "Subida menor al 0,2% semanal o bajada de peso. Sube ~150–200 kcal/día para progresar en volumen.",
-        tip: "Ejemplos: añade 30–40g de arroz/pasta/boniato en comidas o suma fruta/avena extra en la merienda."
+        tip: "Ejemplos: añade 30–40g de arroz/pasta/boniato en comidas o suma fruta/avena extra en la merienda.",
+        pendingNote
       };
     }
 
@@ -1429,7 +1443,8 @@
         title: "Pérdida demasiado rápida",
         message:
           "Estás bajando demasiado rápido (riesgo de perder masa muscular). Sube ~100–150 kcal/día.",
-        tip: "Ejemplos: añade 20–30g de arroz/boniato/patata en la comida o suma 2 tortitas de maíz en la merienda."
+        tip: "Ejemplos: añade 20–30g de arroz/boniato/patata en la comida o suma 2 tortitas de maíz en la merienda.",
+        pendingNote
       };
     }
 
@@ -1439,7 +1454,8 @@
         badge: "Definición · Pérdida 0,3% – 0,9%",
         title: "Ritmo óptimo",
         message: "Ritmo perfecto de definición. Mantén las cantidades actuales de la dieta.",
-        tip: ""
+        tip: "",
+        pendingNote
       };
     }
 
@@ -1449,7 +1465,8 @@
       title: "Estancamiento / Pérdida lenta",
       message:
         "Pérdida lenta o estancamiento. Si esto se repite 2 semanas seguidas, recorta ~100–150 kcal/día.",
-      tip: "Ejemplos: quita 1–2 tortitas de maíz de la merienda, reduce 20g de pasta/arroz/boniato en una comida o quita la onza de chocolate."
+      tip: "Ejemplos: quita 1–2 tortitas de maíz de la merienda, reduce 20g de pasta/arroz/boniato en una comida o quita la onza de chocolate.",
+      pendingNote
     };
   }
 
@@ -1603,11 +1620,21 @@
     };
 
     if (editId) {
-      const idx = state.weightLogs.findIndex((x) => x.id === editId);
-      if (idx !== -1) {
-        state.weightLogs[idx] = normalizedEntry;
+      const conflictSameDate = state.weightLogs.find((x) => x.date === date && x.id !== editId);
+      if (conflictSameDate) {
+        const ok = window.confirm(
+          `Ya tienes otro pesaje el ${formatShortDateEs(date)} (${formatWeightVal(conflictSameDate.weight, 1)} kg). ¿Quieres sobrescribirlo con ${formatWeightVal(normalizedEntry.weight, 1)} kg?`
+        );
+        if (!ok) return;
+        conflictSameDate.weight = normalizedEntry.weight;
+        state.weightLogs = state.weightLogs.filter((x) => x.id !== editId);
       } else {
-        state.weightLogs.push(normalizedEntry);
+        const idx = state.weightLogs.findIndex((x) => x.id === editId);
+        if (idx !== -1) {
+          state.weightLogs[idx] = normalizedEntry;
+        } else {
+          state.weightLogs.push(normalizedEntry);
+        }
       }
       showToast("Pesaje actualizado");
     } else {
@@ -1829,6 +1856,7 @@
       <h3 class="rec-title">${escapeHtml(rec.title)}</h3>
       <p class="rec-message">${escapeHtml(rec.message)}</p>
       ${rec.tip ? `<div class="rec-tip">${escapeHtml(rec.tip)}</div>` : ""}
+      ${rec.pendingNote ? `<div class="rec-pending-note">${escapeHtml(rec.pendingNote)}</div>` : ""}
     `;
 
     // 2b. Tarjeta de ajuste dinámico de la dieta

@@ -1010,6 +1010,7 @@
       if (newEx.muscleGroup === "core") {
         day.hasCore = true;
       }
+      recordExerciseSessionLog(newEx, payload.weight);
       showToast("Ejercicio añadido");
     }
 
@@ -1214,7 +1215,7 @@
   }
 
   function exportBackupFile() {
-    const dateStamp = new Date().toISOString().slice(0, 10);
+    const dateStamp = getLocalTodayDateStr();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1372,6 +1373,7 @@
       els.routineTabBtn.addEventListener("click", () => {
         activeAppTab = "routine";
         renderAppTabVisibility();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
     if (els.progressTabBtn) {
@@ -1380,6 +1382,7 @@
         populateProgressExerciseSelect();
         renderProgressView();
         renderAppTabVisibility();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
     if (els.progressExerciseSelect) {

@@ -1899,12 +1899,18 @@ button {
   line-height: 1.45;
 }
 
-.rec-tip {
+.rec-tip,
+.rec-pending-note {
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.42;
+}
+
+.rec-pending-note {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--text-soft);
 }
 
 .weight-rec-card.status-neutral {
