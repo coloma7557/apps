@@ -135,6 +135,23 @@
     importFileInput: document.getElementById("importFileInput"),
     restoreDefaultsBtn: document.getElementById("restoreDefaultsBtn"),
 
+    // Modal temporizador guiado (Elasticidad)
+    guidedTimerBackdrop: document.getElementById("guidedTimerBackdrop"),
+    closeGuidedModalBtn: document.getElementById("closeGuidedModalBtn"),
+    guidedTimerTitle: document.getElementById("guidedTimerTitle"),
+    guidedPhaseCard: document.getElementById("guidedPhaseCard"),
+    guidedPhaseLabel: document.getElementById("guidedPhaseLabel"),
+    guidedRoundLabel: document.getElementById("guidedRoundLabel"),
+    guidedTimeDisplay: document.getElementById("guidedTimeDisplay"),
+    guidedProgressFill: document.getElementById("guidedProgressFill"),
+    guidedPlayPauseBtn: document.getElementById("guidedPlayPauseBtn"),
+    guidedSkipBtn: document.getElementById("guidedSkipBtn"),
+    guidedResetBtn: document.getElementById("guidedResetBtn"),
+    guidedPresetsRow: document.getElementById("guidedPresetsRow"),
+    guidedStretchInput: document.getElementById("guidedStretchInput"),
+    guidedTransitionInput: document.getElementById("guidedTransitionInput"),
+    guidedRoundsInput: document.getElementById("guidedRoundsInput"),
+
     // Toast
     toast: document.getElementById("toast")
   };
@@ -596,6 +613,20 @@
     card.dataset.exerciseId = exercise.id;
 
     const historyHtml = renderWeightHistoryHtml(exercise);
+    const prKg = group.category !== "movilidad" ? getExercisePrKg(exercise.name) : null;
+    const prChipHtml =
+      prKg !== null
+        ? `<span class="pr-chip" title="Mejor marca histórica registrada">PR: ${escapeHtml(formatNumEs(prKg))} kg</span>`
+        : "";
+    const guidedBtnHtml =
+      group.category === "movilidad"
+        ? `<button type="button" class="guided-chip-btn" title="Abrir temporizador guiado por intervalos">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            Modo guiado
+          </button>`
+        : "";
 
     card.innerHTML = `
       <div class="exercise-card-top">
@@ -615,6 +646,8 @@
               </svg>
               Descanso ${escapeHtml(exercise.restLabel || `${exercise.restSeconds || 60}s`)}
             </button>
+            ${prChipHtml}
+            ${guidedBtnHtml}
           </div>
         </div>
 
@@ -693,6 +726,13 @@
       showToast(`Temporizador iniciado: ${formatTime(restSec)}`);
     });
 
+    const guidedBtn = card.querySelector(".guided-chip-btn");
+    if (guidedBtn) {
+      guidedBtn.addEventListener("click", () => {
+        openGuidedTimerModal(exercise);
+      });
+    }
+
     // Edición rápida de peso y nota (con historial automático al confirmar cambio)
     const weightInput = card.querySelector(".weight-input");
     const historySlot = card.querySelector(".weight-history-slot");
@@ -713,6 +753,7 @@
       if (changed || logged) {
         saveState();
         historySlot.innerHTML = renderWeightHistoryHtml(exercise);
+        updateCardPrChip(card, exercise, group.category);
         weightBeforeFocus = (exercise.weight || "").trim();
         renderProgressView();
         showToast("Peso guardado en tu historial");
@@ -732,6 +773,7 @@
         recordExerciseSessionLog(exercise, exercise.weight, { forceConfirm: true });
         saveState();
         historySlot.innerHTML = renderWeightHistoryHtml(exercise);
+        updateCardPrChip(card, exercise, group.category);
         weightBeforeFocus = (exercise.weight || "").trim();
         renderProgressView();
         showToast(`Sesión de hoy registrada (${formatNumEs(numericWeight)} kg)`);
@@ -1460,6 +1502,7 @@
         closeExerciseModal();
         closeSettingsModal();
         closeImageLightbox();
+        closeGuidedTimerModal();
       } else if (!els.imageLightboxBackdrop.hidden) {
         if (e.key === "ArrowLeft") {
           stopLightboxAutoPlay();
@@ -1471,10 +1514,48 @@
       }
     });
 
+    // Eventos del temporizador guiado (Elasticidad)
+    if (els.closeGuidedModalBtn) {
+      els.closeGuidedModalBtn.addEventListener("click", closeGuidedTimerModal);
+    }
+    if (els.guidedTimerBackdrop) {
+      els.guidedTimerBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.guidedTimerBackdrop) closeGuidedTimerModal();
+      });
+    }
+    if (els.guidedPlayPauseBtn) {
+      els.guidedPlayPauseBtn.addEventListener("click", () => {
+        if (guided.running) {
+          pauseGuidedTimer();
+        } else {
+          startGuidedTimer();
+        }
+      });
+    }
+    if (els.guidedSkipBtn) {
+      els.guidedSkipBtn.addEventListener("click", skipGuidedPhase);
+    }
+    if (els.guidedResetBtn) {
+      els.guidedResetBtn.addEventListener("click", resetGuidedTimer);
+    }
+    if (els.guidedPresetsRow) {
+      els.guidedPresetsRow.querySelectorAll(".guided-preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          els.guidedStretchInput.value = chip.dataset.sec || "45";
+          syncGuidedConfigFromInputs();
+        });
+      });
+    }
+    [els.guidedStretchInput, els.guidedTransitionInput, els.guidedRoundsInput].forEach((inp) => {
+      if (!inp) return;
+      inp.addEventListener("change", syncGuidedConfigFromInputs);
+    });
+
     // Sincronizar temporizador al volver a la pestaña en iPhone
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && timer.running) {
-        tickTimer();
+      if (!document.hidden) {
+        if (timer.running) tickTimer();
+        if (guided.running) tickGuidedTimer();
       }
     });
   }
@@ -1514,6 +1595,297 @@
   }
 
   // --- Progreso / Gráficas de marcas ---
+  function getExercisePrKg(exerciseName) {
+    const key = normalizeExerciseKey(exerciseName);
+    if (!key || !Array.isArray(state.sessionLogs)) return null;
+    let maxKg = null;
+    state.sessionLogs.forEach((l) => {
+      if (l.exerciseKey === key && Number.isFinite(l.weightKg)) {
+        if (maxKg === null || l.weightKg > maxKg) maxKg = l.weightKg;
+      }
+    });
+    return maxKg;
+  }
+
+  function updateCardPrChip(card, exercise, category) {
+    if (!card || category === "movilidad") return;
+    const metaRow = card.querySelector(".exercise-meta-row");
+    if (!metaRow) return;
+    const prKg = getExercisePrKg(exercise.name);
+    let chip = metaRow.querySelector(".pr-chip");
+    if (prKg === null) {
+      if (chip) chip.remove();
+      return;
+    }
+    if (!chip) {
+      chip = document.createElement("span");
+      chip.className = "pr-chip";
+      chip.title = "Mejor marca histórica registrada";
+      metaRow.appendChild(chip);
+    }
+    chip.textContent = `PR: ${formatNumEs(prKg)} kg`;
+  }
+
+  // --- Temporizador guiado por intervalos (Elasticidad) ---
+  const guided = {
+    stretchSec: 45,
+    transitionSec: 10,
+    totalRounds: 3,
+    round: 1,
+    phase: "stretch", // "stretch" | "transition" | "done"
+    totalPhaseSeconds: 45,
+    remainingSeconds: 45,
+    running: false,
+    endTimeMs: null,
+    intervalId: null
+  };
+
+  function inferGuidedDefaults(exercise) {
+    const text = String(exercise.setsReps || "");
+    const setsMatch = text.match(/(\d+)\s*series?/i);
+    let rounds = setsMatch ? parseInt(setsMatch[1], 10) : 3;
+    if (/\/\s*pierna|por\s+pierna|por\s+lado/i.test(text)) {
+      rounds = Math.min(12, Math.max(2, rounds * 2));
+    }
+    const secMatch = text.match(/(\d+)(?:\s*-\s*(\d+))?\s*s\b/i);
+    let stretchSec = 45;
+    if (secMatch) {
+      const low = parseInt(secMatch[1], 10);
+      stretchSec = low >= 30 ? low : 45;
+    }
+    return {
+      stretchSec: Math.max(5, Math.min(300, stretchSec)),
+      transitionSec: 10,
+      rounds: Math.max(1, Math.min(20, rounds))
+    };
+  }
+
+  function openGuidedTimerModal(exercise) {
+    if (!els.guidedTimerBackdrop) return;
+    stopGuidedInterval();
+    const defs = inferGuidedDefaults(exercise);
+    guided.stretchSec = defs.stretchSec;
+    guided.transitionSec = defs.transitionSec;
+    guided.totalRounds = defs.rounds;
+
+    els.guidedTimerTitle.textContent = exercise.name;
+    els.guidedStretchInput.value = String(defs.stretchSec);
+    els.guidedTransitionInput.value = String(defs.transitionSec);
+    els.guidedRoundsInput.value = String(defs.rounds);
+
+    resetGuidedTimer();
+    els.guidedTimerBackdrop.hidden = false;
+  }
+
+  function closeGuidedTimerModal() {
+    if (!els.guidedTimerBackdrop) return;
+    pauseGuidedTimer();
+    els.guidedTimerBackdrop.hidden = true;
+  }
+
+  function syncGuidedConfigFromInputs() {
+    guided.stretchSec = Math.max(5, Math.min(300, parseInt(els.guidedStretchInput.value, 10) || 45));
+    guided.transitionSec = Math.max(0, Math.min(120, parseInt(els.guidedTransitionInput.value, 10) || 0));
+    guided.totalRounds = Math.max(1, Math.min(20, parseInt(els.guidedRoundsInput.value, 10) || 3));
+    els.guidedStretchInput.value = String(guided.stretchSec);
+    els.guidedTransitionInput.value = String(guided.transitionSec);
+    els.guidedRoundsInput.value = String(guided.totalRounds);
+    if (!guided.running) {
+      resetGuidedTimer();
+    } else {
+      updateGuidedUI();
+    }
+  }
+
+  function resetGuidedTimer() {
+    stopGuidedInterval();
+    guided.running = false;
+    guided.phase = "stretch";
+    guided.round = 1;
+    guided.totalPhaseSeconds = guided.stretchSec;
+    guided.remainingSeconds = guided.stretchSec;
+    guided.endTimeMs = null;
+    updateGuidedUI();
+  }
+
+  function startGuidedTimer() {
+    if (guided.phase === "done") {
+      resetGuidedTimer();
+    }
+    unlockAudioContext();
+    guided.running = true;
+    guided.endTimeMs = Date.now() + guided.remainingSeconds * 1000;
+    stopGuidedInterval();
+    guided.intervalId = window.setInterval(tickGuidedTimer, 200);
+    updateGuidedUI();
+  }
+
+  function pauseGuidedTimer() {
+    if (!guided.running) return;
+    const leftMs = Math.max(0, guided.endTimeMs - Date.now());
+    guided.remainingSeconds = Math.ceil(leftMs / 1000);
+    guided.running = false;
+    stopGuidedInterval();
+    updateGuidedUI();
+  }
+
+  function stopGuidedInterval() {
+    if (guided.intervalId !== null) {
+      clearInterval(guided.intervalId);
+      guided.intervalId = null;
+    }
+  }
+
+  function advanceGuidedPhase(fromUserSkip = false) {
+    if (guided.phase === "stretch") {
+      if (guided.round >= guided.totalRounds) {
+        guided.phase = "done";
+        guided.running = false;
+        guided.remainingSeconds = 0;
+        guided.totalPhaseSeconds = 1;
+        stopGuidedInterval();
+        updateGuidedUI();
+        if (!fromUserSkip) notifyGuidedFinished();
+        else showToast("Bloque de elasticidad completado");
+        return;
+      }
+      if (guided.transitionSec > 0) {
+        guided.phase = "transition";
+        guided.totalPhaseSeconds = guided.transitionSec;
+        guided.remainingSeconds = guided.transitionSec;
+      } else {
+        guided.round += 1;
+        guided.phase = "stretch";
+        guided.totalPhaseSeconds = guided.stretchSec;
+        guided.remainingSeconds = guided.stretchSec;
+      }
+    } else if (guided.phase === "transition") {
+      guided.round += 1;
+      guided.phase = "stretch";
+      guided.totalPhaseSeconds = guided.stretchSec;
+      guided.remainingSeconds = guided.stretchSec;
+    }
+
+    if (guided.running) {
+      guided.endTimeMs = Date.now() + guided.remainingSeconds * 1000;
+    }
+    if (!fromUserSkip) playGuidedPhaseBeep(guided.phase);
+    updateGuidedUI();
+  }
+
+  function skipGuidedPhase() {
+    if (guided.phase === "done") {
+      resetGuidedTimer();
+      return;
+    }
+    advanceGuidedPhase(true);
+  }
+
+  function tickGuidedTimer() {
+    if (!guided.running) return;
+    const leftMs = guided.endTimeMs - Date.now();
+    if (leftMs <= 0) {
+      advanceGuidedPhase(false);
+      return;
+    }
+    guided.remainingSeconds = Math.ceil(leftMs / 1000);
+    updateGuidedUI();
+  }
+
+  function playGuidedPhaseBeep(nextPhase) {
+    if (navigator.vibrate) {
+      navigator.vibrate(nextPhase === "stretch" ? [140] : [80, 60, 80]);
+    }
+    if (!state.soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(nextPhase === "stretch" ? 880 : 587.33, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.15, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    } catch {
+      // ignore
+    }
+  }
+
+  function notifyGuidedFinished() {
+    showToast("¡Estiramiento guiado completado!");
+    if (navigator.vibrate) {
+      navigator.vibrate([180, 90, 180]);
+    }
+    if (!state.soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      [659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.19);
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  function updateGuidedUI() {
+    if (!els.guidedPhaseCard) return;
+    els.guidedPhaseCard.className = `guided-phase-card phase-${guided.phase}`;
+
+    if (guided.phase === "done") {
+      els.guidedPhaseLabel.textContent = "¡Completado!";
+      els.guidedRoundLabel.textContent = `${guided.totalRounds} de ${guided.totalRounds} rondas`;
+    } else if (guided.phase === "transition") {
+      els.guidedPhaseLabel.textContent = "Cambia / Prepárate";
+      els.guidedRoundLabel.textContent = `Siguiente: Ronda ${guided.round + 1} de ${guided.totalRounds}`;
+    } else {
+      els.guidedPhaseLabel.textContent = "Estira";
+      els.guidedRoundLabel.textContent = `Ronda ${guided.round} de ${guided.totalRounds}`;
+    }
+
+    els.guidedTimeDisplay.textContent = formatTime(guided.remainingSeconds);
+    const ratio =
+      guided.totalPhaseSeconds > 0
+        ? Math.max(0, Math.min(1, guided.remainingSeconds / guided.totalPhaseSeconds))
+        : 0;
+    els.guidedProgressFill.style.width = `${ratio * 100}%`;
+
+    els.guidedPlayPauseBtn.textContent = guided.running
+      ? "Pausar"
+      : guided.phase === "done"
+      ? "Repetir"
+      : "Iniciar";
+
+    if (els.guidedPresetsRow) {
+      els.guidedPresetsRow.querySelectorAll(".guided-preset-chip").forEach((chip) => {
+        chip.classList.toggle("active", Number(chip.dataset.sec) === guided.stretchSec);
+      });
+    }
+  }
+
   function getLocalTodayDateStr() {
     const now = new Date();
     const y = now.getFullYear();
