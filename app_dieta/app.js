@@ -88,6 +88,7 @@
     saveWeightBtn: document.getElementById("saveWeightBtn"),
     weightSummaryCard: document.getElementById("weightSummaryCard"),
     weightRecommendationCard: document.getElementById("weightRecommendationCard"),
+    dietAdjustmentCard: document.getElementById("dietAdjustmentCard"),
     weightChartContainer: document.getElementById("weightChartContainer"),
     weightHistoryCount: document.getElementById("weightHistoryCount"),
     weightHistoryList: document.getElementById("weightHistoryList"),
@@ -119,6 +120,18 @@
         ? Math.round(Number(rawGoal.targetWeight) * 10) / 10
         : null;
     return { phase, targetWeight: tw };
+  }
+
+  function sanitizeWeekAdjustments(rawMap) {
+    if (!rawMap || typeof rawMap !== "object") return {};
+    const out = {};
+    Object.keys(rawMap).forEach((k) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+        const val = Number(rawMap[k]);
+        if (Number.isFinite(val)) out[k] = Math.max(-1, Math.min(1, Math.trunc(val)));
+      }
+    });
+    return out;
   }
 
   function sanitizeWeightLogs(list) {
@@ -162,7 +175,12 @@
               ? parsed.mealOverrides
               : {},
           weightLogs: sanitizeWeightLogs(parsed.weightLogs),
-          weightGoal: sanitizeWeightGoal(parsed.weightGoal)
+          weightGoal: sanitizeWeightGoal(parsed.weightGoal),
+          autoAdjustDiet: parsed.autoAdjustDiet !== false,
+          appliedWeekAdjustments: sanitizeWeekAdjustments(parsed.appliedWeekAdjustments),
+          manualAdjustmentOffset: Number.isFinite(Number(parsed.manualAdjustmentOffset))
+            ? Math.max(-4, Math.min(4, Math.trunc(Number(parsed.manualAdjustmentOffset))))
+            : 0
         };
       }
       const prevRaw = localStorage.getItem(PREV_KEY);
@@ -176,7 +194,10 @@
             : [],
           mealOverrides: {},
           weightLogs: sanitizeWeightLogs(prev.weightLogs),
-          weightGoal: sanitizeWeightGoal(prev.weightGoal)
+          weightGoal: sanitizeWeightGoal(prev.weightGoal),
+          autoAdjustDiet: true,
+          appliedWeekAdjustments: {},
+          manualAdjustmentOffset: 0
         };
       }
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
@@ -191,7 +212,10 @@
           customShoppingItems: [],
           mealOverrides: {},
           weightLogs: [],
-          weightGoal: sanitizeWeightGoal(null)
+          weightGoal: sanitizeWeightGoal(null),
+          autoAdjustDiet: true,
+          appliedWeekAdjustments: {},
+          manualAdjustmentOffset: 0
         };
       }
       return {
@@ -200,7 +224,10 @@
         customShoppingItems: [],
         mealOverrides: {},
         weightLogs: [],
-        weightGoal: sanitizeWeightGoal(null)
+        weightGoal: sanitizeWeightGoal(null),
+        autoAdjustDiet: true,
+        appliedWeekAdjustments: {},
+        manualAdjustmentOffset: 0
       };
     } catch {
       return {
@@ -209,7 +236,10 @@
         customShoppingItems: [],
         mealOverrides: {},
         weightLogs: [],
-        weightGoal: sanitizeWeightGoal(null)
+        weightGoal: sanitizeWeightGoal(null),
+        autoAdjustDiet: true,
+        appliedWeekAdjustments: {},
+        manualAdjustmentOffset: 0
       };
     }
   }
@@ -232,14 +262,238 @@
     return DIET_DATA.days.find((d) => d.id === selectedDayId) || DIET_DATA.days[0];
   }
 
-  function getEffectiveMeal(baseMeal) {
+  // --- Ajuste dinámico de gramos de la dieta según evolución de peso ---
+  const CARB_ADJUST_RULES = {
+    Comida: {
+      "espagueti": { step: 15, min: 25, max: 130, kcalPerG: 3.5, pPerG: 0.12, cPerG: 0.72, fPerG: 0.015 },
+      "arroz basmati crudo": { step: 10, min: 20, max: 90, kcalPerG: 3.5, pPerG: 0.08, cPerG: 0.78, fPerG: 0.005 },
+      "arroz blanco para microondas": { step: 30, min: 30, max: 210, kcalPerG: 1.4, pPerG: 0.03, cPerG: 0.30, fPerG: 0.005 },
+      "boniato": { step: 35, min: 50, max: 260, kcalPerG: 0.86, pPerG: 0.016, cPerG: 0.20, fPerG: 0.001 },
+      "patata": { step: 50, min: 80, max: 380, kcalPerG: 0.77, pPerG: 0.02, cPerG: 0.17, fPerG: 0.001 }
+    },
+    Cena: {
+      "boniato": { step: 35, min: 30, max: 240, kcalPerG: 0.86, pPerG: 0.016, cPerG: 0.20, fPerG: 0.001 },
+      "pan blanco": { step: 20, min: 40, max: 150, kcalPerG: 2.65, pPerG: 0.085, cPerG: 0.52, fPerG: 0.015 },
+      "fajita integral": { step: 40, min: 40, max: 160, unitG: 40, unitSingular: "unidad", unitPlural: "unidades", kcalPerG: 2.9, pPerG: 0.08, cPerG: 0.48, fPerG: 0.06 }
+    }
+  };
+
+  function getEffectiveAdjustmentLevel() {
+    let autoSum = 0;
+    if (state.autoAdjustDiet) {
+      Object.values(state.appliedWeekAdjustments || {}).forEach((v) => {
+        autoSum += Number(v) || 0;
+      });
+    }
+    const raw = autoSum + (Number(state.manualAdjustmentOffset) || 0);
+    return Math.max(-3, Math.min(4, raw));
+  }
+
+  function syncAutoDietAdjustment() {
+    if (!state.autoAdjustDiet) return;
+    if (!state.appliedWeekAdjustments || typeof state.appliedWeekAdjustments !== "object") {
+      state.appliedWeekAdjustments = {};
+    }
+    const { thisWeek, prevWeek } = computeWeeklyWeightStats(state.weightLogs);
+    const goal = state.weightGoal || { phase: "definicion", targetWeight: null };
+
+    if (!thisWeek || thisWeek.count === 0) {
+      delete state.appliedWeekAdjustments[thisWeek.weekKey];
+      return;
+    }
+
+    if (!prevWeek || prevWeek.avgWeight === null) {
+      state.appliedWeekAdjustments[thisWeek.weekKey] = 0;
+      return;
+    }
+
+    const rec = getWeightRecommendation(thisWeek, prevWeek, goal);
+    let weekDelta = 0;
+
+    if (goal.phase === "definicion") {
+      if (goal.targetWeight !== null && thisWeek.avgWeight <= goal.targetWeight) {
+        weekDelta = 0;
+      } else if (rec.status === "slow") {
+        weekDelta = -1;
+      } else if (rec.status === "fast") {
+        weekDelta = 1;
+      }
+    } else if (goal.phase === "mantenimiento") {
+      if (rec.status === "slow") weekDelta = -1;
+      else if (rec.status === "fast") weekDelta = 1;
+    } else if (goal.phase === "volumen") {
+      if (goal.targetWeight !== null && thisWeek.avgWeight >= goal.targetWeight) {
+        weekDelta = 0;
+      } else if (rec.status === "slow") {
+        weekDelta = 1;
+      } else if (rec.status === "fast") {
+        weekDelta = -1;
+      }
+    }
+
+    state.appliedWeekAdjustments[thisWeek.weekKey] = weekDelta;
+  }
+
+  function parseLeadingGrams(amountStr) {
+    const m = String(amountStr || "").trim().match(/^([\d.,]+)\s*g\b/i);
+    if (!m) return null;
+    return parseFloat(m[1].replace(",", ".")) || 0;
+  }
+
+  function adjustIngredientForLevel(mealType, ing, level) {
+    if (!level) return ing;
+    const key = normalizeText(ing.name);
+    const baseG = parseLeadingGrams(ing.amount);
+    if (baseG === null) return ing;
+
+    // 1. Merienda: tortitas de maíz (7 g por unidad, base 21 g = 3 uds)
+    if (mealType === "Merienda" && key === "tortitas de maiz") {
+      const units = Math.max(0, Math.min(7, 3 + level));
+      const newG = units * 7;
+      if (newG === baseG) return ing;
+      const newAmount =
+        units === 0
+          ? "0 g (omitidas por ajuste)"
+          : `${newG} g (${units} ${units === 1 ? "unidad" : "unidades"})`;
+      return {
+        ...ing,
+        amount: newAmount,
+        baseAmount: ing.amount,
+        isAdjusted: true,
+        _deltaG: newG - baseG,
+        _macroPerG: { kcal: 3.85, p: 0.08, c: 0.81, f: 0.03 }
+      };
+    }
+
+    // 2. Cena: chocolate negro (>85%) se omite cuando hay recorte (level <= -1)
+    if (mealType === "Cena" && key.includes("chocolate negro")) {
+      if (level <= -1) {
+        return {
+          ...ing,
+          amount: "0 g (omitida por ajuste)",
+          baseAmount: ing.amount,
+          isAdjusted: true,
+          _deltaG: -baseG,
+          _macroPerG: { kcal: 5.5, p: 0.1, c: 0.2, f: 0.45 }
+        };
+      }
+      return ing;
+    }
+
+    // 3. Comida: carbohidrato principal
+    if (mealType === "Comida" && CARB_ADJUST_RULES.Comida[key]) {
+      const rule = CARB_ADJUST_RULES.Comida[key];
+      const newG = Math.max(rule.min, Math.min(rule.max, Math.round(baseG + level * rule.step)));
+      if (newG === baseG) return ing;
+      const paren = ing.amount.match(/\([^)]+\)/);
+      const suffix = paren && key !== "arroz blanco para microondas" ? ` ${paren[0]}` : "";
+      return {
+        ...ing,
+        amount: `${newG} g${suffix}`,
+        baseAmount: ing.amount,
+        isAdjusted: true,
+        _deltaG: newG - baseG,
+        _macroPerG: { kcal: rule.kcalPerG, p: rule.pPerG, c: rule.cPerG, f: rule.fPerG }
+      };
+    }
+
+    // 4. Cena: carbohidrato de cena (se ajusta en level >= +1 o level <= -2)
+    if (mealType === "Cena" && CARB_ADJUST_RULES.Cena[key]) {
+      const cenaSteps = level >= 1 ? level : level + 1;
+      if (cenaSteps === 0) return ing;
+      const rule = CARB_ADJUST_RULES.Cena[key];
+      const newG = Math.max(rule.min, Math.min(rule.max, Math.round(baseG + cenaSteps * rule.step)));
+      if (newG === baseG) return ing;
+      let newAmount = `${newG} g`;
+      if (rule.unitG) {
+        const u = Math.max(1, Math.round(newG / rule.unitG));
+        newAmount = `${newG} g (${u} ${u === 1 ? rule.unitSingular : rule.unitPlural})`;
+      }
+      return {
+        ...ing,
+        amount: newAmount,
+        baseAmount: ing.amount,
+        isAdjusted: true,
+        _deltaG: newG - baseG,
+        _macroPerG: { kcal: rule.kcalPerG, p: rule.pPerG, c: rule.cPerG, f: rule.fPerG }
+      };
+    }
+
+    return ing;
+  }
+
+  function getEffectiveMeal(baseMeal, options = {}) {
+    const includeAdjustment = options.includeAdjustment !== false;
     const ov = state.mealOverrides[baseMeal.id];
-    if (!ov) return baseMeal;
+    const meal = ov
+      ? {
+          ...baseMeal,
+          summary: ov.summary || baseMeal.summary,
+          personalNote: ov.personalNote || "",
+          dishes: Array.isArray(ov.dishes) && ov.dishes.length > 0 ? ov.dishes : baseMeal.dishes
+        }
+      : baseMeal;
+
+    const level = includeAdjustment && !ov ? getEffectiveAdjustmentLevel() : 0;
+    if (!level) return meal;
+
     return {
-      ...baseMeal,
-      summary: ov.summary || baseMeal.summary,
-      personalNote: ov.personalNote || "",
-      dishes: Array.isArray(ov.dishes) && ov.dishes.length > 0 ? ov.dishes : baseMeal.dishes
+      ...meal,
+      adjustmentLevel: level,
+      dishes: (meal.dishes || []).map((dish) => ({
+        ...dish,
+        ingredients: (dish.ingredients || []).map((ing) =>
+          adjustIngredientForLevel(meal.type, ing, level)
+        )
+      }))
+    };
+  }
+
+  function parseNumericFromLabel(str) {
+    const m = String(str || "").replace(/\./g, "").match(/([\d.,]+)/);
+    return m ? parseFloat(m[1].replace(",", ".")) || 0 : 0;
+  }
+
+  function getAdjustedDayMacros(day) {
+    if (!day || !day.macros) return null;
+    const level = getEffectiveAdjustmentLevel();
+    if (!level) return { ...day.macros, deltaKcal: 0 };
+
+    let dKcal = 0;
+    let dP = 0;
+    let dC = 0;
+    let dF = 0;
+    (day.meals || []).forEach((baseMeal) => {
+      const eff = getEffectiveMeal(baseMeal);
+      (eff.dishes || []).forEach((dish) => {
+        (dish.ingredients || []).forEach((ing) => {
+          if (ing.isAdjusted && ing._deltaG && ing._macroPerG) {
+            dKcal += ing._deltaG * ing._macroPerG.kcal;
+            dP += ing._deltaG * ing._macroPerG.p;
+            dC += ing._deltaG * ing._macroPerG.c;
+            dF += ing._deltaG * ing._macroPerG.f;
+          }
+        });
+      });
+    });
+
+    const baseKcal = parseNumericFromLabel(day.macros.kcal);
+    const baseP = parseNumericFromLabel(day.macros.protein);
+    const baseC = parseNumericFromLabel(day.macros.carbs);
+    const baseF = parseNumericFromLabel(day.macros.fat);
+
+    const round5 = (n) => Math.round(n / 5) * 5;
+    const newKcal = round5(baseKcal + dKcal);
+    const newP = Math.round(baseP + dP);
+    const newC = Math.round(baseC + dC);
+    const newF = Math.round(baseF + dF);
+
+    return {
+      kcal: `~${new Intl.NumberFormat("es-ES").format(newKcal)} kcal`,
+      protein: `${newP} g`,
+      carbs: `${newC} g`,
+      fat: `${newF} g`,
+      deltaKcal: round5(dKcal)
     };
   }
 
@@ -281,6 +535,7 @@
   }
 
   function renderAll() {
+    syncAutoDietAdjustment();
     renderViewVisibility();
     renderDayTabs();
     renderMenuView();
@@ -347,35 +602,43 @@
     const day = getSelectedDay();
     const isToday = day.id === getTodayDayId();
 
+    const adjLevel = getEffectiveAdjustmentLevel();
+    const adjMacros = getAdjustedDayMacros(day);
+    const adjChipHtml =
+      adjLevel !== 0 && adjMacros && adjMacros.deltaKcal !== 0
+        ? `<span class="banner-chip banner-chip-adjust">Ajuste ${adjMacros.deltaKcal > 0 ? "+" : ""}${adjMacros.deltaKcal} kcal/día</span>`
+        : "";
+
     els.dayBadges.innerHTML = `
       ${isToday ? `<span class="banner-chip">Hoy</span>` : ""}
       <span class="banner-chip">${escapeHtml(DIET_DATA.planName || `Plan de ${DIET_DATA.userName}`)}</span>
+      ${adjChipHtml}
     `;
     els.dayTitle.textContent = isToday ? `${day.name} — Menú de hoy` : `Menú del ${day.name}`;
 
     if (els.dayMacrosCard) {
-      if (day.macros) {
+      if (adjMacros) {
         els.dayMacrosCard.hidden = false;
         els.dayMacrosCard.innerHTML = `
           <div class="macros-grid">
             <div class="macro-pill macro-kcal">
               <span class="macro-label">Calorías</span>
-              <strong class="macro-value">${escapeHtml(day.macros.kcal)}</strong>
+              <strong class="macro-value">${escapeHtml(adjMacros.kcal)}</strong>
             </div>
             <div class="macro-pill macro-p">
               <span class="macro-label">Proteína (P)</span>
-              <strong class="macro-value">${escapeHtml(day.macros.protein)}</strong>
+              <strong class="macro-value">${escapeHtml(adjMacros.protein)}</strong>
             </div>
             <div class="macro-pill macro-c">
               <span class="macro-label">Carbos (C)</span>
-              <strong class="macro-value">${escapeHtml(day.macros.carbs)}</strong>
+              <strong class="macro-value">${escapeHtml(adjMacros.carbs)}</strong>
             </div>
             <div class="macro-pill macro-g">
               <span class="macro-label">Grasas (G)</span>
-              <strong class="macro-value">${escapeHtml(day.macros.fat)}</strong>
+              <strong class="macro-value">${escapeHtml(adjMacros.fat)}</strong>
             </div>
           </div>
-          <p class="macros-note">* Valores diarios aproximados (P: Proteína · C: Carbohidratos · G: Grasas)</p>
+          <p class="macros-note">* Valores diarios aproximados${adjMacros.deltaKcal !== 0 ? ` (incluye ajuste automático de ${adjMacros.deltaKcal > 0 ? "+" : ""}${adjMacros.deltaKcal} kcal/día)` : " (P: Proteína · C: Carbohidratos · G: Grasas)"}</p>
         `;
       } else {
         els.dayMacrosCard.hidden = true;
@@ -398,8 +661,11 @@
           const ingredientsHtml = (dish.ingredients || [])
             .map(
               (ing) => `
-              <li class="ingredient-row">
-                <span class="ingredient-name">${escapeHtml(ing.name)}</span>
+              <li class="ingredient-row${ing.isAdjusted ? " is-adjusted" : ""}">
+                <span class="ingredient-name">
+                  ${escapeHtml(ing.name)}
+                  ${ing.isAdjusted ? `<span class="ing-base-tag">Base: ${escapeHtml(ing.baseAmount)}</span>` : ""}
+                </span>
                 <span class="ingredient-amount">${escapeHtml(ing.amount)}</span>
               </li>
             `
@@ -517,7 +783,7 @@
 
   // --- Editor de comidas / notas personales ---
   function openMealEditor(baseMeal) {
-    const meal = getEffectiveMeal(baseMeal);
+    const meal = getEffectiveMeal(baseMeal, { includeAdjustment: false });
     const hasOverride = Boolean(state.mealOverrides[baseMeal.id]);
 
     els.mealEditorTitle.textContent = `Editar ${meal.type} (${meal.time})`;
@@ -896,8 +1162,7 @@
     if (els.goalPhaseSelect) {
       els.goalPhaseSelect.addEventListener("change", () => {
         state.weightGoal.phase = sanitizeWeightGoal({ ...state.weightGoal, phase: els.goalPhaseSelect.value }).phase;
-        saveState();
-        renderWeightView();
+        refreshDietAfterWeightChange();
         showToast(`Fase cambiada a ${getPhaseLabel(state.weightGoal.phase)}`);
       });
     }
@@ -906,8 +1171,7 @@
         const raw = String(els.goalTargetWeightInput.value).trim();
         if (!raw) {
           state.weightGoal.targetWeight = null;
-          saveState();
-          renderWeightView();
+          refreshDietAfterWeightChange();
           return;
         }
         const parsed = parseFloat(raw.replace(",", "."));
@@ -917,8 +1181,7 @@
           return;
         }
         state.weightGoal.targetWeight = Math.round(parsed * 10) / 10;
-        saveState();
-        renderWeightView();
+        refreshDietAfterWeightChange();
         showToast(`Objetivo guardado: ${formatWeightVal(state.weightGoal.targetWeight, 1)} kg`);
       });
     }
@@ -1325,8 +1588,7 @@
       if (btn) {
         btn.addEventListener("click", () => {
           state.weightGoal.phase = "mantenimiento";
-          saveState();
-          renderWeightView();
+          refreshDietAfterWeightChange();
           showToast("¡Enhorabuena! Fase cambiada a Mantenimiento");
         });
       }
@@ -1388,9 +1650,8 @@
       showToast(`Pesaje guardado (${formatWeightVal(normalizedEntry.weight, 1)} kg)`);
     }
 
-    saveState();
     resetWeightForm();
-    renderWeightView();
+    refreshDietAfterWeightChange();
   }
 
   function startEditWeightLog(entry) {
@@ -1411,9 +1672,109 @@
     if (els.editWeightId.value === entryId) {
       resetWeightForm();
     }
-    saveState();
-    renderWeightView();
+    refreshDietAfterWeightChange();
     showToast("Registro eliminado");
+  }
+
+  function refreshDietAfterWeightChange() {
+    syncAutoDietAdjustment();
+    saveState();
+    renderMenuView();
+    renderShoppingView();
+    renderShoppingBadge();
+    renderWeightView();
+  }
+
+  function renderDietAdjustmentCard() {
+    if (!els.dietAdjustmentCard) return;
+    const level = getEffectiveAdjustmentLevel();
+    const sampleDay = getSelectedDay();
+    const sampleMacros = getAdjustedDayMacros(sampleDay);
+    const deltaKcal = sampleMacros ? sampleMacros.deltaKcal : level * 125;
+
+    let badgeText = "Dieta base (0 kcal)";
+    let badgeCls = "adj-base";
+    let detailText = "Estás siguiendo las cantidades exactas originales de tu plan semanal.";
+
+    if (level < 0) {
+      badgeText = `Recorte nivel ${level} (${deltaKcal} kcal/día)`;
+      badgeCls = "adj-cut";
+      const tortitas = Math.max(0, 3 + level);
+      detailText = `Ajuste aplicado automáticamente en tus menús y lista de la compra: ${tortitas} tortitas en merienda, carbohidratos reducidos en comida${level <= -2 ? "/cena" : ""} y sin onza de chocolate en cena.`;
+    } else if (level > 0) {
+      badgeText = `Subida nivel +${level} (+${deltaKcal} kcal/día)`;
+      badgeCls = "adj-gain";
+      const tortitas = Math.min(7, 3 + level);
+      detailText = `Ajuste aplicado automáticamente en tus menús y lista de la compra: ${tortitas} tortitas en merienda y más gramos de arroz/pasta/boniato/patata en comida y cena.`;
+    }
+
+    els.dietAdjustmentCard.innerHTML = `
+      <div class="diet-adjust-head">
+        <div>
+          <span class="rec-kicker">Ajuste automático de cantidades</span>
+          <h3 class="weight-card-title">Gramos de la dieta en tiempo real</h3>
+        </div>
+        <span class="diet-adjust-badge ${badgeCls}">${escapeHtml(badgeText)}</span>
+      </div>
+
+      <label class="adjust-toggle-row">
+        <input type="checkbox" id="autoAdjustDietToggle" ${state.autoAdjustDiet ? "checked" : ""} />
+        <span>Actualizar gramos automáticamente según mi peso y fase</span>
+      </label>
+
+      <p class="diet-adjust-desc">${escapeHtml(detailText)}</p>
+
+      <div class="diet-adjust-controls">
+        <button type="button" class="btn-adj-step" id="adjMinusBtn" ${level <= -3 ? "disabled" : ""}>− Recortar (~130 kcal)</button>
+        <button type="button" class="btn-adj-reset" id="adjResetBtn" ${level === 0 ? "disabled" : ""}>Base (0)</button>
+        <button type="button" class="btn-adj-step" id="adjPlusBtn" ${level >= 4 ? "disabled" : ""}>+ Subir (~130 kcal)</button>
+      </div>
+    `;
+
+    const toggle = document.getElementById("autoAdjustDietToggle");
+    if (toggle) {
+      toggle.addEventListener("change", () => {
+        state.autoAdjustDiet = toggle.checked;
+        refreshDietAfterWeightChange();
+        showToast(toggle.checked ? "Ajuste automático activado" : "Ajuste automático pausado");
+      });
+    }
+
+    const minusBtn = document.getElementById("adjMinusBtn");
+    const plusBtn = document.getElementById("adjPlusBtn");
+    const resetBtn = document.getElementById("adjResetBtn");
+
+    if (minusBtn) {
+      minusBtn.addEventListener("click", () => {
+        if (getEffectiveAdjustmentLevel() <= -3) return;
+        state.manualAdjustmentOffset = (Number(state.manualAdjustmentOffset) || 0) - 1;
+        refreshDietAfterWeightChange();
+        showToast("Dieta ajustada a la baja (~130 kcal/día)");
+      });
+    }
+    if (plusBtn) {
+      plusBtn.addEventListener("click", () => {
+        if (getEffectiveAdjustmentLevel() >= 4) return;
+        state.manualAdjustmentOffset = (Number(state.manualAdjustmentOffset) || 0) + 1;
+        refreshDietAfterWeightChange();
+        showToast("Dieta ajustada al alza (~130 kcal/día)");
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.appliedWeekAdjustments = {};
+        state.manualAdjustmentOffset = 0;
+        if (state.autoAdjustDiet) {
+          state.autoAdjustDiet = false;
+        }
+        saveState();
+        renderMenuView();
+        renderShoppingView();
+        renderShoppingBadge();
+        renderWeightView();
+        showToast("Cantidades restauradas a la dieta base (0 kcal)");
+      });
+    }
   }
 
   function renderWeightView() {
@@ -1487,6 +1848,9 @@
       ${rec.tip ? `<div class="rec-tip">${escapeHtml(rec.tip)}</div>` : ""}
       ${rec.waistNote ? `<div class="rec-waist-note">${escapeHtml(rec.waistNote)}</div>` : ""}
     `;
+
+    // 2b. Tarjeta de ajuste dinámico de la dieta
+    renderDietAdjustmentCard();
 
     // 3. Gráfica de evolución
     renderWeightChart(sortedAsc, weeksAsc);

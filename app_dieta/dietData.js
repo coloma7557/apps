@@ -662,6 +662,7 @@ const DIET_DATA = (() => {
             if (!key) return;
 
             const parsed = parseIngredientAmount(ing.amount);
+            if (parsed.value === 0 && parsed.unit) return;
             if (!agg.has(key)) {
               agg.set(key, {
                 id: `shop-${slugId(key)}`,

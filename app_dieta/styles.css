@@ -1491,6 +1491,7 @@ button {
 .weight-goal-card,
 .weight-summary-card,
 .weight-rec-card,
+.diet-adjust-card,
 .weight-chart-card,
 .weight-history-card {
   background: var(--bg-surface);
@@ -2181,7 +2182,135 @@ button {
   font-weight: 600;
 }
 
+.ingredient-row.is-adjusted {
+  border-color: rgba(139, 92, 246, 0.35);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.ing-base-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #7c3aed;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+[data-theme="dark"] .ing-base-tag {
+  color: #c4b5fd;
+}
+
+.banner-chip-adjust {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Ajuste dinámico de cantidades */
+.diet-adjust-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.diet-adjust-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.diet-adjust-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.diet-adjust-badge.adj-base {
+  background: var(--bg-input);
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
+}
+
+.diet-adjust-badge.adj-cut {
+  background: rgba(244, 63, 94, 0.14);
+  color: #e11d48;
+}
+[data-theme="dark"] .diet-adjust-badge.adj-cut {
+  color: #fda4af;
+}
+
+.diet-adjust-badge.adj-gain {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+[data-theme="dark"] .diet-adjust-badge.adj-gain {
+  color: #34d399;
+}
+
+.adjust-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.adjust-toggle-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #8b5cf6;
+  flex-shrink: 0;
+}
+
+.diet-adjust-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  line-height: 1.44;
+}
+
+.diet-adjust-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+}
+
+.btn-adj-step,
+.btn-adj-reset {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+.btn-adj-step:hover:not(:disabled),
+.btn-adj-reset:hover:not(:disabled) {
+  border-color: #8b5cf6;
+}
+
+.btn-adj-step:disabled,
+.btn-adj-reset:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
+  .diet-adjust-controls {
+    grid-template-columns: 1fr;
+  }
   .weight-goal-grid,
   .weight-form-grid,
   .weight-stats-grid {
