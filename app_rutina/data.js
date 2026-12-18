@@ -265,7 +265,7 @@ const DEFAULT_ROUTINE = {
         },
         {
           id: "mar-4",
-          name: "Curl femoral sentado o tumbado",
+          name: "Curl femoral tumbado o sentado",
           muscleGroup: "pierna",
           images: [
             { src: "./images/curl-femoral-1.svg", caption: "1. Pierna extendida manteniendo cadera fija" },

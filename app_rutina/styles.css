@@ -900,8 +900,47 @@ button {
 /* Inputs rápidos de peso y nota */
 .quick-edit-grid {
   display: grid;
-  grid-template-columns: minmax(130px, 190px) 1fr;
+  grid-template-columns: minmax(220px, 290px) 1fr;
   gap: 8px;
+}
+
+.weight-inline-group {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.weight-inline-group .inline-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-log-today {
+  padding: 0 11px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #2563eb;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.btn-log-today:hover {
+  background: rgba(37, 99, 235, 0.2);
+}
+
+.btn-log-today:active {
+  transform: scale(0.96);
+}
+
+[data-theme="dark"] .btn-log-today {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
 }
 
 .inline-field {

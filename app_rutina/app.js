@@ -219,6 +219,19 @@
           sessionLogs: sanitizeSessionLogs(parsed.sessionLogs)
         };
         migrateExerciseSequences(migrated.days);
+        migrated.days.forEach((d) => {
+          (d.exercises || []).forEach((ex) => {
+            if (ex.name === "Curl femoral sentado o tumbado") {
+              ex.name = "Curl femoral tumbado o sentado";
+            }
+          });
+        });
+        migrated.sessionLogs.forEach((l) => {
+          if (l.exerciseKey === "curl femoral sentado o tumbado") {
+            l.exerciseKey = "curl femoral tumbado o sentado";
+            l.exerciseName = "Curl femoral tumbado o sentado";
+          }
+        });
         return migrated;
       }
 
@@ -628,10 +641,17 @@
       ${galleryHtml}
 
       <div class="quick-edit-grid">
-        <label class="inline-field">
-          <span class="inline-field-label">Peso</span>
-          <input type="text" class="inline-input weight-input" value="${escapeAttr(exercise.weight || "")}" placeholder="Añadir peso..." />
-        </label>
+        <div class="weight-inline-group">
+          <label class="inline-field">
+            <span class="inline-field-label">Peso</span>
+            <input type="text" class="inline-input weight-input" value="${escapeAttr(exercise.weight || "")}" placeholder="Añadir peso..." />
+          </label>
+          ${
+            group.category !== "movilidad"
+              ? `<button type="button" class="btn-log-today" title="Registrar sesión de hoy con este peso">Registrar hoy</button>`
+              : ""
+          }
+        </div>
         <label class="inline-field">
           <span class="inline-field-label">Nota</span>
           <input type="text" class="inline-input note-input session-note-input" value="${escapeAttr(exercise.sessionNote || "")}" placeholder="Nota rápida (sensaciones, subir peso...)" />
@@ -698,6 +718,25 @@
         showToast("Peso guardado en tu historial");
       }
     });
+
+    const logTodayBtn = card.querySelector(".btn-log-today");
+    if (logTodayBtn) {
+      logTodayBtn.addEventListener("click", () => {
+        const numericWeight = parseMaxNumericWeight(exercise.weight);
+        if (numericWeight === null) {
+          showToast("Escribe un peso en kg para registrar la sesión");
+          weightInput.focus();
+          return;
+        }
+        recordWeightChange(exercise, weightBeforeFocus, exercise.weight);
+        recordExerciseSessionLog(exercise, exercise.weight, { forceConfirm: true });
+        saveState();
+        historySlot.innerHTML = renderWeightHistoryHtml(exercise);
+        weightBeforeFocus = (exercise.weight || "").trim();
+        renderProgressView();
+        showToast(`Sesión de hoy registrada (${formatNumEs(numericWeight)} kg)`);
+      });
+    }
 
     card.querySelector(".session-note-input").addEventListener("input", (e) => {
       exercise.sessionNote = e.target.value;
@@ -1512,7 +1551,8 @@
     return { sets: Math.max(1, sets), reps: Math.max(1, reps) };
   }
 
-  function recordExerciseSessionLog(exercise, weightStr) {
+  function recordExerciseSessionLog(exercise, weightStr, options = {}) {
+    const forceConfirm = Boolean(options.forceConfirm);
     const weightKg = parseMaxNumericWeight(weightStr);
     if (weightKg === null) return false;
     if (!Array.isArray(state.sessionLogs)) state.sessionLogs = [];
@@ -1526,7 +1566,7 @@
       (l) => l.exerciseKey === key && l.date === today
     );
     if (existing) {
-      if (existing.weightKg === weightKg && existing.sets === sets && existing.reps === reps) {
+      if (!forceConfirm && existing.weightKg === weightKg && existing.sets === sets && existing.reps === reps) {
         return false;
       }
       existing.weightKg = weightKg;
@@ -1648,16 +1688,31 @@
     const volume = Math.round(sets * reps * weightKg);
     const cleanWeight = Math.round(weightKg * 100) / 100;
 
-    state.sessionLogs.push({
-      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      exerciseKey: selectedProgressKey,
-      exerciseName: exName,
-      date,
-      weightKg: cleanWeight,
-      sets,
-      reps,
-      volume
-    });
+    const existing = state.sessionLogs.find(
+      (l) => l.exerciseKey === selectedProgressKey && l.date === date
+    );
+    if (existing) {
+      const ok = window.confirm(
+        `Ya hay una sesión de ${exName} el ${formatDateEsShort(date)} (${formatNumEs(existing.weightKg)} kg, ${existing.sets}×${existing.reps}). ¿Quieres sobrescribirla?`
+      );
+      if (!ok) return;
+      existing.weightKg = cleanWeight;
+      existing.sets = sets;
+      existing.reps = reps;
+      existing.volume = volume;
+      existing.exerciseName = exName;
+    } else {
+      state.sessionLogs.push({
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        exerciseKey: selectedProgressKey,
+        exerciseName: exName,
+        date,
+        weightKg: cleanWeight,
+        sets,
+        reps,
+        volume
+      });
+    }
 
     // If the session is for today (or latest), also reflect the weight on matching routine cards
     const sorted = state.sessionLogs
