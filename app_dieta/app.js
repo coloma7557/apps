@@ -71,9 +71,26 @@
     editMealPersonalNote: document.getElementById("editMealPersonalNote"),
     editorDishesContainer: document.getElementById("editorDishesContainer"),
 
+    // Vista seguimiento de peso
+    weightView: document.getElementById("weightView"),
+    weightForm: document.getElementById("weightForm"),
+    weightFormTitle: document.getElementById("weightFormTitle"),
+    editWeightId: document.getElementById("editWeightId"),
+    cancelWeightEditBtn: document.getElementById("cancelWeightEditBtn"),
+    weightInput: document.getElementById("weightInput"),
+    weightDateInput: document.getElementById("weightDateInput"),
+    waistInput: document.getElementById("waistInput"),
+    saveWeightBtn: document.getElementById("saveWeightBtn"),
+    weightSummaryCard: document.getElementById("weightSummaryCard"),
+    weightRecommendationCard: document.getElementById("weightRecommendationCard"),
+    weightChartContainer: document.getElementById("weightChartContainer"),
+    weightHistoryCount: document.getElementById("weightHistoryCount"),
+    weightHistoryList: document.getElementById("weightHistoryList"),
+
     // Navegación inferior
     tabMenuBtn: document.getElementById("tabMenuBtn"),
     tabShoppingBtn: document.getElementById("tabShoppingBtn"),
+    tabWeightBtn: document.getElementById("tabWeightBtn"),
     shoppingRemainingBadge: document.getElementById("shoppingRemainingBadge"),
 
     // Toast
@@ -83,8 +100,31 @@
   function init() {
     applyTheme(state.theme);
     renderGreeting();
+    resetWeightForm();
     bindEvents();
     renderAll();
+  }
+
+  function sanitizeWeightLogs(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(
+        (item) =>
+          item &&
+          typeof item.date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          Number.isFinite(Number(item.weight)) &&
+          Number(item.weight) > 0
+      )
+      .map((item) => ({
+        id: String(item.id || `wt-${item.date}-${Math.random().toString(36).slice(2, 7)}`),
+        date: item.date,
+        weight: Math.round(Number(item.weight) * 100) / 100,
+        waist:
+          item.waist !== null && item.waist !== undefined && item.waist !== "" && Number.isFinite(Number(item.waist)) && Number(item.waist) > 0
+            ? Math.round(Number(item.waist) * 10) / 10
+            : null
+      }));
   }
 
   function loadState() {
@@ -104,7 +144,8 @@
           mealOverrides:
             parsed.mealOverrides && typeof parsed.mealOverrides === "object"
               ? parsed.mealOverrides
-              : {}
+              : {},
+          weightLogs: sanitizeWeightLogs(parsed.weightLogs)
         };
       }
       const prevRaw = localStorage.getItem(PREV_KEY);
@@ -116,7 +157,8 @@
           customShoppingItems: Array.isArray(prev.customShoppingItems)
             ? prev.customShoppingItems
             : [],
-          mealOverrides: {}
+          mealOverrides: {},
+          weightLogs: sanitizeWeightLogs(prev.weightLogs)
         };
       }
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
@@ -129,21 +171,24 @@
               ? legacy.checkedShopping
               : {},
           customShoppingItems: [],
-          mealOverrides: {}
+          mealOverrides: {},
+          weightLogs: []
         };
       }
       return {
         theme: "light",
         checkedShopping: {},
         customShoppingItems: [],
-        mealOverrides: {}
+        mealOverrides: {},
+        weightLogs: []
       };
     } catch {
       return {
         theme: "light",
         checkedShopping: {},
         customShoppingItems: [],
-        mealOverrides: {}
+        mealOverrides: {},
+        weightLogs: []
       };
     }
   }
@@ -220,19 +265,30 @@
     renderMenuView();
     renderShoppingView();
     renderShoppingBadge();
+    renderWeightView();
   }
 
   function renderViewVisibility() {
     const isMenu = activeView === "menu";
+    const isShopping = activeView === "shopping";
+    const isWeight = activeView === "weight";
+
     els.menuView.hidden = !isMenu;
-    els.shoppingView.hidden = isMenu;
+    els.shoppingView.hidden = !isShopping;
+    if (els.weightView) els.weightView.hidden = !isWeight;
     els.dayNav.hidden = !isMenu;
     els.goTodayBtn.hidden = !isMenu;
 
-    els.tabMenuBtn.classList.toggle("active", isMenu);
-    els.tabShoppingBtn.classList.toggle("active", !isMenu);
-    els.tabMenuBtn.setAttribute("aria-current", isMenu ? "page" : "false");
-    els.tabShoppingBtn.setAttribute("aria-current", !isMenu ? "page" : "false");
+    const tabs = [
+      { btn: els.tabMenuBtn, active: isMenu },
+      { btn: els.tabShoppingBtn, active: isShopping },
+      { btn: els.tabWeightBtn, active: isWeight }
+    ];
+    tabs.forEach(({ btn, active }) => {
+      if (!btn) return;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-current", active ? "page" : "false");
+    });
   }
 
   function renderDayTabs() {
@@ -815,6 +871,14 @@
 
     els.addExtraForm.addEventListener("submit", handleAddExtraItem);
 
+    // Seguimiento de peso
+    if (els.weightForm) {
+      els.weightForm.addEventListener("submit", handleSaveWeightLog);
+    }
+    if (els.cancelWeightEditBtn) {
+      els.cancelWeightEditBtn.addEventListener("click", resetWeightForm);
+    }
+
     // Modal editor
     els.mealEditorForm.addEventListener("submit", handleSaveMealEdit);
     els.closeMealEditorBtn.addEventListener("click", closeMealEditor);
@@ -830,13 +894,519 @@
       }
     });
 
-    [els.tabMenuBtn, els.tabShoppingBtn].forEach((tabBtn) => {
+    [els.tabMenuBtn, els.tabShoppingBtn, els.tabWeightBtn].forEach((tabBtn) => {
+      if (!tabBtn) return;
       tabBtn.addEventListener("click", () => {
-        activeView = tabBtn.dataset.view === "shopping" ? "shopping" : "menu";
+        const view = tabBtn.dataset.view;
+        activeView = view === "shopping" || view === "weight" ? view : "menu";
         renderViewVisibility();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
+  }
+
+  // --- Seguimiento de Peso y Ajuste ---
+  function getLocalTodayDateStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseLocalDate(dateStr) {
+    const [y, m, d] = String(dateStr).split("-").map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function formatDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function shiftDateKey(dateStr, deltaDays) {
+    const dt = parseLocalDate(dateStr);
+    dt.setDate(dt.getDate() + deltaDays);
+    return formatDateKey(dt);
+  }
+
+  function getWeekStartKey(dateStr) {
+    const dt = parseLocalDate(dateStr);
+    const offsetFromMonday = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - offsetFromMonday);
+    return formatDateKey(dt);
+  }
+
+  function formatShortDateEs(dateStr) {
+    return new Intl.DateTimeFormat("es-ES", {
+      day: "numeric",
+      month: "short"
+    }).format(parseLocalDate(dateStr));
+  }
+
+  function formatFullDateEs(dateStr) {
+    return new Intl.DateTimeFormat("es-ES", {
+      weekday: "short",
+      day: "numeric",
+      month: "short"
+    }).format(parseLocalDate(dateStr));
+  }
+
+  function formatWeightVal(num, decimals = 2) {
+    return new Intl.NumberFormat("es-ES", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(num);
+  }
+
+  function formatSignedVal(num, decimals = 2) {
+    const sign = num > 0 ? "+" : num < 0 ? "-" : "";
+    return `${sign}${formatWeightVal(Math.abs(num), decimals)}`;
+  }
+
+  function computeWeeklyWeightStats(logs) {
+    const sortedAsc = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+    const weekMap = new Map();
+
+    sortedAsc.forEach((entry) => {
+      const wk = getWeekStartKey(entry.date);
+      if (!weekMap.has(wk)) {
+        weekMap.set(wk, {
+          weekKey: wk,
+          entries: []
+        });
+      }
+      weekMap.get(wk).entries.push(entry);
+    });
+
+    const weeksAsc = Array.from(weekMap.values())
+      .sort((a, b) => a.weekKey.localeCompare(b.weekKey))
+      .map((wk) => {
+        const sumW = wk.entries.reduce((acc, it) => acc + it.weight, 0);
+        const waistVals = wk.entries.filter((it) => it.waist !== null).map((it) => it.waist);
+        const avgWaist =
+          waistVals.length > 0
+            ? waistVals.reduce((acc, v) => acc + v, 0) / waistVals.length
+            : null;
+        return {
+          weekKey: wk.weekKey,
+          entries: wk.entries,
+          count: wk.entries.length,
+          avgWeight: sumW / wk.entries.length,
+          avgWaist
+        };
+      });
+
+    const byKey = new Map(weeksAsc.map((w) => [w.weekKey, w]));
+    const todayWeekKey = getWeekStartKey(getLocalTodayDateStr());
+    const lastWeekKey = shiftDateKey(todayWeekKey, -7);
+
+    const thisWeek = byKey.get(todayWeekKey) || {
+      weekKey: todayWeekKey,
+      entries: [],
+      count: 0,
+      avgWeight: null,
+      avgWaist: null
+    };
+
+    let prevWeek = byKey.get(lastWeekKey) || null;
+    let prevWeekLabel = "Media semana pasada";
+    if (!prevWeek && thisWeek.count > 0) {
+      const earlier = weeksAsc.filter((w) => w.weekKey < todayWeekKey);
+      if (earlier.length > 0) {
+        prevWeek = earlier[earlier.length - 1];
+        prevWeekLabel = `Semana del ${formatShortDateEs(prevWeek.weekKey)}`;
+      }
+    }
+
+    return {
+      sortedAsc,
+      weeksAsc,
+      thisWeek,
+      prevWeek,
+      prevWeekLabel
+    };
+  }
+
+  function getWeightRecommendation(thisWeek, prevWeek) {
+    if (!thisWeek || thisWeek.count === 0 || !prevWeek || prevWeek.avgWeight === null) {
+      return {
+        status: "neutral",
+        badge: "Semana base",
+        title: "Registrando semana base",
+        message:
+          "Registrando semana base. A partir de la próxima semana verás las recomendaciones de ajuste.",
+        tip: "",
+        waistNote: ""
+      };
+    }
+
+    const diffKg = thisWeek.avgWeight - prevWeek.avgWeight;
+    const lossPct = (-diffKg / prevWeek.avgWeight) * 100;
+    const waistDiff =
+      thisWeek.avgWaist !== null && prevWeek.avgWaist !== null
+        ? thisWeek.avgWaist - prevWeek.avgWaist
+        : null;
+
+    if (lossPct > 1.0) {
+      return {
+        status: "fast",
+        badge: "Pérdida > 1,0% semanal",
+        title: "Pérdida demasiado rápida",
+        message:
+          "Estás bajando demasiado rápido (riesgo de perder masa muscular). Sube ~100–150 kcal/día.",
+        tip: "Ejemplos: añade 20–30g de arroz/boniato/patata en la comida o suma 2 tortitas de maíz en la merienda.",
+        waistNote: ""
+      };
+    }
+
+    if (lossPct >= 0.3) {
+      return {
+        status: "optimal",
+        badge: "Pérdida 0,3% – 0,9% semanal",
+        title: "Ritmo óptimo",
+        message: "Ritmo perfecto de definición. Mantén las cantidades actuales de la dieta.",
+        tip: "",
+        waistNote: ""
+      };
+    }
+
+    return {
+      status: "slow",
+      badge: diffKg >= 0 ? "Subida o mantenimiento" : "Pérdida < 0,3% semanal",
+      title: "Estancamiento / Pérdida lenta",
+      message:
+        "Pérdida lenta o estancamiento. Si esto se repite 2 semanas seguidas, recorta ~100–150 kcal/día.",
+      tip: "Ejemplos: quita 1–2 tortitas de maíz de la merienda, reduce 20g de pasta/arroz/boniato en una comida o quita la onza de chocolate.",
+      waistNote:
+        waistDiff !== null && waistDiff <= -0.3
+          ? `Buena señal: tu cintura bajó ${formatWeightVal(Math.abs(waistDiff), 1)} cm respecto a la semana pasada (posible pérdida de grasa aunque el peso se estanque).`
+          : ""
+    };
+  }
+
+  function resetWeightForm() {
+    if (!els.weightForm) return;
+    els.editWeightId.value = "";
+    els.weightInput.value = "";
+    els.weightDateInput.value = getLocalTodayDateStr();
+    els.waistInput.value = "";
+    els.weightFormTitle.textContent = "Registrar pesaje";
+    els.saveWeightBtn.textContent = "Guardar pesaje";
+    els.cancelWeightEditBtn.hidden = true;
+  }
+
+  function handleSaveWeightLog(e) {
+    e.preventDefault();
+    const rawWeight = parseFloat(String(els.weightInput.value).replace(",", "."));
+    const date = els.weightDateInput.value;
+    const rawWaistStr = String(els.waistInput.value).trim();
+    const rawWaist = rawWaistStr ? parseFloat(rawWaistStr.replace(",", ".")) : null;
+
+    if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
+      showToast("Introduce un peso válido en kg");
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      showToast("Selecciona una fecha válida");
+      return;
+    }
+    if (rawWaist !== null && (!Number.isFinite(rawWaist) || rawWaist <= 0)) {
+      showToast("Introduce un perímetro de cintura válido o déjalo vacío");
+      return;
+    }
+
+    const editId = els.editWeightId.value;
+    const normalizedEntry = {
+      id: editId || `wt-${Date.now()}`,
+      date,
+      weight: Math.round(rawWeight * 100) / 100,
+      waist: rawWaist !== null ? Math.round(rawWaist * 10) / 10 : null
+    };
+
+    if (editId) {
+      const idx = state.weightLogs.findIndex((x) => x.id === editId);
+      if (idx !== -1) {
+        state.weightLogs[idx] = normalizedEntry;
+      } else {
+        state.weightLogs.push(normalizedEntry);
+      }
+      showToast("Pesaje actualizado");
+    } else {
+      state.weightLogs.push(normalizedEntry);
+      showToast(`Pesaje guardado (${formatWeightVal(normalizedEntry.weight, 1)} kg)`);
+    }
+
+    saveState();
+    resetWeightForm();
+    renderWeightView();
+  }
+
+  function startEditWeightLog(entry) {
+    els.editWeightId.value = entry.id;
+    els.weightInput.value = String(entry.weight);
+    els.weightDateInput.value = entry.date;
+    els.waistInput.value = entry.waist !== null ? String(entry.waist) : "";
+    els.weightFormTitle.textContent = `Editar pesaje (${formatShortDateEs(entry.date)})`;
+    els.saveWeightBtn.textContent = "Actualizar pesaje";
+    els.cancelWeightEditBtn.hidden = false;
+    els.weightForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    els.weightInput.focus();
+  }
+
+  function deleteWeightLog(entryId) {
+    if (!window.confirm("¿Eliminar este registro de peso?")) return;
+    state.weightLogs = state.weightLogs.filter((x) => x.id !== entryId);
+    if (els.editWeightId.value === entryId) {
+      resetWeightForm();
+    }
+    saveState();
+    renderWeightView();
+    showToast("Registro eliminado");
+  }
+
+  function renderWeightView() {
+    if (!els.weightView) return;
+
+    const { sortedAsc, weeksAsc, thisWeek, prevWeek, prevWeekLabel } = computeWeeklyWeightStats(
+      state.weightLogs
+    );
+
+    // 1. Resumen semanal
+    const thisAvgText =
+      thisWeek.avgWeight !== null ? `${formatWeightVal(thisWeek.avgWeight, 2)} kg` : "—";
+    const thisCount = thisWeek.count;
+    const reliabilityText =
+      thisCount >= 3
+        ? `${thisCount} pesajes esta semana · Media fiable`
+        : `${thisCount} ${thisCount === 1 ? "pesaje" : "pesajes"} esta semana · Mín. 3 para media fiable`;
+
+    const prevAvgText =
+      prevWeek && prevWeek.avgWeight !== null ? `${formatWeightVal(prevWeek.avgWeight, 2)} kg` : "—";
+    const prevSubText =
+      prevWeek
+        ? `${prevWeek.count} ${prevWeek.count === 1 ? "pesaje" : "pesajes"} (${formatShortDateEs(prevWeek.weekKey)} – ${formatShortDateEs(shiftDateKey(prevWeek.weekKey, 6))})`
+        : "Sin datos de la semana anterior";
+
+    let diffMainText = "—";
+    let diffPctText = "Necesitas 2 semanas para comparar";
+    let diffCls = "";
+    if (thisWeek.avgWeight !== null && prevWeek && prevWeek.avgWeight !== null) {
+      const diffKg = thisWeek.avgWeight - prevWeek.avgWeight;
+      const diffPct = (diffKg / prevWeek.avgWeight) * 100;
+      diffMainText = `${formatSignedVal(diffKg, 2)} kg`;
+      diffPctText = `${formatSignedVal(diffPct, 2)}% vs semana anterior`;
+      if (diffKg < 0) diffCls = "is-loss";
+      else if (diffKg > 0) diffCls = "is-gain";
+    }
+
+    els.weightSummaryCard.innerHTML = `
+      <div class="weight-stats-grid">
+        <div class="weight-stat-box is-current">
+          <span class="weight-stat-label">Media esta semana</span>
+          <strong class="weight-stat-value">${escapeHtml(thisAvgText)}</strong>
+          <span class="weight-stat-sub ${thisCount >= 3 ? "is-reliable" : "is-needs-more"}">${escapeHtml(reliabilityText)}</span>
+        </div>
+        <div class="weight-stat-box">
+          <span class="weight-stat-label">${escapeHtml(prevWeekLabel)}</span>
+          <strong class="weight-stat-value">${escapeHtml(prevAvgText)}</strong>
+          <span class="weight-stat-sub">${escapeHtml(prevSubText)}</span>
+        </div>
+        <div class="weight-stat-box ${diffCls}">
+          <span class="weight-stat-label">Diferencia semanal</span>
+          <strong class="weight-stat-value">${escapeHtml(diffMainText)}</strong>
+          <span class="weight-stat-sub">${escapeHtml(diffPctText)}</span>
+        </div>
+      </div>
+    `;
+
+    // 2. Motor de recomendación automática
+    const rec = getWeightRecommendation(thisWeek, prevWeek);
+    els.weightRecommendationCard.className = `weight-rec-card status-${rec.status}`;
+    els.weightRecommendationCard.innerHTML = `
+      <div class="rec-header">
+        <span class="rec-badge">${escapeHtml(rec.badge)}</span>
+        <span class="rec-kicker">Estado y Recomendación</span>
+      </div>
+      <h3 class="rec-title">${escapeHtml(rec.title)}</h3>
+      <p class="rec-message">${escapeHtml(rec.message)}</p>
+      ${rec.tip ? `<div class="rec-tip">${escapeHtml(rec.tip)}</div>` : ""}
+      ${rec.waistNote ? `<div class="rec-waist-note">${escapeHtml(rec.waistNote)}</div>` : ""}
+    `;
+
+    // 3. Gráfica de evolución
+    renderWeightChart(sortedAsc, weeksAsc);
+
+    // 4. Historial reciente (más recientes primero)
+    const logsDesc = [...sortedAsc].reverse();
+    els.weightHistoryCount.textContent = `${logsDesc.length} ${logsDesc.length === 1 ? "registro" : "registros"}`;
+    els.weightHistoryList.innerHTML = "";
+
+    if (logsDesc.length === 0) {
+      els.weightHistoryList.innerHTML = `
+        <div class="weight-empty">Aún no hay pesajes registrados. Añade el primero arriba para empezar el seguimiento.</div>
+      `;
+      return;
+    }
+
+    logsDesc.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "weight-history-row";
+      row.innerHTML = `
+        <div class="weight-row-main">
+          <div class="weight-row-top">
+            <strong class="weight-row-kg">${escapeHtml(formatWeightVal(entry.weight, 1))} kg</strong>
+            ${
+              entry.waist !== null
+                ? `<span class="weight-row-waist">Cintura: ${escapeHtml(formatWeightVal(entry.waist, 1))} cm</span>`
+                : ""
+            }
+          </div>
+          <span class="weight-row-date">${escapeHtml(formatFullDateEs(entry.date))} · ${escapeHtml(entry.date)}</span>
+        </div>
+        <div class="weight-row-actions">
+          <button type="button" class="btn-weight-icon btn-edit-wt" aria-label="Editar pesaje" title="Editar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-weight-icon btn-del-wt" aria-label="Borrar pesaje" title="Borrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      row.querySelector(".btn-edit-wt").addEventListener("click", () => startEditWeightLog(entry));
+      row.querySelector(".btn-del-wt").addEventListener("click", () => deleteWeightLog(entry.id));
+      els.weightHistoryList.appendChild(row);
+    });
+  }
+
+  function renderWeightChart(sortedAsc, weeksAsc) {
+    if (!els.weightChartContainer) return;
+    if (sortedAsc.length === 0) {
+      els.weightChartContainer.innerHTML = `
+        <div class="weight-empty">Registra tu primer peso para visualizar la gráfica de evolución.</div>
+      `;
+      return;
+    }
+
+    const W = 600;
+    const H = 250;
+    const padL = 48;
+    const padR = 20;
+    const padT = 22;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const allWeights = [
+      ...sortedAsc.map((e) => e.weight),
+      ...weeksAsc.map((w) => w.avgWeight)
+    ];
+    let minW = Math.min(...allWeights);
+    let maxW = Math.max(...allWeights);
+    if (maxW - minW < 1) {
+      minW -= 0.8;
+      maxW += 0.8;
+    } else {
+      const padVal = (maxW - minW) * 0.18;
+      minW -= padVal;
+      maxW += padVal;
+    }
+
+    const minTs = parseLocalDate(sortedAsc[0].date).getTime();
+    const maxTs = parseLocalDate(sortedAsc[sortedAsc.length - 1].date).getTime();
+    const spanTs = maxTs - minTs;
+
+    const xForTs = (ts) =>
+      spanTs === 0 ? padL + plotW / 2 : padL + ((ts - minTs) / spanTs) * plotW;
+    const yForW = (w) => padT + ((maxW - w) / (maxW - minW)) * plotH;
+
+    // Gridlines (4 steps)
+    let gridHtml = "";
+    const steps = 4;
+    for (let i = 0; i <= steps; i++) {
+      const ratio = i / steps;
+      const y = padT + ratio * plotH;
+      const val = maxW - ratio * (maxW - minW);
+      gridHtml += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="chart-grid-line" />
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="chart-axis-text">${escapeHtml(formatWeightVal(val, 1))}</text>
+      `;
+    }
+
+    // X-axis labels (up to 5 ticks)
+    let xLabelsHtml = "";
+    if (sortedAsc.length === 1) {
+      xLabelsHtml = `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="chart-axis-text">${escapeHtml(formatShortDateEs(sortedAsc[0].date))}</text>`;
+    } else {
+      const tickCount = Math.min(5, sortedAsc.length);
+      for (let i = 0; i < tickCount; i++) {
+        const ts = minTs + (i / (tickCount - 1)) * spanTs;
+        const x = xForTs(ts);
+        const dtKey = formatDateKey(new Date(ts));
+        xLabelsHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" class="chart-axis-text">${escapeHtml(formatShortDateEs(dtKey))}</text>`;
+      }
+    }
+
+    // Daily discrete points
+    const dailyDotsHtml = sortedAsc
+      .map((entry) => {
+        const x = xForTs(parseLocalDate(entry.date).getTime());
+        const y = yForW(entry.weight);
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" class="chart-daily-dot">
+            <title>${escapeHtml(formatShortDateEs(entry.date))}: ${escapeHtml(formatWeightVal(entry.weight, 1))} kg</title>
+          </circle>
+        `;
+      })
+      .join("");
+
+    // Weekly averages trend line
+    const weekPoints = weeksAsc.map((wk) => {
+      const tsValues = wk.entries.map((e) => parseLocalDate(e.date).getTime());
+      const avgTs = tsValues.reduce((a, b) => a + b, 0) / tsValues.length;
+      return {
+        x: xForTs(avgTs),
+        y: yForW(wk.avgWeight),
+        avgWeight: wk.avgWeight,
+        weekKey: wk.weekKey,
+        count: wk.count
+      };
+    });
+
+    const polyPoints = weekPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const showLabels = weekPoints.length <= 7;
+    const weekNodesHtml = weekPoints
+      .map(
+        (p) => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" class="chart-weekly-dot">
+          <title>Semana ${escapeHtml(formatShortDateEs(p.weekKey))}: ${escapeHtml(formatWeightVal(p.avgWeight, 2))} kg (${p.count} pesajes)</title>
+        </circle>
+        ${
+          showLabels
+            ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" class="chart-weekly-label">${escapeHtml(formatWeightVal(p.avgWeight, 1))}</text>`
+            : ""
+        }
+      `
+      )
+      .join("");
+
+    els.weightChartContainer.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="weight-svg-chart" role="img" aria-label="Gráfica de evolución de peso diario y medias semanales">
+        ${gridHtml}
+        ${xLabelsHtml}
+        ${dailyDotsHtml}
+        ${weekPoints.length >= 2 ? `<polyline points="${polyPoints}" class="chart-weekly-line" />` : ""}
+        ${weekNodesHtml}
+      </svg>
+    `;
   }
 
   function applyTheme(theme) {

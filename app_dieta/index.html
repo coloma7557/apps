@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -131,6 +131,70 @@
 
         <div class="shopping-categories" id="shoppingCategories"></div>
       </section>
+
+      <!-- VISTA 3: SEGUIMIENTO DE PESO Y AJUSTE -->
+      <section id="weightView" class="view-section" hidden>
+        <div class="weight-banner">
+          <div class="weight-banner-top">
+            <div>
+              <span class="banner-chip">Definición Invierno · Control semanal</span>
+              <h2 class="day-banner-title">Seguimiento de Peso y Ajuste</h2>
+            </div>
+          </div>
+          <p class="day-banner-sub">Registra tu peso en ayunas para calcular medias semanales reales y ajustar calorías sin ruido diario</p>
+        </div>
+
+        <!-- Formulario rápido de registro -->
+        <form class="weight-form-card" id="weightForm">
+          <input type="hidden" id="editWeightId" value="" />
+          <div class="weight-form-head">
+            <h3 class="weight-card-title" id="weightFormTitle">Registrar pesaje</h3>
+            <button type="button" class="btn-cancel-edit-weight" id="cancelWeightEditBtn" hidden>Cancelar</button>
+          </div>
+          <div class="weight-form-grid">
+            <label class="weight-field">
+              <span>Peso (kg) *</span>
+              <input type="number" id="weightInput" step="0.1" min="25" max="250" inputmode="decimal" placeholder="78.4" required />
+            </label>
+            <label class="weight-field">
+              <span>Fecha *</span>
+              <input type="date" id="weightDateInput" required />
+            </label>
+            <label class="weight-field">
+              <span>Cintura (cm) <small>(opcional)</small></span>
+              <input type="number" id="waistInput" step="0.1" min="40" max="200" inputmode="decimal" placeholder="Ej: 82.0" />
+            </label>
+          </div>
+          <button type="submit" class="btn-save-weight" id="saveWeightBtn">Guardar pesaje</button>
+        </form>
+
+        <!-- Resumen de medias semanales -->
+        <div class="weight-summary-card" id="weightSummaryCard"></div>
+
+        <!-- Motor de recomendación automática -->
+        <div class="weight-rec-card" id="weightRecommendationCard"></div>
+
+        <!-- Gráfica de evolución -->
+        <section class="weight-chart-card">
+          <div class="weight-chart-head">
+            <h3 class="weight-card-title">Evolución del peso</h3>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-dot"></span>Diario</span>
+              <span class="legend-item"><span class="legend-line"></span>Media semanal</span>
+            </div>
+          </div>
+          <div id="weightChartContainer" class="weight-chart-container"></div>
+        </section>
+
+        <!-- Historial de registros recientes -->
+        <section class="weight-history-card">
+          <div class="weight-history-head">
+            <h3 class="weight-card-title">Registros recientes</h3>
+            <span class="weight-history-count" id="weightHistoryCount">0 registros</span>
+          </div>
+          <div id="weightHistoryList" class="weight-history-list"></div>
+        </section>
+      </section>
     </main>
   </div>
 
@@ -156,6 +220,14 @@
           <span class="nav-badge" id="shoppingRemainingBadge">0</span>
         </span>
         <span>Compra</span>
+      </button>
+
+      <button type="button" class="bottom-tab" id="tabWeightBtn" data-view="weight">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="m19 9-5 5-4-4-3 3"/>
+        </svg>
+        <span>Peso</span>
       </button>
     </div>
   </nav>
@@ -202,6 +274,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./dietData.js?v=7"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
