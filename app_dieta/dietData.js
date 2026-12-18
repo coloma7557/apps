@@ -1,138 +1,104 @@
-// Plan dietético semanal personalizado para Euge
-// Incluye las sustituciones obligatorias:
-// 1. Bebida de nueces (300 ml por toma, 1.800 ml semanales)
-// 2. 1 manzana en todas las cenas (7 unidades semanales)
+// Plan dietético semanal personalizado para Euge — Definición de Invierno (1 persona)
+// Estructura diaria (sin desayunos): Comida (13:30), Merienda (18:30), Cena (22:00)
 
-const DIET_DATA = {
-  userName: "Euge",
-  appTitle: "Dieta de Euge",
+const DIET_DATA = (() => {
+  const buildMeriendaFija = (daySlug) => ({
+    id: `${daySlug}-merienda`,
+    type: "Merienda",
+    time: "18:30",
+    image: "./images/merienda-batido-tortitas.svg",
+    summary: "Batido de proteína con bebida de avena y tortitas de maíz",
+    dishes: [
+      {
+        name: "Batido de proteína con bebida de avena",
+        ingredients: [
+          { name: "Proteína de suero 90%", amount: "40 g" },
+          { name: "Bebida de avena sin azúcares añadidos", amount: "250 g (1 vaso grande)" }
+        ],
+        steps: [
+          "Mezclar la proteína con la bebida de avena en el shaker, agitar y tomar."
+        ]
+      },
+      {
+        name: "Tortitas de maíz comerciales",
+        ingredients: [
+          { name: "Tortitas de maíz", amount: "21 g (3 unidades)" }
+        ],
+        steps: []
+      }
+    ]
+  });
 
-  days: [
+  const buildPostreCenaFijo = () => ({
+    name: "Postre de cena (Kéfir y chocolate negro)",
+    ingredients: [
+      { name: "Kéfir", amount: "200 g (2 unidades pequeñas)" },
+      { name: "Chocolate negro (>85%)", amount: "10 g (1 onza)" }
+    ],
+    steps: []
+  });
+
+  const buildManzanaComida = () => ({
+    name: "Manzana roja",
+    ingredients: [
+      { name: "Manzana roja", amount: "120 g (1 unidad pequeña)" }
+    ],
+    steps: []
+  });
+
+  const buildCarbonaraComida = (daySlug) => ({
+    id: `${daySlug}-comida`,
+    type: "Comida",
+    time: "13:30",
+    image: "./images/comida-espaguetis-carbonara.svg",
+    summary: "Espaguetis a la carbonara de queso crema y jamón cocido, y manzana roja",
+    dishes: [
+      {
+        name: "Espaguetis a la carbonara de queso crema y jamón cocido",
+        ingredients: [
+          { name: "Espagueti", amount: "65 g" },
+          { name: "Queso de untar ligero", amount: "45 g" },
+          { name: "Yema de huevo", amount: "20 g (1 unidad)" },
+          { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" },
+          { name: "Jamón cocido extra", amount: "100 g" }
+        ],
+        steps: [
+          "Cocer los espaguetis en agua con sal 10 min, escurrir y reservar.",
+          "Batir la yema con el queso crema hasta lograr una salsa fina.",
+          "Dorar el jamón en dados con el aceite, añadir espaguetis y salsa, remover fuera del fuego y servir."
+        ]
+      },
+      buildManzanaComida()
+    ]
+  });
+
+  const days = [
     {
       id: "lunes",
       dayIndex: 1,
       shortName: "Lun",
       name: "Lunes",
+      macros: { kcal: "~1.570 kcal", protein: "100 g", carbs: "157 g", fat: "57 g" },
       meals: [
-        {
-          id: "lun-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-tostada-atun.svg",
-          summary: "Bebida de nueces y tostada con atún y queso de untar",
-          dishes: [
-            {
-              name: "Bebida de nueces y tostada de pan de barra con atún y queso de untar",
-              ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Atún enlatado en agua", amount: "80 g (1 lata grande ovalada)" },
-                { name: "Queso de untar ligero", amount: "45 g" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
-              ],
-              steps: [
-                "Untar el queso en la tostada de pan y añadir el atún escurrido y desmenuzado.",
-                "Acompañar con la bebida de nueces fría o caliente al gusto."
-              ]
-            }
-          ]
-        },
-        {
-          id: "lun-comida",
-          type: "Comida",
-          time: "14:30",
-          image: "./images/comida-tortilla-espinacas.svg",
-          summary: "Arroz basmati, tortilla de espinacas y mozzarella, yogur proteico",
-          dishes: [
-            {
-              name: "Arroz basmati",
-              ingredients: [
-                { name: "Arroz basmati crudo", amount: "50 g (2 cucharadas soperas)" }
-              ],
-              steps: [
-                "Cocer el arroz basmati en agua hirviendo según el tiempo del paquete y escurrir."
-              ]
-            },
-            {
-              name: "Tortilla de espinacas y mozzarella",
-              ingredients: [
-                { name: "Huevo de gallina", amount: "120 g (2 unidades talla M)" },
-                { name: "Espinaca", amount: "100 g (1 plato pequeño)" },
-                { name: "Queso mozzarella para gratinar", amount: "45 g (1/4 de paquete de 200 g)" },
-                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
-              ],
-              steps: [
-                "Escaldar brevemente en abundante agua hirviendo las espinacas picadas. Sacar, escurrir y reservar.",
-                "Batir los huevos y agregar las espinacas. Volcar la mezcla en una sartén caliente ligeramente engrasada.",
-                "Cuando empiece a cuajar la base, repartir el queso mozzarella y doblar la tortilla dejando el queso dentro. Dar la vuelta y cocinar un minuto más para que se derrita."
-              ]
-            },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
-              ],
-              steps: []
-            }
-          ]
-        },
-        {
-          id: "lun-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-yogur-pina.svg",
-          summary: "Yogur líquido desnatado con almendras y piña",
-          dishes: [
-            {
-              name: "Yogur líquido desnatado con almendras y piña",
-              ingredients: [
-                { name: "Yogur líquido desnatado", amount: "300 ml (1 taza)" },
-                { name: "Almendra sin cáscara", amount: "15 g (10 almendras)" },
-                { name: "Piña natural", amount: "200 g (2 rodajas finas)" }
-              ],
-              steps: [
-                "Mezclar en un bol o vaso el yogur líquido con la piña troceada y las almendras.",
-                "También puedes tomar cada ingrediente por separado."
-              ]
-            }
-          ]
-        },
+        buildCarbonaraComida("lun"),
+        buildMeriendaFija("lun"),
         {
           id: "lun-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-merluza-ensalada.svg",
-          summary: "Ensalada de espinacas y queso feta, filete de merluza y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-lasana-espinacas.svg",
+          summary: "Lasaña de espinacas y requesón comercial, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Ensalada de espinacas y queso feta",
+              name: "Lasaña de espinacas y requesón comercial",
               ingredients: [
-                { name: "Espinaca", amount: "100 g (1 plato pequeño)" },
-                { name: "Queso feta", amount: "40 g (1 y 1/2 lonchas)" },
-                { name: "Aceite de oliva", amount: "10 g (1 cucharada sopera)" },
-                { name: "Limón", amount: "30 g (2 rodajas)" }
+                { name: "Lasaña de espinacas y requesón comercial", amount: "350 g (1 unidad)" }
               ],
               steps: [
-                "Lavar y picar finamente las espinacas.",
-                "Cortar el queso feta en dados.",
-                "Emplatar las espinacas en la base, añadir el queso feta y aliñar con aceite de oliva y zumo de limón."
+                "Retirar film protector y calentar al microondas a máxima potencia 3-4 minutos sin descongelar."
               ]
             },
-            {
-              name: "Filete de merluza",
-              ingredients: [
-                { name: "Filete de merluza", amount: "280 g (2 filetes)" }
-              ],
-              steps: [
-                "Cocinar los filetes de merluza a la plancha, al horno o al vapor al gusto."
-              ]
-            },
-            {
-              name: "Fruta de postre",
-              ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
-              ],
-              steps: []
-            }
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -142,124 +108,71 @@ const DIET_DATA = {
       dayIndex: 2,
       shortName: "Mar",
       name: "Martes",
+      macros: { kcal: "~1.610 kcal", protein: "162 g", carbs: "114 g", fat: "53 g" },
       meals: [
-        {
-          id: "mar-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-avena-platano.svg",
-          summary: "Leche desnatada con avena y 1 plátano",
-          dishes: [
-            {
-              name: "Leche desnatada con avena",
-              ingredients: [
-                { name: "Leche desnatada UHT", amount: "300 ml (1 taza)" },
-                { name: "Avena", amount: "45 g (3 cucharadas soperas)" }
-              ],
-              steps: [
-                "Mezclar la avena con la leche desnatada fría o templada al gusto."
-              ]
-            },
-            {
-              name: "Plátano",
-              ingredients: [
-                { name: "Plátano / banano", amount: "170 g (1 unidad mediana)" }
-              ],
-              steps: []
-            }
-          ]
-        },
         {
           id: "mar-comida",
           type: "Comida",
-          time: "14:30",
-          image: "./images/comida-macarrones-atun.svg",
-          summary: "Macarrones con boloñesa de atún y yogur proteico",
+          time: "13:30",
+          image: "./images/comida-pavo-pimienta.svg",
+          summary: "Ensalada con aguacate, boniato, pechuga de pavo en salsa de pimienta y manzana roja",
           dishes: [
             {
-              name: "Macarrones con boloñesa de atún",
+              name: "Ensalada de lechuga, tomate y aguacate",
               ingredients: [
-                { name: "Macarrones", amount: "80 g (2 vasos pequeños de 100 ml)" },
-                { name: "Atún al natural en conserva", amount: "85 g (1 lata grande ovalada)" },
-                { name: "Cebolla o cebolleta", amount: "90 g (1/2 cebolleta)" },
-                { name: "Tomate triturado natural", amount: "75 g" },
-                { name: "Aceite de oliva", amount: "10 g (1 cucharada sopera)" }
+                { name: "Lechuga", amount: "50 g (3 hojas grandes)" },
+                { name: "Tomate crudo", amount: "90 g (1 tomate pequeño)" },
+                { name: "Aguacate", amount: "35 g (1/6 pieza aprox.)" },
+                { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" }
               ],
               steps: [
-                "Cocer los macarrones en abundante agua con sal durante 12 minutos. Escurrir y reservar.",
-                "Pochar la cebolla finamente picada; cuando empiece a dorar añadir el tomate triturado y rehogar hasta que evapore el agua.",
-                "Incorporar al sofrito el atún escurrido y desmenuzado y cocinar durante 10 minutos.",
-                "Mezclar los macarrones con la salsa de tomate y atún. Aderezar con especias o hierbas aromáticas al gusto."
+                "Lavar y trocear lechuga y tomate, añadir aguacate loncheado y aliñar con el aceite."
               ]
             },
             {
-              name: "Yogur proteico",
+              name: "Boniato asado/cocido",
               ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
+                { name: "Boniato", amount: "120 g" }
               ],
               steps: []
-            }
-          ]
-        },
-        {
-          id: "mar-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-tostada-aguacate.svg",
-          summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
-          dishes: [
+            },
             {
-              name: "Bebida de nueces y tostada de pan de barra con tomate y aguacate",
+              name: "Pechuga de pavo en salsa de pimienta",
               ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Tomate crudo", amount: "65 g (4 rodajas)" },
-                { name: "Aguacate / palta", amount: "75 g (9 lonchas finas)" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
+                { name: "Pechuga de pavo fresca", amount: "200 g" },
+                { name: "Pimienta negra en grano", amount: "5 g (al gusto)" },
+                { name: "Leche evaporada", amount: "70 g" }
               ],
               steps: [
-                "Tostar en la plancha caliente el pan y colocar encima el tomate y el aguacate loncheados.",
-                "Servir la bebida de nueces al gusto, fría o caliente."
+                "Tostar ligeramente la pimienta en sartén, verter la leche evaporada y cocer 10 min a fuego suave.",
+                "Hacer el pavo a la plancha y napar con la salsa."
               ]
-            }
+            },
+            buildManzanaComida()
           ]
         },
+        buildMeriendaFija("mar"),
         {
           id: "mar-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-brocheta-solomillo.svg",
-          summary: "Brocheta de solomillo de buey, champiñón y calabacín con arroz basmati y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-lomo-tomate.svg",
+          summary: "Lomo de cerdo a la plancha con tomate y cebolla, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Brocheta de solomillo de buey, champiñón y calabacín con arroz basmati",
+              name: "Lomo de cerdo a la plancha con tomate y cebolla",
               ingredients: [
-                { name: "Solomillo de buey", amount: "120 g (1 filete)" },
-                { name: "Arroz basmati crudo", amount: "60 g" },
-                { name: "Calabacín / zucchini", amount: "150 g (1/2 calabacín mediano)" },
-                { name: "Champiñón o seta", amount: "100 g (5 unidades medianas)" },
-                { name: "Aceite de oliva", amount: "15 g" },
-                { name: "Limón", amount: "15 g (1 rodaja)" },
-                { name: "Ajo", amount: "5 g (1 diente)" },
-                { name: "Orégano", amount: "2 g (al gusto)" },
-                { name: "Pimienta negra", amount: "1 g (al gusto)" }
+                { name: "Lomo de cerdo magro", amount: "250 g (4 filetes)" },
+                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" },
+                { name: "Cebolla o cebolleta", amount: "125 g (1 cebolleta)" },
+                { name: "Tomate crudo", amount: "250 g (1 tomate grande)" }
               ],
               steps: [
-                "Preparar un adobo mezclando el aceite, el zumo de limón, el orégano, el ajo bien picado y la pimienta. Batir para que emulsione.",
-                "Trocear el solomillo de buey en trozos gruesos, colocar en un cuenco y regar con el adobo. Dejar marinar mínimo media hora en el frigorífico.",
-                "Cocer el arroz basmati en un cazo con el doble de agua durante 10 minutos. Dejar reposar otros 5 minutos con el fuego apagado.",
-                "Limpiar los champiñones y trocear en cuartos. Cortar el calabacín en trozos de tamaño similar.",
-                "Escurrir la carne e insertarla en las brochetas alternando con calabacín y champiñón.",
-                "Asar la brocheta en una plancha caliente girándola para cocinarla por todos los lados.",
-                "Emplatar la brocheta con el arroz basmati al lado."
+                "Asar el lomo a la plancha.",
+                "Cortar cebolla en juliana y tomate en dados, aliñar con el aceite y servir de guarnición."
               ]
             },
-            {
-              name: "Fruta de postre",
-              ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
-              ],
-              steps: []
-            }
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -269,125 +182,68 @@ const DIET_DATA = {
       dayIndex: 3,
       shortName: "Mié",
       name: "Miércoles",
+      macros: { kcal: "~1.645 kcal", protein: "156 g", carbs: "145 g", fat: "45 g" },
       meals: [
-        {
-          id: "mie-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-tostada-atun.svg",
-          summary: "Bebida de nueces y tostada con atún y queso de untar",
-          dishes: [
-            {
-              name: "Bebida de nueces y tostada de pan de barra con atún y queso de untar",
-              ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Atún enlatado en agua", amount: "80 g (1 lata grande ovalada)" },
-                { name: "Queso de untar ligero", amount: "45 g" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
-              ],
-              steps: [
-                "Untar el queso en la tostada de pan y añadir el atún escurrido y desmenuzado.",
-                "Acompañar con la bebida de nueces fría o caliente al gusto."
-              ]
-            }
-          ]
-        },
         {
           id: "mie-comida",
           type: "Comida",
-          time: "14:30",
-          image: "./images/comida-pollo-carbonara.svg",
-          summary: "Arroz basmati, pollo cremoso a la carbonara y yogur proteico",
+          time: "13:30",
+          image: "./images/comida-ternera-brocoli.svg",
+          summary: "Salteado de guisantes y arroz basmati con brócoli y ternera, y manzana roja",
           dishes: [
             {
-              name: "Arroz basmati",
+              name: "Salteado de guisantes y arroz basmati con brócoli y ternera",
               ingredients: [
-                { name: "Arroz basmati crudo", amount: "50 g (2 cucharadas soperas)" }
+                { name: "Carne picada de ternera magra", amount: "160 g" },
+                { name: "Arroz basmati crudo", amount: "40 g" },
+                { name: "Guisantes al natural enlatados", amount: "120 g" },
+                { name: "Brócoli", amount: "200 g (4 floretas)" },
+                { name: "Cebolla blanca", amount: "50 g (1/2 pequeña)" },
+                { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" },
+                { name: "Hierbabuena", amount: "1 g" },
+                { name: "Pimienta negra", amount: "0,5 g" }
               ],
               steps: [
-                "Cocer el arroz basmati en agua hirviendo según el tiempo del paquete y escurrir."
+                "Cocer el brócoli en agua con sal y escurrir.",
+                "Cocer el arroz basmati 10 min y reposar 5 min.",
+                "Rehogar la cebolla con el aceite, añadir la ternera y dorar.",
+                "Incorporar brócoli, hierbabuena, arroz y guisantes; saltear todo junto."
               ]
             },
-            {
-              name: "Pollo cremoso a la carbonara",
-              ingredients: [
-                { name: "Pollo (pechuga / solomillo)", amount: "160 g" },
-                { name: "Huevo de gallina", amount: "60 g (1 unidad talla M)" },
-                { name: "Jamón serrano", amount: "30 g (3 lonchas)" },
-                { name: "Queso fresco batido desnatado", amount: "80 g (3 cucharadas soperas)" },
-                { name: "Pimienta negra", amount: "0,5 g" },
-                { name: "Aceite de oliva", amount: "5 g (1 cucharada de postre)" }
-              ],
-              steps: [
-                "Cortar la pechuga de pollo en dados o tiras de tamaño similar. Calentar una sartén con el aceite y dorar bien el pollo. Añadir el jamón serrano en tiras y rehogar 1-2 minutos.",
-                "Batir el huevo junto con el queso fresco batido 0% y la pimienta negra hasta obtener una mezcla homogénea.",
-                "Retirar la sartén del fuego unos segundos y añadir la mezcla de huevo y queso fresco batido. Remover continuamente para que la salsa espese con el calor residual sin cuajarse por completo.",
-                "Volver a poner a fuego muy suave unos segundos si hace falta, removiendo constantemente hasta obtener una salsa cremosa.",
-                "Servir inmediatamente con un poco más de pimienta negra recién molida por encima."
-              ]
-            },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
-              ],
-              steps: []
-            }
+            buildManzanaComida()
           ]
         },
-        {
-          id: "mie-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-yogur-pina.svg",
-          summary: "Yogur líquido desnatado con almendras y piña",
-          dishes: [
-            {
-              name: "Yogur líquido desnatado con almendras y piña",
-              ingredients: [
-                { name: "Yogur líquido desnatado", amount: "300 ml (1 taza)" },
-                { name: "Almendra sin cáscara", amount: "15 g (10 almendras)" },
-                { name: "Piña natural", amount: "200 g (2 rodajas finas)" }
-              ],
-              steps: [
-                "Mezclar en un bol o vaso el yogur líquido con la piña troceada y las almendras.",
-                "También puedes tomar cada ingrediente por separado."
-              ]
-            }
-          ]
-        },
+        buildMeriendaFija("mie"),
         {
           id: "mie-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-salteado-gambas.svg",
-          summary: "Salteado de gambas con champiñón y guisantes sobre arroz basmati y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-pollo-curry.svg",
+          summary: "Pollo al curry con zanahorias, boniato, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Salteado de gambas con champiñón y guisantes sobre arroz basmati",
+              name: "Pollo al curry con zanahorias",
               ingredients: [
-                { name: "Arroz basmati crudo", amount: "80 g" },
-                { name: "Gamba o camarón", amount: "125 g (1 ración grande, 11-15 uds)" },
-                { name: "Guisante al natural enlatado", amount: "80 g (1 unidad)" },
-                { name: "Champiñón o seta", amount: "125 g (5 unidades medianas)" },
-                { name: "Ajo", amount: "5 g (1 diente)" },
-                { name: "Cúrcuma", amount: "1 g (al gusto)" },
-                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
+                { name: "Pechuga o solomillo de pollo", amount: "250 g (2 filetes)" },
+                { name: "Zanahoria", amount: "120 g" },
+                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" },
+                { name: "Curry", amount: "2 g" },
+                { name: "Jengibre en polvo", amount: "2 g" }
               ],
               steps: [
-                "Saltear brevemente el arroz antes de cubrir con tres partes de agua por una de arroz. Cocer durante 15 minutos hasta consumir todo el agua y reservar.",
-                "Calentar el aceite en una cazuela plana y agregar el champiñón troceado y el ajo picado finamente. Saltear.",
-                "Cuando empiece a dorar, añadir los guisantes escurridos y las gambas peladas y descabezadas. Añadir la cúrcuma y rehogar el conjunto.",
-                "Emplatar el arroz en la base con ayuda de un aro y colocar encima el salteado de gambas con champiñones y guisantes."
+                "Rehogar la zanahoria en dados con el aceite unos minutos.",
+                "Añadir el pollo troceado hasta que coja color.",
+                "Espolvorear curry y jengibre y cocinar a fuego suave removiendo hasta que esté hecho."
               ]
             },
             {
-              name: "Fruta de postre",
+              name: "Boniato asado/cocido",
               ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
+                { name: "Boniato", amount: "100 g" }
               ],
               steps: []
-            }
+            },
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -397,119 +253,32 @@ const DIET_DATA = {
       dayIndex: 4,
       shortName: "Jue",
       name: "Jueves",
+      macros: { kcal: "~1.600 kcal", protein: "112 g", carbs: "156 g", fat: "56 g" },
       meals: [
-        {
-          id: "jue-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-avena-platano.svg",
-          summary: "Leche desnatada con avena y 1 plátano",
-          dishes: [
-            {
-              name: "Leche desnatada con avena",
-              ingredients: [
-                { name: "Leche desnatada UHT", amount: "300 ml (1 taza)" },
-                { name: "Avena", amount: "45 g (3 cucharadas soperas)" }
-              ],
-              steps: [
-                "Mezclar la avena con la leche desnatada fría o templada al gusto."
-              ]
-            },
-            {
-              name: "Plátano",
-              ingredients: [
-                { name: "Plátano / banano", amount: "170 g (1 unidad mediana)" }
-              ],
-              steps: []
-            }
-          ]
-        },
-        {
-          id: "jue-comida",
-          type: "Comida",
-          time: "14:30",
-          image: "./images/comida-macarrones-atun.svg",
-          summary: "Macarrones con boloñesa de atún y yogur proteico",
-          dishes: [
-            {
-              name: "Macarrones con boloñesa de atún",
-              ingredients: [
-                { name: "Macarrones", amount: "80 g (2 vasos pequeños de 100 ml)" },
-                { name: "Atún al natural en conserva", amount: "85 g (1 lata grande ovalada)" },
-                { name: "Cebolla o cebolleta", amount: "90 g (1/2 cebolleta)" },
-                { name: "Tomate triturado natural", amount: "75 g" },
-                { name: "Aceite de oliva", amount: "10 g (1 cucharada sopera)" }
-              ],
-              steps: [
-                "Cocer los macarrones en abundante agua con sal durante 12 minutos. Escurrir y reservar.",
-                "Pochar la cebolla finamente picada; cuando empiece a dorar añadir el tomate triturado y rehogar hasta que evapore el agua.",
-                "Incorporar al sofrito el atún escurrido y desmenuzado y cocinar durante 10 minutos.",
-                "Mezclar los macarrones con la salsa de tomate y atún. Aderezar con especias o hierbas aromáticas al gusto."
-              ]
-            },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
-              ],
-              steps: []
-            }
-          ]
-        },
-        {
-          id: "jue-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-tostada-aguacate.svg",
-          summary: "Bebida de nueces y tostada de pan con tomate y aguacate",
-          dishes: [
-            {
-              name: "Bebida de nueces y tostada de pan de barra con tomate y aguacate",
-              ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Tomate crudo", amount: "65 g (4 rodajas)" },
-                { name: "Aguacate / palta", amount: "75 g (9 lonchas finas)" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
-              ],
-              steps: [
-                "Tostar en la plancha caliente el pan y colocar encima el tomate y el aguacate loncheados.",
-                "Servir la bebida de nueces al gusto, fría o caliente."
-              ]
-            }
-          ]
-        },
+        buildCarbonaraComida("jue"),
+        buildMeriendaFija("jue"),
         {
           id: "jue-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-pollo-curry.svg",
-          summary: "Pollo al curry con patatas y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-bocadillo-tortilla.svg",
+          summary: "Bocadillo de tortilla con anchoas y tomate, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Pollo al curry con patatas",
+              name: "Bocadillo de tortilla con anchoas y tomate",
               ingredients: [
-                { name: "Pollo (pechuga / solomillo)", amount: "250 g (2 filetes)" },
-                { name: "Patata", amount: "240 g (1 unidad mediana)" },
-                { name: "Cebolla o cebolleta", amount: "120 g (1 cebolleta)" },
-                { name: "Aceite de oliva", amount: "10 g (1 cucharada sopera)" },
-                { name: "Curry", amount: "3 g" },
-                { name: "Pimienta negra", amount: "1 g (al gusto)" }
+                { name: "Pan blanco", amount: "80 g (1/3 de barra aprox.)" },
+                { name: "Huevo de gallina", amount: "120 g (2 unidades talla M)" },
+                { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" },
+                { name: "Tomate crudo", amount: "90 g (1 pequeño)" },
+                { name: "Anchoas en aceite bien escurridas", amount: "30 g (1 lata pequeña)" }
               ],
               steps: [
-                "Pelar y picar la cebolla y la patata en dados.",
-                "Calentar el aceite en una sartén y sofreír la cebolla 2-3 minutos; cuando empiece a dorar añadir el curry y remover.",
-                "Incorporar el pollo cortado en dados y sazonado con pimienta. Dorar a fuego fuerte unos minutos.",
-                "Agregar las patatas y un cazo de agua hirviendo. Cocer con el recipiente tapado durante 15 minutos removiendo a menudo.",
-                "Apagar el fuego cuando la patata esté blanda y emplatar."
+                "Cuajar la tortilla con el huevo batido en sartén con el aceite.",
+                "Montar el bocadillo con tomate en rodajas, la tortilla y las anchoas por encima."
               ]
             },
-            {
-              name: "Fruta de postre",
-              ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
-              ],
-              steps: []
-            }
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -519,122 +288,66 @@ const DIET_DATA = {
       dayIndex: 5,
       shortName: "Vie",
       name: "Viernes",
+      macros: { kcal: "~1.530 kcal", protein: "171 g", carbs: "127 g", fat: "36 g" },
       meals: [
-        {
-          id: "vie-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-tostada-atun.svg",
-          summary: "Bebida de nueces y tostada con atún y queso de untar",
-          dishes: [
-            {
-              name: "Bebida de nueces y tostada de pan de barra con atún y queso de untar",
-              ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Atún enlatado en agua", amount: "80 g (1 lata grande ovalada)" },
-                { name: "Queso de untar ligero", amount: "45 g" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
-              ],
-              steps: [
-                "Untar el queso en la tostada de pan y añadir el atún escurrido y desmenuzado.",
-                "Acompañar con la bebida de nueces fría o caliente al gusto."
-              ]
-            }
-          ]
-        },
         {
           id: "vie-comida",
           type: "Comida",
-          time: "14:30",
-          image: "./images/comida-tortilla-espinacas.svg",
-          summary: "Arroz basmati, tortilla de espinacas y mozzarella, yogur proteico",
+          time: "13:30",
+          image: "./images/comida-pavo-canonigos.svg",
+          summary: "Pechuga de pavo a la plancha con maíz y canónigos, arroz blanco y manzana roja",
           dishes: [
             {
-              name: "Arroz basmati",
+              name: "Pechuga de pavo a la plancha con maíz y canónigos",
               ingredients: [
-                { name: "Arroz basmati crudo", amount: "50 g (2 cucharadas soperas)" }
+                { name: "Pechuga de pavo fresca", amount: "225 g (1 filete grande)" },
+                { name: "Canónigos", amount: "100 g (1 plato grande)" },
+                { name: "Maíz dulce enlatado", amount: "50 g" },
+                { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" }
               ],
               steps: [
-                "Cocer el arroz basmati en agua hirviendo según el tiempo del paquete y escurrir."
+                "Asar el pavo a la plancha con especias al gusto.",
+                "Mezclar canónigos y maíz escurrido y aliñar con el aceite."
               ]
             },
             {
-              name: "Tortilla de espinacas y mozzarella",
+              name: "Arroz blanco para microondas",
               ingredients: [
-                { name: "Huevo de gallina", amount: "120 g (2 unidades talla M)" },
-                { name: "Espinaca", amount: "100 g (1 plato pequeño)" },
-                { name: "Queso mozzarella para gratinar", amount: "45 g (1/4 de paquete de 200 g)" },
-                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
-              ],
-              steps: [
-                "Escaldar brevemente en abundante agua hirviendo las espinacas picadas. Sacar, escurrir y reservar.",
-                "Batir los huevos y agregar las espinacas. Volcar la mezcla en una sartén caliente ligeramente engrasada.",
-                "Cuando empiece a cuajar la base, repartir el queso mozzarella y doblar la tortilla dejando el queso dentro. Dar la vuelta y cocinar un minuto más para que se derrita."
-              ]
-            },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
+                { name: "Arroz blanco para microondas", amount: "90 g (aprox. 3/4 de vasito)" }
               ],
               steps: []
-            }
+            },
+            buildManzanaComida()
           ]
         },
-        {
-          id: "vie-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-yogur-pina.svg",
-          summary: "Yogur líquido desnatado con almendras y piña",
-          dishes: [
-            {
-              name: "Yogur líquido desnatado con almendras y piña",
-              ingredients: [
-                { name: "Yogur líquido desnatado", amount: "300 ml (1 taza)" },
-                { name: "Almendra sin cáscara", amount: "15 g (10 almendras)" },
-                { name: "Piña natural", amount: "200 g (2 rodajas finas)" }
-              ],
-              steps: [
-                "Mezclar en un bol o vaso el yogur líquido con la piña troceada y las almendras.",
-                "También puedes tomar cada ingrediente por separado."
-              ]
-            }
-          ]
-        },
+        buildMeriendaFija("vie"),
         {
           id: "vie-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-ensalada-pollo.svg",
-          summary: "Ensalada de pollo y espinacas baby con arroz basmati y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-pavo-tomate.svg",
+          summary: "Pechuga de pavo con tomate asado, boniato, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Ensalada de pollo y espinacas baby con arroz basmati",
+              name: "Pechuga de pavo con tomate asado",
               ingredients: [
-                { name: "Pollo (pechuga / solomillo)", amount: "150 g" },
-                { name: "Arroz basmati crudo", amount: "50 g (2 cucharadas soperas)" },
-                { name: "Tomate cherry", amount: "125 g" },
-                { name: "Pepino", amount: "90 g (1 unidad pequeña)" },
-                { name: "Espinaca", amount: "60 g" },
-                { name: "Limón", amount: "60 g (4 rodajas)" },
-                { name: "Aceite de oliva", amount: "13 g (1 cucharada sopera)" }
+                { name: "Pechuga de pavo fresca", amount: "250 g" },
+                { name: "Tomate crudo", amount: "250 g (1 tomate grande)" },
+                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
               ],
               steps: [
-                "Asar en la plancha caliente el filete de pollo, trocear y reservar.",
-                "Colocar el arroz basmati en un colador y lavar bajo el chorro de agua fría medio minuto. Cocer 15 minutos con el doble de agua que de arroz, apagar el fuego y dejar reposar.",
-                "Preparar una vinagreta mezclando el aceite de oliva con el zumo de limón y batir bien para que emulsione.",
-                "Colocar las hojas de espinacas baby en la base del plato, poner encima el arroz mezclado con los tomates cherry y el pepino en dados y aliñar con la vinagreta.",
-                "Añadir por último el pollo loncheado."
+                "Asar el pavo a la plancha.",
+                "Cortar el tomate en rodajas gruesas y asarlo en sartén con el aceite y especias al gusto."
               ]
             },
             {
-              name: "Fruta de postre",
+              name: "Boniato asado/cocido",
               ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
+                { name: "Boniato", amount: "100 g" }
               ],
               steps: []
-            }
+            },
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -644,115 +357,58 @@ const DIET_DATA = {
       dayIndex: 6,
       shortName: "Sáb",
       name: "Sábado",
+      macros: { kcal: "~1.650 kcal", protein: "152 g", carbs: "158 g", fat: "41 g" },
       meals: [
-        {
-          id: "sab-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-avena-platano.svg",
-          summary: "Leche desnatada con avena y 1 plátano",
-          dishes: [
-            {
-              name: "Leche desnatada con avena",
-              ingredients: [
-                { name: "Leche desnatada UHT", amount: "300 ml (1 taza)" },
-                { name: "Avena", amount: "45 g (3 cucharadas soperas)" }
-              ],
-              steps: [
-                "Mezclar la avena con la leche desnatada fría o templada al gusto."
-              ]
-            },
-            {
-              name: "Plátano",
-              ingredients: [
-                { name: "Plátano / banano", amount: "170 g (1 unidad mediana)" }
-              ],
-              steps: []
-            }
-          ]
-        },
         {
           id: "sab-comida",
           type: "Comida",
-          time: "14:30",
-          image: "./images/comida-espaguetis-gambas.svg",
-          summary: "Espaguetis con gambas y yogur proteico",
+          time: "13:30",
+          image: "./images/comida-menestra-pollo.svg",
+          summary: "Menestra de verduras con boniato y pechuga de pollo a la plancha, y manzana roja",
           dishes: [
             {
-              name: "Espaguetis con gambas",
+              name: "Menestra de verduras con boniato y pechuga de pollo a la plancha",
               ingredients: [
-                { name: "Espagueti", amount: "100 g (2/10 de paquete de 500 g)" },
-                { name: "Gamba o camarón", amount: "80 g (1 ración mediana, 7-10 uds)" },
-                { name: "Cebolla o cebolleta", amount: "125 g (1 cebolleta)" },
-                { name: "Ajo", amount: "10 g (2 dientes)" },
-                { name: "Aceite de oliva", amount: "10 g (1 cucharada sopera)" }
+                { name: "Pechuga o solomillo de pollo", amount: "220 g" },
+                { name: "Judía verde", amount: "175 g" },
+                { name: "Zanahoria", amount: "120 g" },
+                { name: "Boniato", amount: "120 g" },
+                { name: "Cebolla blanca", amount: "50 g (1/2 pequeña)" },
+                { name: "Aceite de oliva", amount: "5 g (1 cucharadita)" }
               ],
               steps: [
-                "Cocer los espaguetis en abundante agua hirviendo durante 15 minutos. Escurrir y reservar.",
-                "En una sartén con aceite pochar el ajo picado y la cebolla troceada hasta que se dore; agregar entonces las gambas peladas y saltear.",
-                "Añadir los espaguetis reservados y mezclar bien todo el conjunto."
+                "Cocer las judías verdes y el boniato en dados durante 20 min y escurrir.",
+                "Pochar la cebolla y la zanahoria en dados con el aceite hasta dorar y añadir sobre la menestra.",
+                "Hacer el pollo a la plancha y emplatar todo junto."
               ]
             },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
-              ],
-              steps: []
-            }
+            buildManzanaComida()
           ]
         },
-        {
-          id: "sab-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-platano-almendras.svg",
-          summary: "Plátano grande y almendras",
-          dishes: [
-            {
-              name: "Plátano y almendras",
-              ingredients: [
-                { name: "Plátano / banano", amount: "225 g (1 unidad grande)" },
-                { name: "Almendra sin cáscara", amount: "20 g (15 almendras)" }
-              ],
-              steps: []
-            }
-          ]
-        },
+        buildMeriendaFija("sab"),
         {
           id: "sab-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-hamburguesa-pollo.svg",
-          summary: "Bocadillo completo de hamburguesa de pollo y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-pizza-casera.svg",
+          summary: "Pizza Fit de atún, cebolla y pimiento, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Bocadillo completo de hamburguesa de pollo",
+              name: "Pizza Fit de atún, cebolla y pimiento",
               ingredients: [
-                { name: "Hamburguesa de pollo", amount: "130 g (1 unidad)" },
-                { name: "Pan blanco", amount: "70 g" },
-                { name: "Queso Havarti Light", amount: "30 g" },
-                { name: "Huevo de gallina", amount: "30 g" },
-                { name: "Bacon", amount: "25 g (2 lonchas)" },
-                { name: "Tomate crudo", amount: "40 g (2 rodajas)" },
-                { name: "Cebolla o cebolleta", amount: "30 g (1 trozo pequeño)" },
-                { name: "Lechuga", amount: "20 g (1 hoja grande)" },
-                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
+                { name: "Fajita integral", amount: "80 g (2 unidades)" },
+                { name: "Tomate triturado natural", amount: "130 g" },
+                { name: "Queso mozzarella para gratinar", amount: "50 g" },
+                { name: "Atún al natural enlatado", amount: "110 g (2 latas pequeñas)" },
+                { name: "Cebolla o cebolleta", amount: "50 g (1/3 unidad)" },
+                { name: "Pimiento rojo", amount: "70 g (1 pequeño)" }
               ],
               steps: [
-                "Hacer el bacon en la plancha caliente; cuando esté tostado retirar y reservar. Agregar el huevo y cocinar a la plancha, reservando junto con el bacon.",
-                "Lavar y cortar en lonchas finas el tomate y la cebolla. Trocear la lechuga limpia.",
-                "Asar la hamburguesa en la plancha caliente.",
-                "Montar el bocadillo colocando primero la hamburguesa, encima el queso en lonchas, después el bacon y el huevo a la plancha, y por último la cebolla, la lechuga y el tomate."
+                "Usar las fajitas como base, extender el tomate triturado, repartir la mozzarella, cebolla en aros, pimiento en tiras y atún escurrido.",
+                "Hornear a 180 °C durante 10 minutos."
               ]
             },
-            {
-              name: "Fruta de postre",
-              ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
-              ],
-              steps: []
-            }
+            buildPostreCenaFijo()
           ]
         }
       ]
@@ -762,231 +418,339 @@ const DIET_DATA = {
       dayIndex: 0,
       shortName: "Dom",
       name: "Domingo",
+      macros: { kcal: "~1.670 kcal", protein: "149 g", carbs: "129 g", fat: "60 g" },
       meals: [
-        {
-          id: "dom-desayuno",
-          type: "Desayuno",
-          time: "10:30 - 11:00",
-          image: "./images/desayuno-tostada-atun.svg",
-          summary: "Bebida de nueces y tostada con atún y queso de untar",
-          dishes: [
-            {
-              name: "Bebida de nueces y tostada de pan de barra con atún y queso de untar",
-              ingredients: [
-                { name: "Pan blanco", amount: "100 g" },
-                { name: "Atún enlatado en agua", amount: "80 g (1 lata grande ovalada)" },
-                { name: "Queso de untar ligero", amount: "45 g" },
-                { name: "Bebida de nueces", amount: "300 ml (1 taza)" }
-              ],
-              steps: [
-                "Untar el queso en la tostada de pan y añadir el atún escurrido y desmenuzado.",
-                "Acompañar con la bebida de nueces fría o caliente al gusto."
-              ]
-            }
-          ]
-        },
         {
           id: "dom-comida",
           type: "Comida",
-          time: "14:30",
-          image: "./images/comida-salmorejo-ensalada.svg",
-          summary: "Ensalada de lechuga, tomate y aguacate, salmorejo con jamón y huevo, yogur proteico",
+          time: "13:30",
+          image: "./images/comida-lomo-patatas.svg",
+          summary: "Lomo de cerdo a la plancha con patatas asadas y manzana roja",
           dishes: [
             {
-              name: "Ensalada de lechuga, tomate y aguacate",
+              name: "Lomo de cerdo a la plancha con patatas asadas",
               ingredients: [
-                { name: "Tomate crudo", amount: "150 g (1 tomate pequeño tipo raff)" },
-                { name: "Aguacate / palta", amount: "100 g (1/2 pieza)" },
-                { name: "Lechuga", amount: "70 g (4 hojas grandes)" },
+                { name: "Lomo de cerdo magro", amount: "250 g (4 filetes)" },
+                { name: "Patata", amount: "180 g (1 mediana-pequeña)" },
                 { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" }
               ],
               steps: [
-                "Lavar y trocear la lechuga y el tomate.",
-                "Pelar el aguacate y lonchear.",
-                "Emplatar las hortalizas con las lonchas de aguacate por encima y aliñar con aceite de oliva."
+                "Asar el lomo a la plancha.",
+                "Pochar o asar la patata en rodajas finas con el aceite (o en freidora de aire/horno) y emplatar."
               ]
             },
-            {
-              name: "Salmorejo con picada de jamón serrano y huevo",
-              ingredients: [
-                { name: "Tomate crudo", amount: "200 g (1 y 1/2 tomate mediano)" },
-                { name: "Pan blanco", amount: "60 g (1/4 de barra de 250 g)" },
-                { name: "Huevo de gallina", amount: "60 g (1 unidad talla M)" },
-                { name: "Jamón serrano", amount: "20 g (2 lonchas)" },
-                { name: "Aceite de oliva", amount: "8 g (1 cucharada de postre)" },
-                { name: "Vinagre", amount: "8 g (al gusto)" },
-                { name: "Ajo", amount: "3 g (1/2 diente)" }
-              ],
-              steps: [
-                "Pelar y picar el ajo. Colocar en un recipiente y cubrir con el vinagre.",
-                "Mientras el ajo macera, cocer el huevo en abundante agua hirviendo durante 10 minutos y reservar.",
-                "Colocar en el vaso de la batidora el tomate pelado y despepitado, agregar el pan mojado, el ajo y el vinagre y batir. Mientras bate, añadir el aceite en hilo fino para que emulsione.",
-                "Servir el salmorejo bien frío con el huevo cocido y el jamón serrano picados finos."
-              ]
-            },
-            {
-              name: "Yogur proteico",
-              ingredients: [
-                { name: "Yogur proteico", amount: "120 g (1 unidad)" }
-              ],
-              steps: []
-            }
+            buildManzanaComida()
           ]
         },
-        {
-          id: "dom-merienda",
-          type: "Merienda",
-          time: "17:00",
-          image: "./images/merienda-platano-almendras.svg",
-          summary: "Plátano grande y almendras",
-          dishes: [
-            {
-              name: "Plátano y almendras",
-              ingredients: [
-                { name: "Plátano / banano", amount: "225 g (1 unidad grande)" },
-                { name: "Almendra sin cáscara", amount: "20 g (15 almendras)" }
-              ],
-              steps: []
-            }
-          ]
-        },
+        buildMeriendaFija("dom"),
         {
           id: "dom-cena",
           type: "Cena",
-          time: "21:30",
-          image: "./images/cena-pizza-casera.svg",
-          summary: "Pizza casera con pimiento, cebolla y atún y 1 manzana",
+          time: "22:00",
+          image: "./images/cena-hamburguesa-pollo.svg",
+          summary: "Bocadillo de hamburguesa de pavo con bacon y queso, kéfir y chocolate negro",
           dishes: [
             {
-              name: "Pizza casera con pimiento, cebolla y atún",
+              name: "Bocadillo de hamburguesa de pavo con bacon y queso",
               ingredients: [
-                { name: "Pimiento rojo", amount: "100 g (1/2 unidad mediana)" },
-                { name: "Cebolla o cebolleta", amount: "100 g (1 cebolleta)" },
-                { name: "Harina de trigo", amount: "80 g (6 cucharadas soperas rasas)" },
-                { name: "Tomate triturado natural", amount: "75 g" },
-                { name: "Agua mineral", amount: "60 ml" },
-                { name: "Queso mozzarella para gratinar", amount: "45 g (1/4 de paquete de 200 g)" },
-                { name: "Atún enlatado en agua", amount: "30 g (1/2 lata pequeña redonda)" },
-                { name: "Aceite de oliva", amount: "5 g (1 cucharada de postre)" },
-                { name: "Levadura química", amount: "1 g" },
-                { name: "Orégano", amount: "1 g (al gusto)" }
+                { name: "Pan blanco", amount: "70 g" },
+                { name: "Hamburguesa de pavo", amount: "130 g (1 unidad)" },
+                { name: "Queso Havarti Light", amount: "30 g" },
+                { name: "Bacon", amount: "25 g (1-2 lonchas finas)" }
               ],
               steps: [
-                "Preparar la masa colocando en un bol la harina y la levadura, agregando poco a poco el agua hasta formar una masa homogénea. Formar una bola y reposar 10 minutos a temperatura ambiente. Estirar y plegar varias veces sobre sí misma, dejar reposar 15 minutos y repetir. Tapar y guardar en la nevera hasta el día siguiente para estirar muy fina sobre papel de hornear.",
-                "Cubrir la masa con el tomate triturado y la mozzarella rallada; colocar encima los aros de cebolla, el pimiento en tiras y el atún escurrido y desmenuzado.",
-                "Sazonar, espolvorear con orégano y agregar un hilo de aceite de oliva.",
-                "Deslizar sobre papel de hornear directamente en la base del horno y cocinar 3-4 minutos a 240 °C (comprobar si la base está dorada o necesita unos minutos más).",
-                "Emplatar y cortar en porciones."
-              ],
-              note: "Si prefieres preparar varias bases a la vez, puedes multiplicar las cantidades de la masa. Si no tienes tiempo, también puedes usar una base de pizza comercial ya elaborada."
+                "Dorar el bacon a la plancha y reservar.",
+                "Hacer la hamburguesa de pavo a la plancha.",
+                "Montar el bocadillo con la hamburguesa, el queso y el bacon."
+              ]
             },
-            {
-              name: "Fruta de postre",
-              ingredients: [
-                { name: "Manzana", amount: "1 unidad" }
-              ],
-              steps: []
-            }
+            buildPostreCenaFijo()
           ]
         }
       ]
     }
-  ],
+  ];
 
-  shoppingCategories: [
-    {
-      id: "lacteos",
-      name: "Lácteos y bebidas vegetales",
-      color: "cyan",
-      items: [
-        { id: "shop-bebida-nueces", name: "Bebida de nueces", amount: "1.800 ml (6 tomas)" },
-        { id: "shop-leche-desnatada", name: "Leche desnatada UHT", amount: "900 ml" },
-        { id: "shop-yogur-liquido", name: "Yogur líquido desnatado", amount: "900 ml" },
-        { id: "shop-yogur-proteico", name: "Yogur proteico", amount: "840 g (7 uds)" },
-        { id: "shop-queso-untar", name: "Queso de untar ligero", amount: "180 g" },
-        { id: "shop-mozzarella", name: "Queso mozzarella para gratinar", amount: "135 g" },
-        { id: "shop-queso-batido", name: "Queso fresco batido desnatado", amount: "80 g" },
-        { id: "shop-queso-feta", name: "Queso feta", amount: "40 g" },
-        { id: "shop-havarti", name: "Queso Havarti Light", amount: "30 g" }
-      ]
-    },
-    {
-      id: "proteinas",
-      name: "Carnes, pescados y huevos",
-      color: "rose",
-      items: [
-        { id: "shop-pollo", name: "Pollo (pechuga / solomillo)", amount: "560 g" },
-        { id: "shop-huevo", name: "Huevo de gallina", amount: "390 g (~7 uds)" },
-        { id: "shop-atun-agua", name: "Atún enlatado en agua", amount: "350 g" },
-        { id: "shop-merluza", name: "Filete de merluza", amount: "280 g (2 filetes)" },
-        { id: "shop-gamba", name: "Gamba o camarón", amount: "205 g" },
-        { id: "shop-atun-natural", name: "Atún al natural en conserva", amount: "170 g" },
-        { id: "shop-hamburguesa-pollo", name: "Hamburguesa de pollo", amount: "130 g (1 ud)" },
-        { id: "shop-solomillo-buey", name: "Solomillo de buey", amount: "120 g" },
-        { id: "shop-jamon-serrano", name: "Jamón serrano", amount: "50 g" },
-        { id: "shop-bacon", name: "Bacon", amount: "25 g" }
-      ]
-    },
-    {
-      id: "frutas",
-      name: "Frutas",
-      color: "amber",
-      items: [
-        { id: "shop-manzana", name: "Manzana", amount: "7 unidades" },
-        { id: "shop-platano", name: "Plátano / banano", amount: "960 g (5 uds)" },
-        { id: "shop-pina", name: "Piña natural", amount: "600 g" },
-        { id: "shop-aguacate", name: "Aguacate / palta", amount: "250 g" },
-        { id: "shop-limon", name: "Limón", amount: "105 g" }
-      ]
-    },
-    {
-      id: "verduras",
-      name: "Verduras y hortalizas",
-      color: "emerald",
-      items: [
-        { id: "shop-cebolla", name: "Cebolla o cebolleta", amount: "555 g" },
-        { id: "shop-tomate-crudo", name: "Tomate crudo", amount: "520 g" },
-        { id: "shop-espinaca", name: "Espinaca", amount: "360 g" },
-        { id: "shop-patata", name: "Patata", amount: "240 g" },
-        { id: "shop-tomate-triturado", name: "Tomate triturado natural", amount: "225 g" },
-        { id: "shop-champinon", name: "Champiñón o seta", amount: "225 g" },
-        { id: "shop-calabacin", name: "Calabacín / zucchini", amount: "150 g" },
-        { id: "shop-tomate-cherry", name: "Tomate cherry", amount: "125 g" },
-        { id: "shop-pimiento-rojo", name: "Pimiento rojo", amount: "100 g" },
-        { id: "shop-lechuga", name: "Lechuga", amount: "90 g" },
-        { id: "shop-pepino", name: "Pepino", amount: "90 g" },
-        { id: "shop-guisante", name: "Guisante al natural enlatado", amount: "80 g" },
-        { id: "shop-ajo", name: "Ajo", amount: "23 g" }
-      ]
-    },
-    {
-      id: "cereales",
-      name: "Cereales, pan y frutos secos",
-      color: "indigo",
-      items: [
-        { id: "shop-pan-blanco", name: "Pan blanco", amount: "730 g" },
-        { id: "shop-arroz-basmati", name: "Arroz basmati crudo", amount: "340 g" },
-        { id: "shop-macarrones", name: "Macarrones", amount: "160 g" },
-        { id: "shop-avena", name: "Avena", amount: "135 g" },
-        { id: "shop-espagueti", name: "Espagueti", amount: "100 g" },
-        { id: "shop-almendra", name: "Almendra sin cáscara", amount: "85 g" },
-        { id: "shop-harina-trigo", name: "Harina de trigo", amount: "80 g" }
-      ]
-    },
-    {
-      id: "despensa",
-      name: "Despensa y especias",
-      color: "violet",
-      items: [
-        { id: "shop-aceite-oliva", name: "Aceite de oliva", amount: "136 g" },
-        { id: "shop-agua-mineral", name: "Agua mineral", amount: "60 ml" },
-        { id: "shop-vinagre", name: "Vinagre", amount: "8 g" },
-        { id: "shop-oregano", name: "Orégano", amount: "3 g" },
-        { id: "shop-curry", name: "Curry", amount: "3 g" },
-        { id: "shop-pimienta-negra", name: "Pimienta negra", amount: "2,5 g" },
-        { id: "shop-curcuma", name: "Cúrcuma", amount: "1 g" },
-        { id: "shop-levadura", name: "Levadura química", amount: "1 g" }
-      ]
+  // --- Agregador automático de la Lista de la Compra (7 días) ---
+  const SHOPPING_CATEGORY_DEFS = [
+    { id: "proteinas", name: "Carnes y pescados", color: "rose" },
+    { id: "verduras", name: "Verduras y hortalizas", color: "emerald" },
+    { id: "frutas", name: "Frutas", color: "amber" },
+    { id: "lacteos", name: "Lácteos y huevos", color: "cyan" },
+    { id: "cereales", name: "Cereales y tubérculos", color: "indigo" },
+    { id: "despensa", name: "Otros", color: "violet" }
+  ];
+
+  const CATEGORY_BY_INGREDIENT = {
+    // Carnes y pescados
+    "pechuga de pavo fresca": "proteinas",
+    "lomo de cerdo magro": "proteinas",
+    "pechuga o solomillo de pollo": "proteinas",
+    "jamon cocido extra": "proteinas",
+    "carne picada de ternera magra": "proteinas",
+    "hamburguesa de pavo": "proteinas",
+    "atun al natural enlatado": "proteinas",
+    "anchoas en aceite bien escurridas": "proteinas",
+    "bacon": "proteinas",
+
+    // Verduras y hortalizas
+    "tomate crudo": "verduras",
+    "zanahoria": "verduras",
+    "brocoli": "verduras",
+    "cebolla o cebolleta": "verduras",
+    "judia verde": "verduras",
+    "tomate triturado natural": "verduras",
+    "guisantes al natural enlatados": "verduras",
+    "cebolla blanca": "verduras",
+    "canonigos": "verduras",
+    "pimiento rojo": "verduras",
+    "lechuga": "verduras",
+    "maiz dulce enlatado": "verduras",
+
+    // Frutas
+    "manzana roja": "frutas",
+    "aguacate": "frutas",
+
+    // Lácteos y huevos
+    "kefir": "lacteos",
+    "huevo de gallina": "lacteos",
+    "queso de untar ligero": "lacteos",
+    "leche evaporada": "lacteos",
+    "queso mozzarella para gratinar": "lacteos",
+    "yema de huevo": "lacteos",
+    "queso havarti light": "lacteos",
+
+    // Cereales y tubérculos
+    "boniato": "cereales",
+    "patata": "cereales",
+    "pan blanco": "cereales",
+    "tortitas de maiz": "cereales",
+    "espagueti": "cereales",
+    "arroz blanco para microondas": "cereales",
+    "fajita integral": "cereales",
+    "arroz basmati crudo": "cereales",
+
+    // Otros
+    "bebida de avena sin azucares anadidos": "despensa",
+    "lasana de espinacas y requeson comercial": "despensa",
+    "proteina de suero 90%": "despensa",
+    "chocolate negro (>85%)": "despensa",
+    "aceite de oliva": "despensa",
+    "pimienta negra en grano": "despensa",
+    "curry": "despensa",
+    "jengibre en polvo": "despensa",
+    "hierbabuena": "despensa",
+    "pimienta negra": "despensa"
+  };
+
+  function normKey(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function slugId(str) {
+    return normKey(str)
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
+
+  function inferCategory(name) {
+    const key = normKey(name);
+    if (CATEGORY_BY_INGREDIENT[key]) return CATEGORY_BY_INGREDIENT[key];
+
+    if (/(pollo|pavo|cerdo|ternera|buey|jamon|bacon|atun|anchoa|merluza|salmon|gamba|carne|pescado|hamburguesa)/.test(key)) {
+      return "proteinas";
     }
-  ]
-};
+    if (/(tomate|cebolla|lechuga|brocoli|zanahoria|judia|pimiento|guisante|canonigo|espinaca|calabacin|pepino|ajo|maiz)/.test(key)) {
+      return "verduras";
+    }
+    if (/(manzana|platano|aguacate|pina|naranja|pera|fresa|fruta|limon)/.test(key)) {
+      return "frutas";
+    }
+    if (/(kefir|queso|leche|yogur|huevo|yema|requeson)/.test(key)) {
+      return "lacteos";
+    }
+    if (/(boniato|patata|pan|arroz|espagueti|macarron|pasta|tortita|fajita|avena|harina|cereal)/.test(key)) {
+      return "cereales";
+    }
+    return "despensa";
+  }
+
+  function parseIngredientAmount(amountStr) {
+    const raw = String(amountStr || "").trim();
+    const parenMatch = raw.match(/\(([^)]+)\)/);
+    const noteRaw = parenMatch ? parenMatch[1].trim() : "";
+    const mainPart = raw.replace(/\([^)]*\)/g, "").trim();
+
+    const numMatch = mainPart.match(/^([\d.,]+)\s*([a-zA-ZáéíóúñÁÉÍÓÚÑ]+)?/);
+    let value = 0;
+    let unit = "";
+    if (numMatch) {
+      const normalizedNum = numMatch[1].replace(/\./g, (m, offset, str) => {
+        // Treat dot as decimal only when followed by 1-2 digits at the end (e.g., 0.5)
+        return /\.\d{1,2}$/.test(str) ? "." : "";
+      }).replace(",", ".");
+      value = parseFloat(normalizedNum) || 0;
+      unit = (numMatch[2] || "").toLowerCase();
+      if (unit === "kg") {
+        value *= 1000;
+        unit = "g";
+      } else if (unit === "l") {
+        value *= 1000;
+        unit = "ml";
+      }
+    }
+
+    // Check if the parenthetical measure is a clean integer countable unit (e.g. "1 unidad pequeña", "3 unidades", "1 onza")
+    let count = 0;
+    let countLabel = "";
+    if (noteRaw) {
+      const countMatch = noteRaw.match(/^(\d+)\s+(.+)$/);
+      if (countMatch && !/aprox|\//i.test(noteRaw)) {
+        const label = countMatch[2].trim();
+        if (/^(unidad|unidades|onza|onzas|filete|filetes|vaso|vasos|lata|latas|hoja|hojas|floreta|floretas|plato|platos)/i.test(label) && !/cucharada|cucharadita/i.test(label)) {
+          count = parseInt(countMatch[1], 10);
+          countLabel = label;
+        }
+      }
+    }
+
+    return { raw, value, unit, noteRaw, count, countLabel };
+  }
+
+  function pluralizeSpanishLabel(label, totalCount) {
+    const base = label
+      .replace(/^unidades\b/i, "unidad")
+      .replace(/^onzas\b/i, "onza")
+      .replace(/^filetes\b/i, "filete")
+      .replace(/^vasos grandes\b/i, "vaso grande")
+      .replace(/^unidades pequeñas\b/i, "unidad pequeña")
+      .replace(/^latas pequeñas\b/i, "lata pequeña");
+
+    if (totalCount === 1) return base;
+
+    if (/^unidad pequeña$/i.test(base)) return "unidades pequeñas";
+    if (/^unidad talla /i.test(base)) return base.replace(/^unidad/i, "unidades");
+    if (/^unidad$/i.test(base)) return "unidades";
+    if (/^onza$/i.test(base)) return "onzas";
+    if (/^filete$/i.test(base)) return "filetes";
+    if (/^vaso grande$/i.test(base)) return "vasos grandes";
+    if (/^lata pequeña$/i.test(base)) return "latas pequeñas";
+    return label;
+  }
+
+  function formatNumberEs(num) {
+    const rounded = Math.round(num * 100) / 100;
+    return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(rounded);
+  }
+
+  function buildShoppingCategories(targetDays) {
+    const buckets = new Map();
+    SHOPPING_CATEGORY_DEFS.forEach((cat) => buckets.set(cat.id, []));
+
+    const agg = new Map();
+
+    (targetDays || []).forEach((day) => {
+      (day.meals || []).forEach((meal) => {
+        (meal.dishes || []).forEach((dish) => {
+          (dish.ingredients || []).forEach((ing) => {
+            const key = normKey(ing.name);
+            if (!key) return;
+
+            const parsed = parseIngredientAmount(ing.amount);
+            if (!agg.has(key)) {
+              agg.set(key, {
+                id: `shop-${slugId(key)}`,
+                name: ing.name.trim(),
+                categoryId: inferCategory(ing.name),
+                occurrences: 0,
+                totalsByUnit: new Map(),
+                rawFallbacks: [],
+                countableItems: [],
+                singleNote: ""
+              });
+            }
+
+            const entry = agg.get(key);
+            entry.occurrences += 1;
+
+            if (parsed.value > 0 && parsed.unit) {
+              const prev = entry.totalsByUnit.get(parsed.unit) || 0;
+              entry.totalsByUnit.set(parsed.unit, prev + parsed.value);
+            } else if (parsed.raw) {
+              entry.rawFallbacks.push(parsed.raw);
+            }
+
+            if (parsed.count > 0 && parsed.countLabel) {
+              entry.countableItems.push({ count: parsed.count, label: parsed.countLabel });
+            }
+            if (entry.occurrences === 1 && parsed.noteRaw) {
+              entry.singleNote = parsed.noteRaw;
+            } else if (entry.occurrences > 1) {
+              entry.singleNote = "";
+            }
+          });
+        });
+      });
+    });
+
+    agg.forEach((entry) => {
+      const unitParts = [];
+      entry.totalsByUnit.forEach((total, unit) => {
+        unitParts.push(`${formatNumberEs(total)} ${unit}`);
+      });
+
+      let amountStr = unitParts.join(" + ");
+      if (!amountStr && entry.rawFallbacks.length > 0) {
+        amountStr = entry.rawFallbacks.join(" + ");
+      }
+
+      if (entry.occurrences === 1 && entry.singleNote) {
+        amountStr = `${amountStr} (${entry.singleNote})`;
+      } else if (entry.countableItems.length === entry.occurrences && entry.countableItems.length > 0) {
+        const firstNormLabel = normKey(pluralizeSpanishLabel(entry.countableItems[0].label, 1));
+        const allSameLabel = entry.countableItems.every(
+          (c) => normKey(pluralizeSpanishLabel(c.label, 1)) === firstNormLabel
+        );
+        if (allSameLabel) {
+          const totalCount = entry.countableItems.reduce((acc, c) => acc + c.count, 0);
+          const pluralLabel = pluralizeSpanishLabel(entry.countableItems[0].label, totalCount);
+          amountStr = `${amountStr} (${formatNumberEs(totalCount)} ${pluralLabel})`;
+        }
+      }
+
+      const sortWeight = entry.totalsByUnit.get("g") || entry.totalsByUnit.get("ml") || 0;
+      const list = buckets.get(entry.categoryId) || buckets.get("despensa");
+      list.push({
+        id: entry.id,
+        name: entry.name,
+        amount: amountStr,
+        _sortWeight: sortWeight
+      });
+    });
+
+    return SHOPPING_CATEGORY_DEFS.map((cat) => {
+      const items = (buckets.get(cat.id) || [])
+        .sort((a, b) => b._sortWeight - a._sortWeight || a.name.localeCompare(b.name, "es"))
+        .map(({ _sortWeight, ...rest }) => rest);
+
+      return {
+        ...cat,
+        items
+      };
+    }).filter((cat) => cat.items.length > 0);
+  }
+
+  return {
+    userName: "Euge",
+    appTitle: "Dieta de Euge",
+    planName: "Definición Invierno",
+    days,
+    buildShoppingCategories,
+    shoppingCategories: buildShoppingCategories(days)
+  };
+})();

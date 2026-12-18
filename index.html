@@ -254,7 +254,7 @@
   </main>
 
   <script src="./app_rutina/data.js?v=2"></script>
-  <script src="./app_dieta/dietData.js?v=5"></script>
+  <script src="./app_dieta/dietData.js?v=7"></script>
   <script>
     (() => {
       const now = new Date();
@@ -304,7 +304,7 @@
         let overrides = {};
         let checkedShopping = {};
         let customExtras = [];
-        const savedDiet = localStorage.getItem("dieta_euge_state_v2");
+        const savedDiet = localStorage.getItem("dieta_euge_state_v3");
         if (savedDiet) {
           const parsed = JSON.parse(savedDiet);
           overrides = parsed.mealOverrides || {};

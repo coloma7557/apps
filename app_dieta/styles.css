@@ -13,10 +13,6 @@
   --text-muted: #71717a;
 
   /* Colores vivos por toma */
-  --breakfast-a: #f59e0b;
-  --breakfast-b: #f97316;
-  --breakfast-soft: rgba(249, 115, 22, 0.13);
-
   --lunch-a: #10b981;
   --lunch-b: #06b6d4;
   --lunch-soft: rgba(16, 185, 129, 0.13);
@@ -397,6 +393,112 @@ button {
   font-weight: 500;
 }
 
+/* Resumen compacto de calorías y macros por día */
+.macros-summary-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px 10px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.macros-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.macro-pill {
+  border-radius: 13px;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.macro-label {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.macro-value {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.macro-pill.macro-kcal {
+  background: rgba(249, 115, 22, 0.11);
+  border-color: rgba(249, 115, 22, 0.25);
+}
+.macro-pill.macro-kcal .macro-label,
+.macro-pill.macro-kcal .macro-value {
+  color: #ea580c;
+}
+[data-theme="dark"] .macro-pill.macro-kcal .macro-label,
+[data-theme="dark"] .macro-pill.macro-kcal .macro-value {
+  color: #fb923c;
+}
+
+.macro-pill.macro-p {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.24);
+}
+.macro-pill.macro-p .macro-label,
+.macro-pill.macro-p .macro-value {
+  color: #059669;
+}
+[data-theme="dark"] .macro-pill.macro-p .macro-label,
+[data-theme="dark"] .macro-pill.macro-p .macro-value {
+  color: #34d399;
+}
+
+.macro-pill.macro-c {
+  background: rgba(245, 158, 11, 0.11);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+.macro-pill.macro-c .macro-label,
+.macro-pill.macro-c .macro-value {
+  color: #d97706;
+}
+[data-theme="dark"] .macro-pill.macro-c .macro-label,
+[data-theme="dark"] .macro-pill.macro-c .macro-value {
+  color: #fbbf24;
+}
+
+.macro-pill.macro-g {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.24);
+}
+.macro-pill.macro-g .macro-label,
+.macro-pill.macro-g .macro-value {
+  color: #7c3aed;
+}
+[data-theme="dark"] .macro-pill.macro-g .macro-label,
+[data-theme="dark"] .macro-pill.macro-g .macro-value {
+  color: #a78bfa;
+}
+
+.macros-note {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 /* Lista de comidas con color propio por toma */
 .meals-list {
   display: flex;
@@ -422,12 +524,6 @@ button {
   right: 0;
   height: 5px;
   background: linear-gradient(90deg, var(--meal-a), var(--meal-b));
-}
-
-.meal-card.meal-desayuno {
-  --meal-a: var(--breakfast-a);
-  --meal-b: var(--breakfast-b);
-  --meal-soft: var(--breakfast-soft);
 }
 
 .meal-card.meal-comida {
@@ -1323,6 +1419,10 @@ button {
 
   .day-banner-title {
     font-size: 1.24rem;
+  }
+
+  .macros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .meal-thumb-wrap {

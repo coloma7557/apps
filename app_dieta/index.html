@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -82,6 +82,8 @@
           <p class="day-banner-sub">Toca cualquier comida para ver los gramos exactos y la receta paso a paso</p>
         </div>
 
+        <div class="macros-summary-card" id="dayMacrosCard" aria-label="Resumen nutricional aproximado del día"></div>
+
         <div class="meals-list" id="mealsList" aria-label="Comidas del día"></div>
       </section>
 
@@ -90,7 +92,7 @@
         <div class="shop-banner">
           <div class="shop-banner-top">
             <div>
-              <span class="banner-chip">Compra semanal · Euge</span>
+              <span class="banner-chip">Compra semanal · Definición Invierno</span>
               <h2 class="day-banner-title">Lista de la compra</h2>
             </div>
             <button type="button" class="btn-reset-shop" id="resetShoppingBtn">
@@ -118,7 +120,7 @@
             <circle cx="11" cy="11" r="7"/>
             <path d="m21 21-4.3-4.3"/>
           </svg>
-          <input type="search" id="shoppingSearchInput" placeholder="Buscar producto (pollo, nueces, manzana...)" autocomplete="off" />
+          <input type="search" id="shoppingSearchInput" placeholder="Buscar producto (pavo, kéfir, boniato...)" autocomplete="off" />
         </label>
 
         <form class="add-extra-form" id="addExtraForm">
@@ -199,7 +201,7 @@
   <!-- Toast de avisos -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./dietData.js?v=5"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./dietData.js?v=7"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

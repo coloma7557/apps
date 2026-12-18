@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+    <linearGradient id="shaker" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Shadow -->
+  <ellipse cx="218" cy="346" rx="86" ry="18" fill="#be185d" opacity="0.16"/>
+  <ellipse cx="446" cy="336" rx="122" ry="22" fill="#be185d" opacity="0.14"/>
+
+  <!-- Protein Shaker -->
+  <path d="M 164 134 L 272 134 L 256 334 C 254 344 182 344 180 334 Z" fill="#ffffff" stroke="#ec4899" stroke-width="4"/>
+  <!-- Oat protein shake inside -->
+  <path d="M 171 196 L 265 196 L 254 328 C 252 336 184 336 182 328 Z" fill="#fde68a"/>
+  <!-- Shaker lid & spout -->
+  <rect x="156" y="106" width="124" height="32" rx="10" fill="url(#shaker)" stroke="#be185d" stroke-width="3"/>
+  <rect x="228" y="84" width="30" height="24" rx="6" fill="#be185d"/>
+  <!-- Measurement marks -->
+  <g stroke="#f43f5e" stroke-width="2.5" opacity="0.55">
+    <line x1="234" y1="226" x2="254" y2="226"/>
+    <line x1="238" y1="256" x2="252" y2="256"/>
+    <line x1="234" y1="286" x2="250" y2="286"/>
+  </g>
+
+  <!-- 3 Corn cakes (tortitas de maiz) -->
+  <g>
+    <circle cx="468" cy="240" r="68" fill="#fbbf24" stroke="#d97706" stroke-width="4"/>
+    <circle cx="468" cy="240" r="54" fill="#fde68a" opacity="0.5"/>
+    <circle cx="426" cy="272" r="68" fill="#f59e0b" stroke="#b45309" stroke-width="4"/>
+    <circle cx="426" cy="272" r="54" fill="#fef08a" opacity="0.45"/>
+    <circle cx="458" cy="296" r="68" fill="#fbbf24" stroke="#d97706" stroke-width="4"/>
+    <!-- Puffed corn texture -->
+    <g fill="#f59e0b" opacity="0.6">
+      <circle cx="434" cy="278" r="9"/><circle cx="462" cy="264" r="8"/>
+      <circle cx="486" cy="284" r="9"/><circle cx="446" cy="308" r="10"/>
+      <circle cx="478" cy="316" r="8"/><circle cx="424" cy="300" r="7"/>
+      <circle cx="458" cy="292" r="7"/>
+    </g>
+  </g>
+</svg>

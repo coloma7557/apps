@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Plate -->
+  <ellipse cx="264" cy="248" rx="184" ry="120" fill="#4c1d95" opacity="0.14"/>
+  <ellipse cx="264" cy="236" rx="180" ry="118" fill="#ffffff" stroke="#8b5cf6" stroke-width="5"/>
+
+  <!-- Grilled turkey -->
+  <ellipse cx="222" cy="198" rx="86" ry="44" transform="rotate(-8 222 198)" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+  <g stroke="#c2410c" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <line x1="172" y1="188" x2="226" y2="206"/><line x1="204" y1="178" x2="258" y2="196"/>
+    <line x1="238" y1="174" x2="282" y2="190"/>
+  </g>
+
+  <!-- Roasted tomato slices -->
+  <g fill="#ef4444" stroke="#991b1b" stroke-width="3">
+    <circle cx="196" cy="284" r="32"/>
+    <circle cx="268" cy="288" r="32"/>
+    <circle cx="338" cy="272" r="30"/>
+  </g>
+  <g fill="#fca5a5" opacity="0.5">
+    <circle cx="196" cy="284" r="14"/><circle cx="268" cy="288" r="14"/><circle cx="338" cy="272" r="13"/>
+  </g>
+
+  <!-- Sweet potato (boniato) -->
+  <g fill="#ea580c" stroke="#9a3412" stroke-width="2.5">
+    <ellipse cx="352" cy="196" rx="34" ry="22" transform="rotate(14 352 196)"/>
+    <ellipse cx="364" cy="228" rx="30" ry="20" transform="rotate(-10 364 228)"/>
+  </g>
+
+  <!-- Kefir & dark chocolate -->
+  <ellipse cx="520" cy="272" rx="54" ry="14" fill="#4c1d95" opacity="0.16"/>
+  <path d="M 474 152 L 566 152 L 554 264 C 552 272 488 272 486 264 Z" fill="#f8fafc" stroke="#06b6d4" stroke-width="3.5"/>
+  <ellipse cx="520" cy="152" rx="46" ry="12" fill="#e0f2fe" stroke="#06b6d4" stroke-width="3"/>
+  <rect x="490" y="192" width="60" height="28" rx="8" fill="#06b6d4" opacity="0.18"/>
+  <rect x="486" y="294" width="68" height="48" rx="10" fill="#451a03" stroke="#270e02" stroke-width="3"/>
+</svg>

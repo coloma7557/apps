@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Plate -->
+  <ellipse cx="268" cy="248" rx="186" ry="122" fill="#0f766e" opacity="0.14"/>
+  <ellipse cx="268" cy="236" rx="182" ry="120" fill="#ffffff" stroke="#10b981" stroke-width="5"/>
+  <ellipse cx="268" cy="236" rx="146" ry="92" fill="#fef9c3" stroke="#fde047" stroke-width="3"/>
+
+  <!-- Creamy spaghetti swirls -->
+  <g fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round">
+    <path d="M 164 228 Q 220 176 290 210 Q 348 238 372 204"/>
+    <path d="M 170 252 Q 230 200 296 232 Q 354 256 376 232"/>
+    <path d="M 184 274 Q 246 226 308 258 Q 354 276 368 254"/>
+    <path d="M 196 202 Q 258 178 320 206"/>
+  </g>
+  <g fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round">
+    <path d="M 168 228 Q 222 178 292 212"/>
+    <path d="M 174 252 Q 234 202 300 234"/>
+  </g>
+
+  <!-- Cooked ham cubes -->
+  <g fill="#fb7185" stroke="#e11d48" stroke-width="2">
+    <rect x="206" y="196" width="22" height="18" rx="5" transform="rotate(-12 217 205)"/>
+    <rect x="276" y="188" width="24" height="18" rx="5" transform="rotate(15 288 197)"/>
+    <rect x="242" y="232" width="22" height="18" rx="5" transform="rotate(8 253 241)"/>
+    <rect x="314" y="226" width="22" height="18" rx="5" transform="rotate(-14 325 235)"/>
+    <rect x="220" y="264" width="24" height="18" rx="5" transform="rotate(18 232 273)"/>
+    <rect x="292" y="262" width="22" height="18" rx="5" transform="rotate(-8 303 271)"/>
+  </g>
+
+  <!-- Red Apple -->
+  <ellipse cx="534" cy="316" rx="54" ry="15" fill="#0f766e" opacity="0.16"/>
+  <path d="M 534 214 C 558 202 588 226 584 268 C 580 302 556 322 534 314 C 512 322 488 302 484 268 C 480 226 510 202 534 214 Z" fill="url(#apple)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M 534 212 C 536 196 542 188 548 184" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="554" cy="196" rx="16" ry="8" transform="rotate(-24 554 196)" fill="#22c55e"/>
+  <ellipse cx="510" cy="246" rx="9" ry="18" transform="rotate(14 510 246)" fill="#ffffff" opacity="0.35"/>
+</svg>

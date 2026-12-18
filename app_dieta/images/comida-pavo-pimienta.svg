@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="100%" stop-color="#ecfccb"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+
+  <!-- Plate -->
+  <ellipse cx="268" cy="248" rx="186" ry="122" fill="#0f766e" opacity="0.14"/>
+  <ellipse cx="268" cy="236" rx="182" ry="120" fill="#ffffff" stroke="#10b981" stroke-width="5"/>
+
+  <!-- Turkey breast in creamy pepper sauce -->
+  <ellipse cx="298" cy="206" rx="92" ry="52" fill="#fef3c7" stroke="#fde68a" stroke-width="3"/>
+  <ellipse cx="298" cy="204" rx="74" ry="38" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+  <!-- Peppercorns -->
+  <g fill="#27272a">
+    <circle cx="268" cy="196" r="3"/><circle cx="294" cy="212" r="3"/>
+    <circle cx="326" cy="194" r="3"/><circle cx="312" cy="218" r="3"/>
+    <circle cx="282" cy="186" r="2.5"/><circle cx="340" cy="208" r="2.5"/>
+  </g>
+
+  <!-- Roasted sweet potato (boniato) -->
+  <g fill="#ea580c" stroke="#9a3412" stroke-width="2.5">
+    <ellipse cx="174" cy="188" rx="34" ry="22" transform="rotate(-14 174 188)"/>
+    <ellipse cx="164" cy="226" rx="32" ry="20" transform="rotate(10 164 226)"/>
+  </g>
+
+  <!-- Salad with lettuce, tomato & avocado -->
+  <g>
+    <circle cx="204" cy="284" r="24" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <circle cx="240" cy="292" r="24" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+    <circle cx="272" cy="280" r="20" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+    <ellipse cx="322" cy="280" rx="32" ry="18" transform="rotate(-12 322 280)" fill="#84cc16" stroke="#4d7c0f" stroke-width="2.5"/>
+  </g>
+
+  <!-- Red Apple -->
+  <ellipse cx="534" cy="316" rx="54" ry="15" fill="#0f766e" opacity="0.16"/>
+  <path d="M 534 214 C 558 202 588 226 584 268 C 580 302 556 322 534 314 C 512 322 488 302 484 268 C 480 226 510 202 534 214 Z" fill="url(#apple)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M 534 212 C 536 196 542 188 548 184" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="554" cy="196" rx="16" ry="8" transform="rotate(-24 554 196)" fill="#22c55e"/>
+  <ellipse cx="510" cy="246" rx="9" ry="18" transform="rotate(14 510 246)" fill="#ffffff" opacity="0.35"/>
+</svg>

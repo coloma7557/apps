@@ -1,5 +1,6 @@
 (() => {
-  const STORAGE_KEY = "dieta_euge_state_v2";
+  const STORAGE_KEY = "dieta_euge_state_v3";
+  const PREV_KEY = "dieta_euge_state_v2";
   const LEGACY_KEY = "dieta_euge_state_v1";
 
   let state = loadState();
@@ -14,7 +15,6 @@
   let wakeLockDesired = false;
 
   const MEAL_META = {
-    Desayuno: { cls: "meal-desayuno" },
     Comida: { cls: "meal-comida" },
     Merienda: { cls: "meal-merienda" },
     Cena: { cls: "meal-cena" }
@@ -43,6 +43,7 @@
     dayTitle: document.getElementById("dayTitle"),
     wakeLockBtn: document.getElementById("wakeLockBtn"),
     wakeLockLabel: document.getElementById("wakeLockLabel"),
+    dayMacrosCard: document.getElementById("dayMacrosCard"),
     mealsList: document.getElementById("mealsList"),
 
     // Vista compra
@@ -106,6 +107,18 @@
               : {}
         };
       }
+      const prevRaw = localStorage.getItem(PREV_KEY);
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw);
+        return {
+          theme: prev.theme === "dark" ? "dark" : "light",
+          checkedShopping: {},
+          customShoppingItems: Array.isArray(prev.customShoppingItems)
+            ? prev.customShoppingItems
+            : [],
+          mealOverrides: {}
+        };
+      }
       const legacyRaw = localStorage.getItem(LEGACY_KEY);
       if (legacyRaw) {
         const legacy = JSON.parse(legacyRaw);
@@ -164,6 +177,19 @@
     };
   }
 
+  function getEffectiveDays() {
+    return DIET_DATA.days.map((day) => ({
+      ...day,
+      meals: day.meals.map((meal) => getEffectiveMeal(meal))
+    }));
+  }
+
+  function getComputedShoppingCategories() {
+    if (typeof DIET_DATA.buildShoppingCategories === "function") {
+      return DIET_DATA.buildShoppingCategories(getEffectiveDays());
+    }
+    return DIET_DATA.shoppingCategories || [];
+  }
   function findBaseMealById(mealId) {
     for (const day of DIET_DATA.days) {
       const found = day.meals.find((m) => m.id === mealId);
@@ -246,9 +272,39 @@
 
     els.dayBadges.innerHTML = `
       ${isToday ? `<span class="banner-chip">Hoy</span>` : ""}
-      <span class="banner-chip">Plan de ${escapeHtml(DIET_DATA.userName)}</span>
+      <span class="banner-chip">${escapeHtml(DIET_DATA.planName || `Plan de ${DIET_DATA.userName}`)}</span>
     `;
     els.dayTitle.textContent = isToday ? `${day.name} — Menú de hoy` : `Menú del ${day.name}`;
+
+    if (els.dayMacrosCard) {
+      if (day.macros) {
+        els.dayMacrosCard.hidden = false;
+        els.dayMacrosCard.innerHTML = `
+          <div class="macros-grid">
+            <div class="macro-pill macro-kcal">
+              <span class="macro-label">Calorías</span>
+              <strong class="macro-value">${escapeHtml(day.macros.kcal)}</strong>
+            </div>
+            <div class="macro-pill macro-p">
+              <span class="macro-label">Proteína (P)</span>
+              <strong class="macro-value">${escapeHtml(day.macros.protein)}</strong>
+            </div>
+            <div class="macro-pill macro-c">
+              <span class="macro-label">Carbos (C)</span>
+              <strong class="macro-value">${escapeHtml(day.macros.carbs)}</strong>
+            </div>
+            <div class="macro-pill macro-g">
+              <span class="macro-label">Grasas (G)</span>
+              <strong class="macro-value">${escapeHtml(day.macros.fat)}</strong>
+            </div>
+          </div>
+          <p class="macros-note">* Valores diarios aproximados (P: Proteína · C: Carbohidratos · G: Grasas)</p>
+        `;
+      } else {
+        els.dayMacrosCard.hidden = true;
+        els.dayMacrosCard.innerHTML = "";
+      }
+    }
 
     els.mealsList.innerHTML = "";
     day.meals.forEach((baseMeal) => {
@@ -475,6 +531,8 @@
     saveState();
     closeMealEditor();
     renderMenuView();
+    renderShoppingView();
+    renderShoppingBadge();
     showToast("Comida actualizada en tu dispositivo");
   }
 
@@ -486,6 +544,8 @@
     saveState();
     closeMealEditor();
     renderMenuView();
+    renderShoppingView();
+    renderShoppingBadge();
     showToast("Comida original restaurada");
   }
 
@@ -560,13 +620,13 @@
         items: state.customShoppingItems
       });
     }
-    return [...categories, ...DIET_DATA.shoppingCategories];
+    return [...categories, ...getComputedShoppingCategories()];
   }
 
   function getAllShoppingItems() {
     return [
       ...state.customShoppingItems,
-      ...DIET_DATA.shoppingCategories.flatMap((cat) => cat.items)
+      ...getComputedShoppingCategories().flatMap((cat) => cat.items)
     ];
   }
 
